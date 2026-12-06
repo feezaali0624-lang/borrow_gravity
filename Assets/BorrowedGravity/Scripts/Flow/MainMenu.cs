@@ -73,6 +73,7 @@ namespace BorrowGravity
             Time.timeScale = 1f;
             if (NetSession.Online) mode = NetSession.IsHost ? HostMode : JoinMode;
             else DevCommandLine();
+            RelayLink.Warmup(); // sign in to Unity Services now, so "create room" / "join" don't spend their time on it
             for (int i = 0; i < changedAt.Length; i++) changedAt[i] = -10f;
             Sfx.SetLoop(LoopId.Ambience, true, 0.35f);
             Sfx.SetLoop(LoopId.Music, true, 0.8f);
@@ -693,7 +694,9 @@ namespace BorrowGravity
                 }
                 MenuStyle.Paragraph(new Rect(x, r.y + 390f, inner, 60f),
                     (string.IsNullOrEmpty(NetSession.LastError) ? "" : NetSession.LastError + "\n") +
-                    "Letters + digits = internet room (works on any network). 4 digits or an IP = same Wi-Fi room.", UIKit.Face.Body, 12, MenuStyle.W50, TextAnchor.UpperCenter);
+                    (NetSession.LanSupported
+                        ? "Letters + digits = internet room (works on any network). 4 digits or an IP = same Wi-Fi room."
+                        : "Type the 6-character internet room code from the host."), UIKit.Face.Body, 12, MenuStyle.W50, TextAnchor.UpperCenter);
                 var connect = new Rect(r.xMax - 26f - 120f, r.yMax - 26f - 34f, 120f, 34f);
                 if (MenuStyle.Button(new Rect(connect.x - 10f - 96f, connect.y, 96f, 34f), "Back")) { joinEntry = false; Sfx.Play(SfxId.Plate, 0.5f); }
                 if (MenuStyle.Button(connect, "Connect", true)) Connect();
@@ -705,7 +708,8 @@ namespace BorrowGravity
                 var br = Modal(w, h, Mathf.Min(w * 0.92f, 520f), 170f);
                 float bp = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f);
                 MenuStyle.Text(new Rect(br.x, br.y + 60f, br.width, 24f), "CREATING ROOM…", UIKit.Face.Heavy, 18, 0.45f + 0.5f * bp, 0.15f, TextAnchor.UpperCenter);
-                MenuStyle.Text(new Rect(br.x, br.y + 96f, br.width, 16f), "Connecting to Unity Relay", UIKit.Face.Body, 12, MenuStyle.W50, 0f, TextAnchor.UpperCenter);
+                MenuStyle.Text(new Rect(br.x, br.y + 96f, br.width, 16f), "Connecting to Unity Relay (internet room)", UIKit.Face.Body, 12, MenuStyle.W50, 0f, TextAnchor.UpperCenter);
+                if (MenuStyle.Button(new Rect(br.center.x - 48f, br.yMax - 44f, 96f, 30f), "Cancel")) LeaveRoom();
                 return;
             }
 
@@ -717,6 +721,7 @@ namespace BorrowGravity
                 MenuStyle.Text(new Rect(x, r.y + 70f, inner, 12f), "ROOM CODE", UIKit.Face.Heavy, 10, MenuStyle.W50, 0.3f, TextAnchor.UpperCenter);
                 MenuStyle.Text(new Rect(x, r.y + 88f, inner, 80f), NetSession.RoomCode, UIKit.Face.Display, 72, 1f, 0.12f, TextAnchor.UpperCenter);
                 string where = NetSession.ViaRelay ? "Internet room · works on any network"
+                             : !string.IsNullOrEmpty(NetSession.LastError) ? "SAME WI-FI ONLY · internet room failed — Close room and try again"
                              : "Same Wi-Fi room" + (string.IsNullOrEmpty(NetSession.LocalAddress) ? "" : " · or IP " + NetSession.LocalAddress);
                 MenuStyle.Text(new Rect(x, r.y + 184f, inner, 18f), where, UIKit.Face.Body, 13, MenuStyle.W50, 0f, TextAnchor.UpperCenter);
                 MenuStyle.Line(x, r.y + 218f, inner, MenuStyle.W25);
