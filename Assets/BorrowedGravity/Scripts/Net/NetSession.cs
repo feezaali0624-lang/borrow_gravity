@@ -23,6 +23,11 @@ namespace BorrowGravity
         public const int Port = 47810;
         const byte Magic = 0xB6;
         const float TimeoutSeconds = 6f;
+        // Unity Services init + sign-in + allocation easily takes 5-10 s on a phone / slow line (measured ~5.2 s on a
+        // PC in Pakistan, region asia-southeast1). 6 s used to fall back to a same-Wi-Fi room, which a player on
+        // another network can never join, so give the internet room real time.
+        const int RelayHostTimeoutMs = 20000;
+        const int RelayJoinTimeoutMs = 20000;
 
         public static NetMode Mode { get; private set; } = NetMode.Offline;
         public static NetStatus Status { get; private set; } = NetStatus.Idle;
@@ -86,22 +91,50 @@ namespace BorrowGravity
             {
                 // without internet (a phone hotspot, an offline router) Unity Services can hang: don't wait forever
                 var relay = RelayLink.HostAsync(GameFlow.PlayerCount - 1);
-                if (await System.Threading.Tasks.Task.WhenAny(relay, System.Threading.Tasks.Task.Delay(6000)) != relay)
+                if (await System.Threading.Tasks.Task.WhenAny(relay, RealtimeDelay(RelayHostTimeoutMs)) != relay)
+                {
+                    RelayLink.Shutdown(); // the late answer, if it ever comes, must not open a second (hidden) room
                     throw new TimeoutException("no answer from Unity Relay");
+                }
                 string code = await relay;
                 Mode = NetMode.Host;
                 Status = NetStatus.Waiting;
                 RoomCode = code.ToUpperInvariant();
                 BeginRelay();
             }
+            catch (OperationCanceledException)
+            {
+                // the player closed the room while it was being created: nothing to open
+            }
+            catch (Exception e) when (!LanSupported)
+            {
+                Debug.LogWarning("[Net] Relay unavailable: " + e.Message);
+                Stop();
+                LastError = "Couldn't create an internet room (" + e.Message + ") — check your internet and try again.";
+            }
             catch (Exception e)
             {
                 Debug.LogWarning("[Net] Relay unavailable, using a same-Wi-Fi room: " + e.Message);
                 StartHost();
-                if (Online) LastError = "Internet room unavailable — this is a same-Wi-Fi room.";
+                if (Online) LastError = "Internet room failed (" + e.Message + "). This room only works on the same Wi-Fi — close it and try again for an internet room.";
             }
             Busy = false;
         }
+
+        /// <summary>A timeout that also works in the browser (WebGL has no timer threads for Task.Delay) and ignores
+        /// Time.timeScale.</summary>
+        static async System.Threading.Tasks.Task RealtimeDelay(int ms)
+        {
+            float end = Time.realtimeSinceStartup + ms / 1000f;
+            while (Time.realtimeSinceStartup < end) await Awaitable.NextFrameAsync();
+        }
+
+        /// <summary>Same-Wi-Fi rooms use raw UDP sockets and a receive thread: a browser has neither.</summary>
+#if UNITY_WEBGL && !UNITY_EDITOR
+        public static readonly bool LanSupported = false;
+#else
+        public static readonly bool LanSupported = true;
+#endif
 
         static async void JoinRelay(string code)
         {
@@ -112,11 +145,18 @@ namespace BorrowGravity
             try
             {
                 var join = RelayLink.JoinAsync(code);
-                if (await System.Threading.Tasks.Task.WhenAny(join, System.Threading.Tasks.Task.Delay(10000)) != join)
+                if (await System.Threading.Tasks.Task.WhenAny(join, RealtimeDelay(RelayJoinTimeoutMs)) != join)
+                {
+                    RelayLink.Shutdown();
                     throw new TimeoutException("no answer from Unity Relay");
+                }
                 await join;
                 BeginRelay();
                 hostEp = RelaySlot(0);
+            }
+            catch (OperationCanceledException)
+            {
+                // cancelled (Back / Close) while joining
             }
             catch (Exception e)
             {
@@ -213,6 +253,7 @@ namespace BorrowGravity
         public static bool StartHost()
         {
             Stop();
+            if (!LanSupported) { LastError = "Same Wi-Fi rooms don't work in the browser — use Create Room (internet room)."; return false; }
             try
             {
                 udp = new UdpClient(AddressFamily.InterNetwork);
@@ -239,9 +280,10 @@ namespace BorrowGravity
             Stop();
             joinTarget = (codeOrAddress ?? "").Trim().ToUpperInvariant();
             if (joinTarget.Length == 0) { LastError = "Type the room code first"; return false; }
-            // letters = an internet room code (Unity Relay); digits / an IP = a same-Wi-Fi room
-            foreach (char ch in joinTarget)
-                if (char.IsLetter(ch)) { ReadDevSwitches(); JoinRelay(joinTarget); return true; }
+            // an IP or a short all-digit code (4 digits) = a same-Wi-Fi room; anything else (Unity Relay's 6-character
+            // codes, which can also be all digits) = an internet room
+            if (!IsLanTarget(joinTarget)) { ReadDevSwitches(); JoinRelay(joinTarget); return true; }
+            if (!LanSupported) { LastError = "In the browser only internet room codes (6 letters/digits) work."; return false; }
             try
             {
                 udp = new UdpClient(AddressFamily.InterNetwork);
@@ -262,6 +304,14 @@ namespace BorrowGravity
             return true;
         }
 
+        static bool IsLanTarget(string target)
+        {
+            if (target.Contains(".")) return true;
+            if (target.Length > 5) return false;
+            foreach (char ch in target) if (!char.IsDigit(ch)) return false;
+            return true;
+        }
+
         static void Begin()
         {
             LastError = "";
@@ -277,7 +327,8 @@ namespace BorrowGravity
 
         public static void Stop()
         {
-            if (Mode == NetMode.Offline && udp == null && !RelayLink.Active) return;
+            Busy = false;
+            if (Mode == NetMode.Offline && udp == null && !RelayLink.Active) { RelayLink.Shutdown(); return; } // cancels a room still being created
             Write(NetMsg.Bye); Send();
             RelayLink.Shutdown();
             viaRelay = false;
