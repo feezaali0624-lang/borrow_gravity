@@ -94,8 +94,14 @@ namespace BorrowGravity
             foreach (var c in cues) if (c.type == CueType.Activate && c.target != null) c.target.SetActive(false);
             foreach (var seat in seats)
                 if (seat.target != null && seat.player >= GameFlow.PlayerCount) { hidden.Add(seat.target); seat.target.SetActive(false); }
-            // solo: B isn't there, so B's lines come over the radio
-            if (GameFlow.Solo) foreach (var l in lines) if (l.speaker == "B") l.speaker = "COMMS";
+            if (GameFlow.Solo)
+            {
+                foreach (var line in lines)
+                {
+                    if (line.speaker == "B") line.speaker = "COMMS";
+                    line.text = ControlWords.Instruction(line.text);
+                }
+            }
             Sfx.StopMusic();
             Sfx.SetLoop(LoopId.Ambience, true, 0.4f);
             Sfx.SetLoop(LoopId.Drone, true, 0.3f); // low cinematic bed under the whole cutscene
@@ -238,6 +244,9 @@ namespace BorrowGravity
                 float alpha = Mathf.Min(Mathf.Clamp01(local / 0.25f), Mathf.Clamp01((l.time + l.duration - t) / 0.3f));
                 int chars = Mathf.Clamp(Mathf.FloorToInt(local * 48f), 0, l.text.Length);
                 float y = h * 0.88f - 96f;
+                float width = Mathf.Min(1040f, w - 36f);
+                var card = new Rect((w - width) * 0.5f, y - 10f, width, 116f);
+                MenuStyle.Glass(card, 12f, alpha);
                 if (!string.IsNullOrEmpty(l.speaker))
                 {
                     var nameStyle = UIKit.Style(UIKit.Face.Display, 20, new Color(l.color.r, l.color.g, l.color.b, alpha), TextAnchor.MiddleCenter);
@@ -249,7 +258,7 @@ namespace BorrowGravity
                 var body = UIKit.Style(string.IsNullOrEmpty(l.speaker) ? UIKit.Face.Heavy : UIKit.Face.Body, 22,
                     new Color(1, 1, 1, alpha), TextAnchor.UpperCenter, true);
                 if (string.IsNullOrEmpty(l.speaker)) body = UIKit.Style(UIKit.Face.Heavy, 22, new Color(UIKit.Dim.r, UIKit.Dim.g, UIKit.Dim.b, alpha), TextAnchor.UpperCenter, true);
-                UIKit.Text(new Rect(w * 0.5f - 520, y + 32, 1040, 70), l.text.Substring(0, chars), body);
+                UIKit.Text(new Rect(card.x + 22f, y + 31f, width - 44f, 68f), l.text.Substring(0, chars), body);
                 if (chars >= l.text.Length && Mathf.Repeat(t * 2f, 1f) > 0.4f)
                     UIKit.Text(new Rect(0, y + 84, w, 16), "▾", UIKit.Style(UIKit.Face.Display, 12, new Color(1, 1, 1, alpha * 0.7f), TextAnchor.MiddleCenter));
             }
@@ -259,13 +268,14 @@ namespace BorrowGravity
             {
                 float a = Mathf.Clamp01((t - titleTime) / 1f) * Mathf.Clamp01((length - t) / 0.6f);
                 UIKit.Fill(new Rect(0, 0, w, h), new Color(0, 0, 0, a * 0.55f));
-                UIKit.Text(new Rect(0, h * 0.40f, w, 80), title.Replace("GRAVITY", "<color=#5ce1ff>GRAVITY</color>"), UIKit.Style(UIKit.Face.Display, 70, new Color(1, 1, 1, a), TextAnchor.MiddleCenter));
+                UIKit.Text(new Rect(0, h * 0.40f, w, 80), title.Replace("GRAVITY", "<color=#5ce1ff>GRAVITY</color>"), UIKit.Style(UIKit.Face.Display, Mathf.RoundToInt(Mathf.Min(70f, w / 15f)), new Color(1, 1, 1, a), TextAnchor.MiddleCenter));
                 UIKit.Divider(w * 0.5f - 260, w * 0.5f + 260, h * 0.40f + 92, 0.5f * a);
                 UIKit.Text(new Rect(0, h * 0.40f + 102, w, 26), UIKit.Caps(subtitle), UIKit.Style(UIKit.Face.Display, 16, new Color(UIKit.Dim.r, UIKit.Dim.g, UIKit.Dim.b, a), TextAnchor.MiddleCenter));
             }
 
-            // skip hint (top right, inside the letterbox), in the menu style: a white ring that fills as you hold
-            var sr = new Rect(w - 330, 26, 300, 40);
+            // Skip is a hold action on keyboard or touch, with a matching progress indicator.
+            var sr = new Rect(w - 330, 26, 300, 43);
+            MenuStyle.Tile(sr, 1);
             float fill = Mathf.Clamp01(skip / skipHold);
             var ring = new Vector2(sr.x + 18, sr.center.y);
             MenuStyle.Box(new Rect(ring.x - 12f, ring.y - 12f, 24f, 24f), MenuStyle.W50, 1f, 12f);

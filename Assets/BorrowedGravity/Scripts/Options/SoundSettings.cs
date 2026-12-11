@@ -10,7 +10,8 @@ namespace BorrowGravity
         public const float Step = 0.1f;
         const string KeyMaster = "bg_vol_master", KeyEffects = "bg_vol_effects", KeyMusic = "bg_vol_music";
 
-        static bool loaded;
+        const string KeyMenuSounds = "bg_menu_sounds";
+        static bool loaded, menuSounds;
         static float master = 0.8f, effects = 1f, music = 0.6f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -20,6 +21,7 @@ namespace BorrowGravity
         {
             if (loaded) return;
             loaded = true;
+            menuSounds = PlayerPrefs.GetInt(KeyMenuSounds, 1) != 0;
             master = Mathf.Clamp01(PlayerPrefs.GetFloat(KeyMaster, 0.8f));
             effects = Mathf.Clamp01(PlayerPrefs.GetFloat(KeyEffects, 1f));
             music = Mathf.Clamp01(PlayerPrefs.GetFloat(KeyMusic, 0.6f));
@@ -28,6 +30,18 @@ namespace BorrowGravity
         public static float Master { get { Load(); return master; } set { Load(); master = Snap(value); Save(); } }
         public static float Effects { get { Load(); return effects; } set { Load(); effects = Snap(value); Save(); } }
         public static float Music { get { Load(); return music; } set { Load(); music = Snap(value); Save(); } }
+
+        public static bool MenuSounds
+        {
+            get { Load(); return menuSounds; }
+            set
+            {
+                Load();
+                menuSounds = value;
+                PlayerPrefs.SetInt(KeyMenuSounds, value ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+        }
 
         static float Snap(float v) => Mathf.Clamp01(Mathf.Round(v * 10f) / 10f);
 

@@ -99,6 +99,19 @@ namespace BorrowGravity
             ("B steers", "[Q] steer"), ("B freezes", "[Q] freeze"), ("A carries the orange one, B the cyan one", "you carry one"),
             ("B: aim at", "[Q] aim at"), ("hold Right Shift", "hold Q"), ("Right Shift", "Q"), ("Stand on both console pads", "Stand on the console pads"), ("BOTH stand", "stand"), ("you're both", "you're"), ("Run across together", "Run across"),
             ("then run together", "then run"), ("move together", "move on"),
+            ("hold both consoles", "stand on a console pad"),
+            ("on the console pads", "on a console pad"),
+            ("inside the ring, both of you", "inside the ring"), ("in the ring, both of you", "in the ring"),
+            ("you're BOTH inside the ring", "you're inside the ring"),
+            ("you can both cross", "you can cross"), ("so your partner can walk across", "so you can cross"),
+            ("B freezes it. A changes gravity", "Freeze it, then change gravity"),
+            ("A — change gravity now", "change gravity now"),
+            ("Both engine halves in hand — get them back to the ship!", "Engine in hand — get it back to the ship!"),
+            ("Both engine halves installed!", "Replacement engine installed!"),
+            ("with both engine halves", "with the replacement engine"),
+            ("both halves in!", "the engine is in!"),
+            ("Then let's go home. Together.", "Then it's time to go home."),
+            ("Repair the ship together", "Repair the ship"),
         };
 
         public static string ForSolo(string text)

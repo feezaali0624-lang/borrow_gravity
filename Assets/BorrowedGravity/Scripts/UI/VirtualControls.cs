@@ -12,10 +12,21 @@ namespace BorrowGravity
     public class VirtualControls : MonoBehaviour
     {
         /// <summary>On-screen controls: shown on phones and in the editor, hidden in PC builds (keyboard play); J toggles.</summary>
-        public static bool Visible = true;
+        const string VisibilityKey = "bg_touch_controls";
+        static bool visible = true;
+        public static bool Visible
+        {
+            get => visible;
+            set
+            {
+                visible = value;
+                PlayerPrefs.SetInt(VisibilityKey, value ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => Visible = Application.isMobilePlatform || Application.isEditor;
+        static void ResetStatics() => visible = PlayerPrefs.GetInt(VisibilityKey, Application.isMobilePlatform || Application.isEditor ? 1 : 0) != 0;
 
         public HudIcons icons;
         public float stickRadius = 70f;
@@ -157,9 +168,7 @@ namespace BorrowGravity
         /// <summary>Not for the camera: the HUD strip, a player's joystick half, or a button.</summary>
         bool OnControl(Vector2 pos)
         {
-            if (pos.y < 110f) return true; // power panels, objective banner, pause button
-                                           // pause + camera buttons (right edge, GameUI)
-            if (pos.x > UIKit.Width - 18f - GameUI.BtnSize - 10f && pos.y > 120f && pos.y < 132f + GameUI.BtnSize * 2f + 40f) return true;
+            if (pos.y < 110f || GameUI.PauseButtonRect(UIKit.Width).Contains(pos)) return true;
             if (!Visible) return false;
             for (int p = 0; p < Max; p++)
                 if (Shows(p) && sticks[p].zone.Contains(pos)) return true;
@@ -258,21 +267,21 @@ namespace BorrowGravity
                         var c = ArrowCenter(st, i);
                         float r = ArrowRadius;
                         var rect = new Rect(c.x - r, c.y - r, r * 2f, r * 2f);
-                        if (arrowHeld[p, i]) MenuStyle.Box(rect, MenuStyle.W25, 0f, r);
-                        MenuStyle.Box(rect, arrowHeld[p, i] ? 1f : MenuStyle.W50, 1f, r);
+                        MenuStyle.Tile(rect, i, lit: arrowHeld[p, i], bright: arrowHeld[p, i]);
                         Chevron(c, i, r * 0.55f, arrowHeld[p, i] ? 1f : MenuStyle.W80);
                     }
                 }
                 else
                 {
-                    // white outline joystick, always at its home spot
                     var ring = new Rect(st.center.x - SR, st.center.y - SR, SR * 2f, SR * 2f);
-                    MenuStyle.Box(ring, st.pointer != int.MinValue ? MenuStyle.W80 : MenuStyle.W50, 1f, SR);
+                    MenuStyle.Glass(ring, SR);
+                    MenuStyle.Box(ring, MenuStyle.W50, 1f, SR);
                     var knob = st.center + st.knob * SR;
                     float k = 26f * ControlSettings.StickSize;
-                    MenuStyle.Box(new Rect(knob.x - k, knob.y - k, k * 2f, k * 2f), st.pointer != int.MinValue ? 0.85f : 0.45f, 0f, k);
+                    MenuStyle.Tile(new Rect(knob.x - k, knob.y - k, k * 2f, k * 2f), 1, lit: st.pointer != int.MinValue, bright: true);
                 }
-                MenuStyle.Text(new Rect(st.home.x - 70, st.home.y + SR + 6, 140, 14), "PLAYER " + GameFlow.Letter(p), UIKit.Face.Heavy, 9, MenuStyle.W50, 0.3f);
+                if (!GameFlow.Solo)
+                    MenuStyle.Text(new Rect(st.home.x - 70, st.home.y + SR + 6, 140, 14), "PLAYER " + GameFlow.Letter(p), UIKit.Face.Heavy, 9, MenuStyle.W50, 0.3f);
                 DrawButton(jumps[p], "JUMP");
                 DrawButton(powers[p], GameFlow.HasGravity(p) ? "GRAVITY" : "FREEZE");
                 if (GameFlow.Solo) DrawButton(powers2[p], "FREEZE");
@@ -292,8 +301,7 @@ namespace BorrowGravity
         void DrawButton(Button b, string label)
         {
             var rect = new Rect(b.center.x - BR, b.center.y - BR, BR * 2f, BR * 2f);
-            if (b.held) MenuStyle.Box(rect, MenuStyle.W25, 0f, BR);
-            MenuStyle.Box(rect, b.held ? 1f : MenuStyle.W50, 1f, BR);
+            MenuStyle.Tile(rect, label == "FREEZE" ? 2 : 1, primary: label == "JUMP", lit: b.held, bright: b.held);
             MenuStyle.Text(rect, label, UIKit.Face.Heavy, Mathf.RoundToInt(Mathf.Clamp(13f * ControlSettings.ButtonSize, 11f, 18f)), 1f, 0.15f);
         }
     }
