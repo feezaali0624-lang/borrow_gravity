@@ -61,6 +61,16 @@ namespace BorrowGravity
         {
             if (!Application.isPlaying) return;
             NetSession.ForwardSfx(id, volume, pitch);
+            PlayLocal(id, volume, pitch);
+        }
+
+        public static void PlayMenu(SfxId id, float volume = 1f, float pitch = 1f)
+        {
+            if (Application.isPlaying && SoundSettings.MenuSounds) PlayLocal(id, volume, pitch);
+        }
+
+        static void PlayLocal(SfxId id, float volume, float pitch)
+        {
             // avoid machine-gunning the same sound
             if (lastPlayed.TryGetValue(id, out float t) && Time.unscaledTime - t < 0.05f) return;
             lastPlayed[id] = Time.unscaledTime;

@@ -52,6 +52,12 @@ namespace BorrowGravity
         void Start()
         {
             players = FindObjectsByType<PlayerController>(FindObjectsSortMode.None);
+            if (GameStages.Instance == null && GameFlow.Solo)
+            {
+                // Separately opened legacy stage scenes don't pass through GameStages.Show.
+                GameStages.ApplyPlayers(players);
+                players = System.Array.FindAll(players, p => p.isActiveAndEnabled);
+            }
             foreach (var p in players) p.Respawned += _ => Deaths++;
             if (playAmbience) Sfx.SetLoop(LoopId.Ambience, true, 0.35f);
             Sfx.SetLoop(LoopId.Music, true, 0.8f);
@@ -93,7 +99,6 @@ namespace BorrowGravity
                         SetState(StageState.Paused);
                         break;
                     }
-                    if (PlayerKeys.Pressed(UnityEngine.InputSystem.Key.C)) CycleCamera(); // same as the camera button
                     if (PlayerKeys.Held(UnityEngine.InputSystem.Key.R))
                     {
                         ResetHold += Time.deltaTime;
@@ -104,10 +109,7 @@ namespace BorrowGravity
                 case StageState.Paused:
                     if (GameUI.SettingsOpen) { if (SettingsPanel.HandleKeys()) GameUI.SettingsOpen = false; break; }
                     if (PlayerKeys.Pressed(UnityEngine.InputSystem.Key.Escape)) { Resume(); break; }
-                    if (PlayerKeys.Pressed(UnityEngine.InputSystem.Key.W) || PlayerKeys.Pressed(UnityEngine.InputSystem.Key.UpArrow))
-                        PauseSelection = (PauseSelection + PauseItems.Length - 1) % PauseItems.Length;
-                    if (PlayerKeys.Pressed(UnityEngine.InputSystem.Key.S) || PlayerKeys.Pressed(UnityEngine.InputSystem.Key.DownArrow))
-                        PauseSelection = (PauseSelection + 1) % PauseItems.Length;
+                    MovePauseSelection();
                     if (AnyConfirm()) ChoosePauseItem(PauseSelection);
                     break;
                 case StageState.Complete:
@@ -140,7 +142,6 @@ namespace BorrowGravity
                 case StageState.Playing:
                     if (PlayerKeys.Pressed(UnityEngine.InputSystem.Key.Escape) || PlayerKeys.Pressed(UnityEngine.InputSystem.Key.P))
                         NetSession.SendAction(NetAction.Pause);
-                    if (PlayerKeys.Pressed(UnityEngine.InputSystem.Key.C)) CycleCamera(); // same as the camera button
                     if (PlayerKeys.Held(UnityEngine.InputSystem.Key.R))
                     {
                         ResetHold += Time.deltaTime;
@@ -151,10 +152,7 @@ namespace BorrowGravity
                 case StageState.Paused:
                     if (GameUI.SettingsOpen) { if (SettingsPanel.HandleKeys()) GameUI.SettingsOpen = false; break; }
                     if (PlayerKeys.Pressed(UnityEngine.InputSystem.Key.Escape)) NetSession.SendAction(NetAction.Pause);
-                    if (PlayerKeys.Pressed(UnityEngine.InputSystem.Key.W) || PlayerKeys.Pressed(UnityEngine.InputSystem.Key.UpArrow))
-                        PauseSelection = (PauseSelection + PauseItems.Length - 1) % PauseItems.Length;
-                    if (PlayerKeys.Pressed(UnityEngine.InputSystem.Key.S) || PlayerKeys.Pressed(UnityEngine.InputSystem.Key.DownArrow))
-                        PauseSelection = (PauseSelection + 1) % PauseItems.Length;
+                    MovePauseSelection();
                     if (AnyConfirm()) ChoosePauseItem(PauseSelection);
                     break;
             }
@@ -196,13 +194,26 @@ namespace BorrowGravity
         public static readonly string[] PauseItems = { "Resume", "Restart from checkpoint", "Restart stage", "Settings", "Main menu" };
         const int SettingsItem = 3;
 
-        public static string PauseLabel(int i) => PauseItems[i];
-
-        /// <summary>The camera button on the gameplay screen: Follow -> Third person -> Side view -> Follow (per device).</summary>
-        public static void CycleCamera()
+        // Grid navigation uses the visible layout while the action IDs stay stable for multiplayer.
+        static readonly int[][] PauseNeighbours =
         {
-            ControlSettings.View = (CameraView)(((int)ControlSettings.View + 1) % 3);
-            Sfx.Play(SfxId.Tick, 0.7f, 1.2f);
+            new[] { 3, 3, 4, 1 },
+            new[] { 2, 2, 0, 4 },
+            new[] { 1, 1, 3, 4 },
+            new[] { 0, 0, 4, 2 },
+            new[] { 1, 2, 1, 0 }
+        };
+
+        void MovePauseSelection()
+        {
+            int direction;
+            if (PlayerKeys.Pressed(UnityEngine.InputSystem.Key.A) || PlayerKeys.Pressed(UnityEngine.InputSystem.Key.LeftArrow)) direction = 0;
+            else if (PlayerKeys.Pressed(UnityEngine.InputSystem.Key.D) || PlayerKeys.Pressed(UnityEngine.InputSystem.Key.RightArrow)) direction = 1;
+            else if (PlayerKeys.Pressed(UnityEngine.InputSystem.Key.W) || PlayerKeys.Pressed(UnityEngine.InputSystem.Key.UpArrow)) direction = 2;
+            else if (PlayerKeys.Pressed(UnityEngine.InputSystem.Key.S) || PlayerKeys.Pressed(UnityEngine.InputSystem.Key.DownArrow)) direction = 3;
+            else return;
+            PauseSelection = PauseNeighbours[PauseSelection][direction];
+            Sfx.PlayMenu(SfxId.Tick, 0.5f);
         }
 
         public void ChoosePauseItem(int i)
@@ -229,7 +240,7 @@ namespace BorrowGravity
                 if (mb is IResettable r && r.Section >= section && !(mb is EngineCarrier)) r.ResetState();
             if (EngineCarrier.Instance != null) EngineCarrier.Instance.ResetState();
             if (players != null) foreach (var p in players) if (p != null) p.Respawn();
-            CoopCamera.SnapAll();
+            if (!GameFlow.Solo) CoopCamera.SnapAll();
             GameUI.StopCountdown();
             GameUI.ShowMessage("Back to the checkpoint — section reset", 2f);
             if (State == StageState.Paused) Resume();

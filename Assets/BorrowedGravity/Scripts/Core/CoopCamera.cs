@@ -3,9 +3,7 @@ using UnityEngine;
 namespace BorrowGravity
 {
     /// <summary>
-    /// Single side-on camera for the whole game. Frames all targets (both players, plus an optional extra target)
-    /// and keeps them in view by moving back or forward. The lens is set with a real focal length (mm).
-    /// Attach to the Main Camera only; there is no other camera view.
+    /// Side-on camera that follows its targets with a shared position and aim pivot.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public class CoopCamera : MonoBehaviour
@@ -26,7 +24,11 @@ namespace BorrowGravity
         public float extraDistancePerUnit = 0.55f;
         public float maxExtraDistance = 18f;
         public float minFocusY = -6f;
-        public float smoothTime = 0.35f;
+        [Min(0.05f)] public float smoothTime = 0.35f;
+        [Tooltip("Seconds of horizontal movement to frame ahead of the astronaut.")]
+        [Min(0f)] public float lookAheadSeconds = 0.16f;
+
+        const float MaxLookAhead = 1.6f;
 
         [Header("Lens")]
         [Tooltip("On = real camera focal length (mm). Off = use Field of View below.")]
@@ -39,9 +41,12 @@ namespace BorrowGravity
         public float fieldOfView = 40f;
 
         Camera cam;
-        Vector3 velocity, focus;
+        Vector3 focus, focusVelocity;
+        float distance, distanceVelocity, lookAhead;
         bool initialised;
-        float shakeAmount, shakeUntil;
+        float shakeAmount, shakeUntil, shakeBlend;
+        Transform followedTarget;
+        Rigidbody followedBody;
 
         /// <summary>Always true: this game uses only the side-on camera. PlayerController reads it for movement axes.</summary>
         public bool SideFraming => true;
@@ -68,7 +73,12 @@ namespace BorrowGravity
             ApplyLens();
         }
 
-        void OnEnable() => all.Add(this);
+        void OnEnable()
+        {
+            SnapNow();
+            shakeAmount = shakeUntil = shakeBlend = 0f;
+            all.Add(this);
+        }
         void OnDisable() => all.Remove(this);
 
         void ApplyLens()
@@ -106,35 +116,65 @@ namespace BorrowGravity
 
         void LateUpdate()
         {
-            if (!TryGetBounds(out Bounds b)) return;
+            if (!TryGetBounds(out Bounds bounds)) return;
+            float dt = Time.deltaTime;
+            if (initialised && dt <= 0f) return;
 
-            Vector3 c = b.center + focusOffset;
-            c.y = Mathf.Max(c.y, minFocusY);
-            float spread = Mathf.Max(b.size.x, b.size.y * 1.6f, b.size.z * 1.2f);
-            float extra = Mathf.Min(maxExtraDistance, spread * extraDistancePerUnit);
-            Vector3 desired = c + offset.normalized * (offset.magnitude + extra);
+            Vector3 side = Vector3.Cross(Vector3.up, SideDepthAxis);
+            float desiredLead = HorizontalLookAhead(side);
+            lookAhead = initialised ? Mathf.Lerp(lookAhead, desiredLead, 1f - Mathf.Exp(-8f * dt)) : desiredLead;
+            Vector3 desiredFocus = bounds.center + focusOffset + side * lookAhead;
+            desiredFocus.y = Mathf.Max(desiredFocus.y, minFocusY);
 
+            float spread = Mathf.Max(bounds.size.x, bounds.size.y * 1.6f, bounds.size.z * 1.2f);
+            float desiredDistance = offset.magnitude + Mathf.Min(maxExtraDistance, spread * extraDistancePerUnit);
             if (!initialised)
             {
-                transform.position = desired;
-                focus = c;
-                velocity = Vector3.zero;
+                focus = desiredFocus;
+                distance = desiredDistance;
+                focusVelocity = Vector3.zero;
+                distanceVelocity = 0f;
                 initialised = true;
             }
-
-            transform.position = Vector3.SmoothDamp(transform.position, desired, ref velocity, smoothTime);
-            focus = Vector3.Lerp(focus, c, 1f - Mathf.Exp(-8f * Time.deltaTime));
-
-            var rot = Quaternion.LookRotation(focus + lookOffset - transform.position, Vector3.up);
-            if (Time.time < shakeUntil)
+            else
             {
-                float k = shakeAmount * Mathf.Clamp01((shakeUntil - Time.time) * 2f);
-                rot *= Quaternion.Euler(
-                    Mathf.PerlinNoise(Time.time * 25f, 0f) * 2f * k - k,
-                    Mathf.PerlinNoise(0f, Time.time * 25f) * 2f * k - k,
+                // Close long gaps after a checkpoint teleport without cutting the camera.
+                float recovery = Mathf.InverseLerp(6f, 20f, Vector3.Distance(focus, desiredFocus));
+                float followTime = Mathf.Lerp(smoothTime, Mathf.Min(smoothTime, 0.14f), recovery);
+                focus = Vector3.SmoothDamp(focus, desiredFocus, ref focusVelocity, followTime, Mathf.Infinity, dt);
+                distance = Mathf.SmoothDamp(distance, desiredDistance, ref distanceVelocity, smoothTime, Mathf.Infinity, dt);
+            }
+
+            Vector3 direction = offset.sqrMagnitude > 0.001f ? offset.normalized : -Vector3.forward;
+            Vector3 displacement = direction * Mathf.Max(0.1f, distance);
+            Vector3 position = focus + displacement;
+            Vector3 aim = lookOffset - displacement;
+            var rotation = aim.sqrMagnitude > 0.001f ? Quaternion.LookRotation(aim, Vector3.up) : transform.rotation;
+
+            float amplitude = shakeAmount * Mathf.Clamp01((shakeUntil - Time.time) * 2f);
+            shakeBlend = Mathf.Lerp(shakeBlend, amplitude, 1f - Mathf.Exp(-24f * dt));
+            if (shakeBlend > 0.001f)
+            {
+                float phase = Time.time * 25f;
+                rotation *= Quaternion.Euler(
+                    (Mathf.PerlinNoise(phase, 0f) * 2f - 1f) * shakeBlend,
+                    (Mathf.PerlinNoise(0f, phase) * 2f - 1f) * shakeBlend,
                     0f);
             }
-            transform.rotation = rot;
+            transform.SetPositionAndRotation(position, rotation);
+        }
+
+        float HorizontalLookAhead(Vector3 side)
+        {
+            if (!GameFlow.Solo || targets == null || targets.Length == 0) return 0f;
+            Transform target = targets[0];
+            if (followedTarget != target)
+            {
+                followedTarget = target;
+                followedBody = target != null ? target.GetComponent<Rigidbody>() : null;
+            }
+            if (followedBody == null) return 0f;
+            return Mathf.Clamp(Vector3.Dot(followedBody.linearVelocity, side) * lookAheadSeconds, -MaxLookAhead, MaxLookAhead);
         }
 
         bool TryGetBounds(out Bounds b)

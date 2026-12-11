@@ -48,7 +48,8 @@ namespace BorrowGravity
         void FixedUpdate()
         {
             inside.RemoveWhere(p => p == null);
-            if (!Running && !Solved && inside.Count >= requiredPlayers) Begin();
+            int needed = Mathf.Clamp(requiredPlayers, 1, Mathf.Max(1, Players.All.Count));
+            if (!Running && !Solved && inside.Count >= needed) Begin();
         }
 
         void Begin()

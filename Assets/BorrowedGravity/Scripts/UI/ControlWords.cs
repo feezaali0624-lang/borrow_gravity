@@ -25,6 +25,13 @@ namespace BorrowGravity
             return line.Replace("Hold POWER", "Hold FREEZE");
         }
 
+        public static string Instruction(string text)
+        {
+            if (string.IsNullOrEmpty(text) || !GameFlow.Solo) return text;
+            text = InfoBoard.ForSolo(text);
+            return Touch ? Board(text) : text;
+        }
+
         /// <summary>An instruction board's text, with the keys swapped for the on-screen buttons.</summary>
         public static string Board(string text)
         {

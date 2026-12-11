@@ -4,8 +4,7 @@ using UnityEngine;
 namespace BorrowGravity
 {
     /// <summary>
-    /// Drawing kit for the final menu design (borrowed-gravity-menu.html): only white at different opacities,
-    /// hairline outlines, rounded pills, letter-spaced Lato and no fills. Works in UIKit's 900-high reference space.
+    /// Shared styling for the cutout buttons, frosted panels and status cards.
     /// </summary>
     public static class MenuStyle
     {
@@ -25,11 +24,73 @@ namespace BorrowGravity
             GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, White(alpha), stroke, radius);
         }
 
-        /// <summary>Soft dark glass under HUD boxes so white text stays readable over bright scenery.</summary>
-        public static void Glass(Rect r, float radius = 0f, float alpha = 0.4f)
+        public static readonly Color Teal = new Color(0.41f, 0.82f, 0.86f);
+        public static readonly Color Amber = new Color(1f, 0.71f, 0.30f);
+        static readonly Color Blue = new Color(0.33f, 0.54f, 0.66f);
+        static Texture2D tiles, dialog, pauseDialog, orbital;
+
+        public static bool HasOrbitalArt => OrbitalArt != null;
+        static Texture2D OrbitalArt => orbital != null ? orbital : orbital = Resources.Load<Texture2D>("UIOrbital");
+
+        public static void OrbitBackdrop(Rect rect)
+        {
+            if (Event.current.type != EventType.Repaint || !HasOrbitalArt) return;
+            float imageAspect = (float)orbital.width / orbital.height;
+            float viewAspect = rect.width / rect.height;
+            float u = Mathf.Min(1f, viewAspect / imageAspect), v = Mathf.Min(1f, imageAspect / viewAspect);
+            GUI.DrawTextureWithTexCoords(rect, orbital, new Rect((1f - u) * 0.68f, (1f - v) * 0.5f, u, v));
+            UIKit.Fill(new Rect(rect.x, rect.y, rect.width * 0.43f, rect.height), new Color(0.02f, 0.06f, 0.12f, 0.18f));
+        }
+
+        public static void Panel(Rect rect, bool pause = false)
         {
             if (Event.current.type != EventType.Repaint) return;
-            GUI.DrawTexture(r, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, new Color(0.02f, 0.03f, 0.07f, alpha), 0f, radius);
+            if (pause && pauseDialog == null) pauseDialog = Resources.Load<Texture2D>("UIPause");
+            if (!pause && dialog == null) dialog = Resources.Load<Texture2D>("UIPanel");
+            var texture = pause ? pauseDialog : dialog;
+            var shadow = new Rect(rect.x + 1f, rect.y + 6f, rect.width, rect.height);
+            Shape(shadow, new Color(0.01f, 0.03f, 0.09f, 0.62f), 18f);
+            if (texture != null) GUI.DrawTexture(rect, texture);
+            else Shape(rect, new Color(0.08f, 0.20f, 0.28f, 0.94f), 18f);
+        }
+
+        public static void Tile(Rect rect, int cut = 0, bool primary = false, bool lit = false, bool muted = false, bool bright = false)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            if (tiles == null) tiles = Resources.Load<Texture2D>("UITiles");
+            var tint = primary ? Amber : bright ? Teal : Blue;
+            if (lit) tint = Color.Lerp(tint, Color.white, 0.23f);
+            if (muted) tint.a *= 0.57f;
+            if (tiles == null) { Shape(rect, tint, 6f); return; }
+            var old = GUI.color;
+            GUI.color = tint;
+            const float inset = 0.5f / 512f;
+            GUI.DrawTextureWithTexCoords(rect, tiles, new Rect(0f, (3 - cut) * 0.25f + inset, 1f, 0.25f - inset * 2f));
+            GUI.color = old;
+        }
+
+        public static void Glass(Rect r, float radius = 0f, float alpha = 0.4f)
+        {
+            if (radius > 0f)
+            {
+                Shape(r, new Color(0.05f, 0.14f, 0.22f, 0.55f + alpha * 0.35f), radius);
+                return;
+            }
+            if (Event.current.type != EventType.Repaint) return;
+            if (tiles == null) tiles = Resources.Load<Texture2D>("UITiles");
+            var tint = new Color(0.13f, 0.29f, 0.40f, 0.75f + alpha * 0.25f);
+            if (tiles == null) { Shape(r, tint, 6f); return; }
+            var old = GUI.color;
+            GUI.color = tint;
+            GUI.DrawTextureWithTexCoords(r, tiles, new Rect(0f, 0.5f, 1f, 0.25f));
+            GUI.color = old;
+        }
+
+        public static void Progress(Rect rect, float fraction)
+        {
+            Shape(rect, new Color(0.03f, 0.10f, 0.18f, 0.9f), rect.height * 0.5f);
+            rect.width *= Mathf.Clamp01(fraction);
+            if (rect.width > 0f) Shape(rect, Teal, Mathf.Min(rect.height, rect.width) * 0.5f);
         }
 
         public static void Line(float x, float y, float w, float alpha, float h = 1f) => UIKit.Fill(new Rect(x, y, w, h), White(alpha));
@@ -57,6 +118,7 @@ namespace BorrowGravity
         {
             if (string.IsNullOrEmpty(text)) return 0f;
             var st = Font(face, size, 1f);
+            if (spacingEm <= 0f) return st.CalcSize(new GUIContent(text)).x;
             float w = 0f, gap = spacingEm * size;
             foreach (char ch in text)
             {
@@ -188,19 +250,25 @@ namespace BorrowGravity
             return w;
         }
 
-        /// <summary>Outlined button (Back / Stay / Quit / Connect ...). Returns true when clicked.</summary>
-        public static bool Button(Rect r, string label, bool focused = false)
+        public static bool Click(Rect r)
         {
-            bool hover = r.Contains(Event.current.mousePosition);
-            if (hover || focused) UIKit.Fill(r, White(W12));
-            Box(r, hover || focused ? 1f : W50, 1f);
-            Text(r, label.ToUpperInvariant(), UIKit.Face.Heavy, 12, 1f, 0.22f);
-            if (Event.current.type == EventType.MouseDown && hover)
-            {
-                Event.current.Use();
-                return true;
-            }
-            return false;
+            var e = Event.current;
+            if (e.type != EventType.MouseDown || e.button != 0 || !r.Contains(e.mousePosition)) return false;
+            e.Use();
+            return true;
+        }
+
+        public static bool Button(Rect r, string label, bool focused = false, int cut = 0,
+            bool primary = false, bool bright = false, bool enabled = true, int size = 16, string sub = null)
+        {
+            bool hover = enabled && r.Contains(Event.current.mousePosition);
+            Tile(r, cut, primary, hover || focused, !enabled, bright);
+            if (focused) Box(new Rect(r.x + 4f, r.y + 4f, r.width - 8f, r.height - 11f), 0.55f, 1f, 6f);
+            float top = sub == null ? -2f : -9f;
+            Text(r, label.ToUpperInvariant(), UIKit.Face.Display, size, enabled ? 1f : 0.68f, 0.015f, yOffset: top);
+            if (sub != null)
+                Text(r, sub.ToUpperInvariant(), UIKit.Face.Heavy, 11, 1f, yOffset: 10f);
+            return enabled && Click(r);
         }
     }
 }

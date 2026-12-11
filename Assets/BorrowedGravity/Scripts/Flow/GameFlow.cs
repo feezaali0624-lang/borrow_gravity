@@ -25,8 +25,8 @@ namespace BorrowGravity
 
         public const int MaxPlayers = 2;
 
-        /// <summary>How many astronauts play (1-2): chosen by whoever starts the game / hosts the room.</summary>
-        public static int PlayerCount = 2;
+        /// <summary>The campaign starts with one astronaut who can use both powers.</summary>
+        public static int PlayerCount = 1;
 
         public static bool Solo => PlayerCount <= 1;
 
@@ -41,7 +41,7 @@ namespace BorrowGravity
         {
             ShowIntro = true;
             PendingStage = 1;
-            PlayerCount = 2;
+            PlayerCount = 1;
         }
 
         /// <summary>Phones default to 30 fps and dim the screen while you only touch it: run at 60 (30 on low-end phones,

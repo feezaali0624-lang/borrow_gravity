@@ -45,10 +45,10 @@ namespace BorrowGravity
         /// (A/C gravity, B/D nullify, solo both — nullify on the second button) and, without a room, pick the camera
         /// layout (solo full screen). Online, NetWorld gives each device its own player's camera.
         /// </summary>
-        public static void ApplyPlayers(StageRoot root)
+        public static void ApplyPlayers(PlayerController[] players)
         {
             int count = Mathf.Clamp(GameFlow.PlayerCount, 1, GameFlow.MaxPlayers);
-            foreach (var pc in root.GetComponentsInChildren<PlayerController>(true))
+            foreach (var pc in players)
             {
                 int i = pc.playerIndex;
                 bool on = i < count;
@@ -78,7 +78,7 @@ namespace BorrowGravity
                 if (roots[i] != null && i != index && roots[i].gameObject.activeSelf) roots[i].gameObject.SetActive(false);
             var root = roots[index];
             root.ApplyLighting();
-            ApplyPlayers(root);
+            ApplyPlayers(root.GetComponentsInChildren<PlayerController>(true));
             root.gameObject.SetActive(true);
             Current = index;
             shown.Add(index);
