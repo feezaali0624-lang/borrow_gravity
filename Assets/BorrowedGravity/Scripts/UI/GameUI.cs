@@ -149,9 +149,8 @@ namespace BorrowGravity
             DrawWorldMarkers();
             DrawPanels(w);
             DrawPauseButton(w, sm);
-            DrawCameraButton(w, sm);
             // the centre banners stack top-down in this order, so two at once never overlap
-            // (the pause / camera buttons are on the right edge now, so the column starts near the top)
+            // (the pause button is on the right edge now, so the column starts near the top)
             slot = 20f;
             DrawObjective(w, sm);
             if (((NetSession.IsClient ? NetHud.partsMask : PartsMask()) & HuntFlag) != 0) DrawParts(w);
@@ -541,7 +540,7 @@ namespace BorrowGravity
             }
         }
 
-        /// <summary>Size of the pause and camera buttons (right edge, under the power panel).</summary>
+        /// <summary>Size of the pause button (right edge, under the power panel).</summary>
         public const float BtnSize = 60f;
 
         /// <summary>Pause button: right edge, under the power panel.</summary>
@@ -554,24 +553,6 @@ namespace BorrowGravity
             UIKit.Fill(new Rect(r.center.x - 10f, r.y + 18f, 6f, 24f), MenuStyle.White(1f));
             UIKit.Fill(new Rect(r.center.x + 4f, r.y + 18f, 6f, 24f), MenuStyle.White(1f));
             if (hover && Event.current.type == EventType.MouseDown) { Event.current.Use(); sm.TogglePause(); }
-        }
-
-        /// <summary>Camera switch button: right edge, under the pause button.</summary>
-        void DrawCameraButton(float w, StageManager sm)
-        {
-            if (sm == null || sm.State != StageState.Playing) return;
-            var r = new Rect(w - 18f - BtnSize, 132f + BtnSize + 12f, BtnSize, BtnSize);
-            bool hover = r.Contains(Event.current.mousePosition);
-            MenuStyle.Box(r, hover ? 1f : MenuStyle.W50, 1f);
-            MenuStyle.Box(new Rect(r.x + 12f, r.y + 19f, 36f, 25f), MenuStyle.W80, 1f);
-            MenuStyle.Box(new Rect(r.center.x - 6f, r.y + 26f, 12f, 12f), 1f, 1f, 6f);
-            string view = ControlSettings.View == CameraView.Follow ? "FOLLOW" : ControlSettings.View == CameraView.ThirdPerson ? "3RD PERSON" : "SIDE VIEW";
-            MenuStyle.Text(new Rect(r.xMax - 120f, r.yMax + 4f, 120f, 12f), view, UIKit.Face.Heavy, 9, MenuStyle.W50, 0.2f, TextAnchor.UpperRight);
-            if (hover && Event.current.type == EventType.MouseDown)
-            {
-                Event.current.Use();
-                StageManager.CycleCamera();
-            }
         }
 
         void DrawHelp(float w, float h, StageManager sm)
