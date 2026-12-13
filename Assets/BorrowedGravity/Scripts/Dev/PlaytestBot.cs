@@ -105,6 +105,14 @@ namespace BorrowGravity.Dev
             if (p == null) yield break;
             // third-person camera faces along the level (+X): forward/back walk it
             Key right = p.keys.up, left = p.keys.down, jump = p.keys.jump;
+            var view = Camera.main != null ? Camera.main.transform : null;
+            if (view != null && Mathf.Abs(view.right.x) > Mathf.Abs(view.forward.x))
+            {
+                // side-on camera: left/right walk the level
+                bool flip = view.right.x < 0f;
+                right = flip ? p.keys.left : p.keys.right;
+                left = flip ? p.keys.right : p.keys.left;
+            }
             float t = 0f;
             while (t < 15f && Mathf.Abs(p.transform.position.x - x) > 0.15f)
             {
