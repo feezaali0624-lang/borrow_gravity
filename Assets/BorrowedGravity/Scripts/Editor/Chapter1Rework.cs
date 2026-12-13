@@ -27,6 +27,9 @@ namespace BorrowGravity.EditorTools
             if (s1 != null) Level001(s1, log);
             if (s2 != null) Level002(s2, log);
             foreach (var r in new[] { s1, s2 }) if (r != null) SolidBodies(r, log);
+            if (s1 != null) GravityLesson001(s1, log);
+            if (s2 != null) GravityLesson002(s2, log);
+            foreach (var r in new[] { s1, s2 }) if (r != null) HideZoneBoxes(r, log);
             EditorSceneManager.MarkSceneDirty(scene);
             return log.ToString();
         }
@@ -231,6 +234,135 @@ namespace BorrowGravity.EditorTools
         }
 
         // ---------------------------------------------------------------- helpers
+
+        // ---------------------------------------------------------------- gravity lessons + clean zones
+
+        const string BridgePrefab = "Assets/Art/BorrowedGravity/Prefabs/Stage1/Bridge_Section.prefab";
+
+        /// <summary>The pink / blue wireframe boxes and chevrons: zones keep working, they just aren't drawn.</summary>
+        static void HideZoneBoxes(Transform s, System.Text.StringBuilder log)
+        {
+            int n = 0;
+            foreach (var z in s.GetComponentsInChildren<GravityZone>(true))
+            {
+                if (z.arrows != null) foreach (var a in z.arrows) if (a != null) { Object.DestroyImmediate(a.gameObject); n++; }
+                z.arrows = new Transform[0];
+                foreach (var c in Children(z.transform)) if (c.name.StartsWith("Arrow")) { Object.DestroyImmediate(c.gameObject); n++; }
+                z.drawOutline = false;
+                EditorUtility.SetDirty(z);
+            }
+            var all = new List<Transform>(s.GetComponentsInChildren<Transform>(true));
+            foreach (var t in all) if (t != null && t.name.StartsWith("Gravity_Arrow")) { Object.DestroyImmediate(t.gameObject); n++; }
+            if (n > 0) log.AppendLine(s.name + ": zone arrows removed " + n);
+        }
+
+        static void SetupZone(GravityZone z, Vector3 pos, Vector3 size, string label)
+        {
+            z.transform.position = pos;
+            z.size = size;
+            z.zoneName = label;
+            z.cycle = new[] { GravityMode.Down, GravityMode.Zero };
+            z.controllable = true;
+            z.autoCycle = false;
+            z.affectsPlayers = false;
+            z.affectsObjects = false;
+            var so = new SerializedObject(z);
+            so.FindProperty("mode").enumValueIndex = (int)GravityMode.Zero;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(z);
+        }
+
+        static GravityBridge MakeBridge(Transform parent, string name, GravityZone zone, int section, Vector3 scale,
+            Vector3 upPos, Vector3 upEuler, Vector3 downPos, Vector3 downEuler, System.Text.StringBuilder log)
+        {
+            var existing = parent.Find(name);
+            GameObject go;
+            if (existing != null) go = existing.gameObject;
+            else
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BridgePrefab);
+                if (prefab == null) { log.AppendLine("bridge prefab missing"); return null; }
+                go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+                go.name = name;
+                log.AppendLine("gravity bridge added: " + name);
+            }
+            go.transform.localScale = scale;
+            go.transform.SetPositionAndRotation(upPos, Quaternion.Euler(upEuler));
+            foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true))
+                if (mf.GetComponent<Collider>() == null) mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+            var rb = go.GetComponent<Rigidbody>(); if (rb == null) rb = go.AddComponent<Rigidbody>();
+            rb.isKinematic = true;
+            rb.interpolation = RigidbodyInterpolation.Interpolate;
+            var gb = go.GetComponent<GravityBridge>(); if (gb == null) gb = go.AddComponent<GravityBridge>();
+            gb.zone = zone; gb.section = section;
+            gb.upPosition = upPos; gb.upEuler = upEuler;
+            gb.downPosition = downPos; gb.downEuler = downEuler;
+            EditorUtility.SetDirty(gb);
+            return gb;
+        }
+
+        static TutorialPrompts Prompts(Transform s)
+        {
+            var sys = s.Find("GameSystems"); if (sys == null) sys = s;
+            var t = sys.Find("TutorialPrompts");
+            if (t == null) { t = new GameObject("TutorialPrompts").transform; t.SetParent(sys, false); }
+            var tp = t.GetComponent<TutorialPrompts>(); return tp != null ? tp : t.gameObject.AddComponent<TutorialPrompts>();
+        }
+
+        /// <summary>Level 1 opens with a floating bridge: E drops it into a ramp up to the next island.</summary>
+        static void GravityLesson001(Transform s, System.Text.StringBuilder log)
+        {
+            var env = s.Find("Environment");
+            var play = s.Find("Gameplay");
+            Kill(play.Find("5.1 Launch/TiltingPlatform"), log);
+            Kill(play.Find("5.1 Launch/LooseSlab"), log);
+
+            var zone = play.Find("Zones/Zone_Slab Field")?.GetComponent<GravityZone>();
+            if (zone == null) { log.AppendLine("slab zone missing"); return; }
+            SetupZone(zone, new Vector3(13.5f, 5f, 0f), new Vector3(11f, 12f, 7f), "Floating Bridge");
+
+            // ramp from the dock edge (9.4, 0) up to the debris island (17.6, 2.05): 14 degrees, 8.5 m
+            MakeBridge(env.Find("5.1 Broken Launch Platform"), "GravityBridge", zone, zone.section, new Vector3(2.0f, 1f, 1.6f),
+                new Vector3(13.5f, 7.6f, 0f), new Vector3(6f, 0f, -5f),
+                new Vector3(13.5f, 1.0f, 0f), new Vector3(0f, 0f, 14f), log);
+
+            var tut = Prompts(s);
+            tut.teachMovement = true; tut.zone = zone; tut.promptX = 8.3f; tut.crossedX = 18.3f; tut.teachGravityOff = true;
+            tut.kicker = "TRAINING"; tut.thing = "bridge"; tut.showFromX = -9999f;
+            tut.doneText = "Nice! E switches gravity on and off. You'll need it again.";
+            EditorUtility.SetDirty(tut);
+            SetHint(play, "Hint_5.1  Broken Launch Platform", "Broken Launch Platform", "The bridge is floating. Press E to turn gravity ON and drop it.");
+        }
+
+        /// <summary>Level 2: the broken hall floor floats above a pit; drop it with E. Plus the stray crates go.</summary>
+        static void GravityLesson002(Transform s, System.Text.StringBuilder log)
+        {
+            var env = s.Find("Environment");
+            var play = s.Find("Gameplay");
+            KillWhere(env.Find("6.7 Debris Storm"), n => n.StartsWith("Crate"), log);
+            var floors = play.Find("Broken Floors");
+            if (floors != null)
+                foreach (var f in Children(floors))
+                    if (f.name == "BrokenFloor" && f.position.x > 110f && f.position.x < 124f) Kill(f, log);
+
+            var zones = play.Find("Zones"); if (zones == null) zones = play;
+            var zt = zones.Find("Zone_Floating Floor");
+            if (zt == null) { zt = new GameObject("Zone_Floating Floor").transform; zt.SetParent(zones, false); }
+            var zone = zt.GetComponent<GravityZone>(); if (zone == null) zone = zt.gameObject.AddComponent<GravityZone>();
+            var wall = zones.Find("Zone_Wall Walk Field")?.GetComponent<GravityZone>();
+            zone.section = wall != null ? wall.section + 2 : zone.section;
+            SetupZone(zone, new Vector3(118f, 8f, 0f), new Vector3(10f, 9f, 7f), "Floating Floor");
+
+            MakeBridge(env.Find("6.7 Debris Storm"), "GravityFloor", zone, zone.section, new Vector3(2.0f, 1f, 1.45f),
+                new Vector3(118f, 10f, 0f), new Vector3(0f, 0f, 6f),
+                new Vector3(118f, 5.0f, 0f), Vector3.zero, log);
+
+            var tut = Prompts(s);
+            tut.teachMovement = false; tut.zone = zone; tut.promptX = 109f; tut.crossedX = 123f; tut.teachGravityOff = false;
+            tut.kicker = "GRAVITY"; tut.thing = "floor"; tut.showFromX = 104f;
+            tut.doneText = "Floor's down. Keep moving!";
+            EditorUtility.SetDirty(tut);
+        }
 
         static Transform Root(UnityEngine.SceneManagement.Scene scene, string name)
         {
