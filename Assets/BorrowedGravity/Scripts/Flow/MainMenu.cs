@@ -113,7 +113,6 @@ namespace BorrowGravity
 
         // ---------- splash: the title on black once per launch, before the menu ----------
 
-        const float SplashSeconds = 3.2f;
         static bool splashDone;
         float splashStart = -1f;
 
@@ -131,19 +130,50 @@ namespace BorrowGravity
             bool skip = t > 0.4f && ((Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame)
                         || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
                         || (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame));
-            if (t >= SplashSeconds || skip) { splashDone = true; introFade = 1f; return false; }
+            // a key or tap during the studio card jumps to the title; during the title it opens the menu
+            if (skip && t < LogoSeconds) { splashStart = Time.unscaledTime - LogoSeconds; return true; }
+            if (t >= LogoSeconds + TitleSeconds || skip) { splashDone = true; introFade = 1f; return false; }
             return true;
         }
+
+        // the opening: studio card (as supplied, on black), then the game's title over the orbit art, then the menu
+        const float LogoSeconds = 3.4f, TitleSeconds = 3.2f;
+        static Texture2D studioLogo;
 
         void DrawSplash(float w, float h)
         {
             float t = Time.unscaledTime - splashStart;
-            float a = Mathf.Clamp01(t / 0.8f) * Mathf.Clamp01((SplashSeconds - t) / 0.6f);
-            UIKit.Fill(new Rect(0, 0, w, h), new Color(0.03f, 0.08f, 0.14f));
-            int size = Mathf.RoundToInt(Mathf.Min(w * 0.12f, 96f));
+            if (t < LogoSeconds)
+            {
+                float a = Mathf.Clamp01(t / 0.8f) * Mathf.Clamp01((LogoSeconds - t) / 0.7f);
+                UIKit.Fill(new Rect(0, 0, w, h), Color.black);
+                if (studioLogo == null) studioLogo = Resources.Load<Texture2D>("Splash/StudioLogo");
+                if (studioLogo != null && Event.current.type == EventType.Repaint)
+                {
+                    var keep = GUI.color; GUI.color = new Color(1f, 1f, 1f, a);
+                    GUI.DrawTexture(new Rect(0, 0, w, h), studioLogo, ScaleMode.ScaleToFit);
+                    GUI.color = keep;
+                }
+                return;
+            }
+            float tt = t - LogoSeconds;
+            float b = Mathf.Clamp01(tt / 0.8f) * Mathf.Clamp01((TitleSeconds - tt) / 0.6f);
+            var screen = new Rect(0, 0, w, h);
+            UIKit.Fill(screen, new Color(0.03f, 0.08f, 0.14f));
+            if (MenuStyle.HasOrbitalArt && Event.current.type == EventType.Repaint)
+            {
+                var keep = GUI.color; GUI.color = new Color(1f, 1f, 1f, b);
+                MenuStyle.OrbitBackdrop(screen);
+                GUI.color = keep;
+            }
+            int size = Mathf.RoundToInt(Mathf.Min(w * 0.12f, 110f));
             float y = h * 0.5f - size;
-            MenuStyle.Text(new Rect(0, y, w, size), "BORROW", UIKit.Face.Display, size, a);
-            MenuStyle.Text(new Rect(0, y + size * 0.86f, w, size), "GRAVITY", UIKit.Face.Display, size, a);
+            var shadow = new Color(0.03f, 0.086f, 0.157f, 0.63f * b);
+            MenuStyle.Text(new Rect(0, y + size * 0.06f, w, size), "BORROW", UIKit.Face.Display, size, shadow);
+            MenuStyle.Text(new Rect(0, y + size * 0.92f, w, size), "GRAVITY", UIKit.Face.Display, size, shadow);
+            MenuStyle.Text(new Rect(0, y, w, size), "BORROW", UIKit.Face.Display, size, b);
+            MenuStyle.Text(new Rect(0, y + size * 0.86f, w, size), "GRAVITY", UIKit.Face.Display, size, b);
+            MenuStyle.Text(new Rect(0, y + size * 1.9f, w, 18f), "A GRAVITY ADVENTURE", UIKit.Face.Heavy, 14, new Color(0.61f, 0.92f, 0.95f, b), 0.16f);
         }
 
         void Update()
