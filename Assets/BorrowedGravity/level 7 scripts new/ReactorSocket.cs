@@ -49,11 +49,11 @@ namespace BorrowGravity
             foreach (var part in parts)
                 if (hub.Install(part.partIndex)) { Mount(part); part.Consume(); fitted++; }
             if (hub.AllInstalled) return; // the finale takes over from here
-            if (fitted > 0) GameUI.ShowMessage("Reactor part fitted: " + hub.Count + " of 3. Find the rest!", 2.5f);
+            if (fitted > 0) GameUI.ShowMessage("Reactor part fitted: " + hub.Count + " of 3. Still need: " + ReactorPart.Missing() + ".", 2.5f);
             else if (Time.time >= nextNag)
             {
                 nextNag = Time.time + 4f;
-                GameUI.ShowMessage(hub.Count + " of 3 reactor parts fitted. Find the rest and bring them here.", 2.5f);
+                GameUI.ShowMessage(hub.Count + " of 3 reactor parts fitted. Still need: " + ReactorPart.Missing() + ".", 2.5f);
             }
         }
     }

@@ -88,7 +88,7 @@ namespace BorrowGravity
 
         int Tier => Mathf.Clamp(Hits, 0, StrikeInterval.Length - 1);
 
-        const string HowTo = "1. Get close and look at the Warden.\n2. Press Q to freeze it.\n3. Quickly press E to hit it.\n3 hits open the way.";
+        const string HowTo = "1. Get close and look at the Warden.\n2. Press Q to freeze it.\n3. Quickly press E to hit it.\n3 hits open the way.\nAlso grab the reactor part in this arena (look for the light beam).";
 
         void Update()
         {

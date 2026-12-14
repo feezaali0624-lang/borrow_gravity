@@ -20,7 +20,7 @@ namespace BorrowGravity
             if (finale != null && finale.Running) { finale.Launch(); return; }
             if (Time.time < nextNag) return;
             nextNag = Time.time + 4f;
-            GameUI.ShowMessage("The engine is still offline. Fit all 3 reactor parts into the hub first.", 2.5f);
+            GameUI.ShowMessage("The engine is off. Put all 3 reactor parts in the 3 pillars by the ship first.", 2.5f);
         }
     }
 }

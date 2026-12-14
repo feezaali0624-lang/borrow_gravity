@@ -190,6 +190,7 @@ namespace BorrowGravity
             DrawObjective(w, sm);
             int parts = NetSession.IsClient ? NetHud.partsMask : PartsMask();
             if ((parts & HuntFlag) != 0) DrawParts(w, parts & 15);
+            if (ReactorHub.Instance != null && sm != null && sm.State == StageState.Playing) DrawReactorParts(w);
             DrawEngine(w, h);
             DrawMessages(w, h);
             DrawWarning(w);
@@ -611,6 +612,24 @@ namespace BorrowGravity
             }
         }
 
+        /// <summary>Level 7 tracker, always on screen: how many reactor parts you have and how many are in the hub.</summary>
+        void DrawReactorParts(float w)
+        {
+            var hub = ReactorHub.Instance;
+            int fitted = hub.Count, held = ReactorPart.CarriedParts.Count, found = fitted + held;
+            var r = Banner(w, 380f, 40f);
+            MenuStyle.Glass(r);
+            string label = found < 3 ? "REACTOR PARTS  " + found + " / 3" : fitted < 3 ? "ALL 3 FOUND · GO TO THE HUB" : "ENGINE ONLINE";
+            MenuStyle.Text(new Rect(r.x + 19f, r.y, r.width - 150f, r.height), label, UIKit.Face.Heavy, 11, 1f, 0.065f, TextAnchor.MiddleLeft);
+            for (int i = 0; i < 3; i++)
+            {
+                var pip = new Rect(r.xMax - 130f + i * 38f, r.center.y - 5f, 28f, 10f);
+                if (i < fitted) UIKit.Fill(pip, MenuStyle.Teal);
+                else if (i < found) UIKit.Fill(pip, new Color(1f, 0.84f, 0.62f));
+                else MenuStyle.Box(pip, MenuStyle.W50, 1f, 2f);
+            }
+        }
+
         const int HuntFlag = 128;
 
         /// <summary>Two bits per half (A low, B high): 0 none, 1 waiting, 2 held, 3 installed. In a parts hunt: the flag + the count.</summary>
@@ -776,10 +795,10 @@ namespace BorrowGravity
             "Move and jump to the right. Press E to change gravity. Look at a loose thing and press Q to freeze it.",
             "Reach the vault at the end. Press E to change gravity, Q to freeze things. Hold Q and move to push them.",
             "Carry the core back to the ship. The station is falling apart, so keep moving!",
-            "Reach the ship. Press E to change gravity, Q to freeze things.",
+            "The ship is at the far end. Carry the core and keep moving. Press E to change gravity, Q to freeze things. Hints show up here as you go.",
             "Reach the repair bay at the end. Watch your timing on every jump.",
             "Cross the cranes. Look at a swinging seat and press Q to freeze it. Press E to flip gravity.",
-            "The Warden guards this arena.\n1. Look at it.\n2. Press Q to freeze it.\n3. Quickly press E to hit it.\n3 hits open the way.",
+            "Find the 3 glowing reactor parts (look for the light beams). Walk into one to pick it up. The first one is in this arena.\nThe Warden guards it. To beat it: look at it, press Q to freeze it, then quickly press E to hit it.",
         };
 
         static readonly string[] StageHints =
@@ -860,7 +879,7 @@ namespace BorrowGravity
             ("REACH THE SHIP", "The ship drifted into a dead star's shadow. Cross it before the light goes out."),
             ("FIX THE WIRING", "We need new wiring to fix our engine. Reach the repair bay and stay in the circle until it's done."),   // Stage 5
             ("CROSS THE SHIP GRAVEYARD", "We need reactor parts to fix our engine. They're past this graveyard of dead ships."),
-            ("ENGINE ONLINE", "Beat the Warden (Q to freeze it, E to hit it). Find 3 reactor parts, put them in the hub, then get to the launch pad."),
+            ("ENGINE ONLINE", "Pick up 3 reactor parts, put them in the hub by the ship, then run to the launch pad. Beat the Warden with Q, then E."),
         };
 
         void DrawMission(float w, float h, StageManager sm)

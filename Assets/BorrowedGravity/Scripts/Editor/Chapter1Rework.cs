@@ -361,7 +361,7 @@ namespace BorrowGravity.EditorTools
             tut.freezeTarget = nf;
             tut.teachMovement = true; tut.zone = zone; tut.promptX = 8.3f; tut.crossedX = 18.3f; tut.teachGravityOff = true;
             tut.kicker = "TRAINING"; tut.thing = "bridge"; tut.showFromX = -9999f;
-            tut.doneText = "Nice! E switches gravity on and off. You'll need it again.";
+            tut.doneText = "Nice! E turns gravity on and off. Q freezes things, Q again unfreezes them.";
             EditorUtility.SetDirty(tut);
             SetHint(play, "Hint_5.1  Broken Launch Platform", "Broken Launch Platform", "The bridge is floating. Press E to turn gravity ON and drop it.");
         }
@@ -888,7 +888,7 @@ namespace BorrowGravity.EditorTools
         static readonly (string key, string hint)[] SideHints =
         {
             // simple words, one job per hint: what to do, then which key
-            ("Broken Launch Platform", "The bridge is floating. Press E to turn gravity on. The bridge drops into place."),
+            ("Broken Launch Platform", "Learn the keys on the bridge.\nE = gravity ON / OFF (the bridge drops or floats).\nQ = freeze, Q again = unfreeze."),
             ("Floating Debris Field", "Wait for the laser lights to go off, then run through. Jump over the spinning rod."),
             ("The Cable Drop", "Keep going to the bridge."),
             ("Shaking Bridge", "The bridge breaks under you. Don't stop. Keep running!"),
@@ -928,8 +928,8 @@ namespace BorrowGravity.EditorTools
             ("Breaker Yard", "The cranes swing faster. Press Q to freeze one, then jump on."),
             ("Crusher Gate", "A wall closed behind you and it is coming. Keep moving!"),
             ("The Warden", "Beat the Warden to open the way.\n1. Get close and look at it.\n2. Press Q to freeze it.\n3. Quickly press E to hit it.\nDo this 3 times. A reactor part is in this arena too."),
-            ("Reactor Part", "Grab the glowing reactor part. Then ride the shuttle."),
-            ("Last Stand", "The Warden is back!\n1. Look at it.\n2. Press Q to freeze it.\n3. Quickly press E to hit it.\n2 more hits. Grab the last reactor part here."),
+            ("Reactor Part", "A reactor part is up here (look for the light beam). Walk into it to pick it up. Then ride the shuttle."),
+            ("Last Stand", "The Warden is back!\n1. Look at it.\n2. Press Q to freeze it.\n3. Quickly press E to hit it.\n2 more hits.\nGrab the last reactor part here, then walk into the 3 pillars by the ship."),
             ("Reactor Hub", "Walk into the 3 pillars by the ship to put the reactor parts in."),
         };
 
@@ -945,6 +945,47 @@ namespace BorrowGravity.EditorTools
             (139.5f, 1.5f, "The Ring", "Walk over the top of the ring. Stay off the red strips."),
             (179.5f, 1.5f, "Repair Bay", "Stand in the circle until the repair is done. Move inside it to dodge the hits."),
         };
+
+        // Level 4 is Level 3's route reshuffled plus the dark-star run: its old hint triggers sat in the wrong places
+        // and were switched off, which left the level with no help at all. New ones at each section's start.
+        static readonly (float x, float y, string title, string hint)[] Level4Hints =
+        {
+            (13f, 1.5f, "The Ring", "Walk over the top of the ring. Stay off the red middle."),
+            (37f, 1.5f, "The Gap", "Press E to float the bridge plate up. Press Q to freeze it, then walk across on it."),
+            (47f, 1.5f, "Falling Cables", "Cables fall from above. Sparks show where. Wait, then run between them."),
+            (70f, 1.5f, "Falling Bridge", "The bridge breaks behind you. Run! At the end, wait for the laser to switch off."),
+            (94f, 1.5f, "Zero-G Gap", "Step on the ferry. Hold Q and move to push it across. Press E to lift it into the dock."),
+            (114f, 1.5f, "Falling Rocks", "Red marks show where rocks will land. Run between them."),
+            (138f, 1.5f, "Docking", "Hold Q and move to push the plug into the socket. Press E to lift the walkway."),
+            (160f, 1.5f, "Loose Slabs", "Jump across the floating slabs. Look at one and press Q to freeze it so it stays still."),
+            (178f, 1.5f, "Falling Rocks", "More rocks are coming. Watch the red marks and run between them."),
+            (202f, 1.5f, "Phase Steps", "Cross while the steps glow. Wait when they blink."),
+            (228f, 1.5f, "Orbit Gate", "Go between the spinning blades."),
+            (243f, 1.5f, "Sweeper", "Time slows down here. Jump over the beam when it comes."),
+            (263f, 1.5f, "Lifts", "Jump on the lifts when they go up. The ship is just ahead!"),
+        };
+
+        static int PlaceHints(Transform level, (float x, float y, string title, string hint)[] table, float height)
+        {
+            if (level == null) return 0;
+            var gp = level.Find("Gameplay");
+            var group = gp.Find("SideHints");
+            if (group == null) { group = new GameObject("SideHints").transform; group.SetParent(gp, false); }
+            group.gameObject.SetActive(true);
+            foreach (var (x, y, title, hint) in table)
+            {
+                var name = "SideHint_" + title.Replace(' ', '_') + "_" + Mathf.RoundToInt(x);
+                var t = group.Find(name);
+                if (t == null) { t = new GameObject(name).transform; t.SetParent(group, false); }
+                t.position = new Vector3(x, y, 0f);
+                var box = t.GetComponent<BoxCollider>(); if (box == null) box = t.gameObject.AddComponent<BoxCollider>();
+                box.isTrigger = true; box.size = new Vector3(2f, height, 12f);
+                var h = t.GetComponent<HintTrigger>(); if (h == null) h = t.gameObject.AddComponent<HintTrigger>();
+                h.sectionTitle = title; h.sideHint = hint; h.message = ""; h.showMessage = false; h.once = true;
+                EditorUtility.SetDirty(h);
+            }
+            return table.Length;
+        }
 
         static void HintPass(UnityEngine.SceneManagement.Scene scene, System.Text.StringBuilder log)
         {
@@ -963,6 +1004,7 @@ namespace BorrowGravity.EditorTools
                     else if (h.gameObject.activeInHierarchy || h.gameObject.activeSelf) log.AppendLine("no side hint: " + root.name + " / " + h.sectionTitle);
                 }
 
+            n += PlaceHints(Root(scene, "Level_Stage4"), Level4Hints, 14f);
             var s5 = Root(scene, "Level_Stage5");
             if (s5 != null)
             {
@@ -1105,6 +1147,11 @@ namespace BorrowGravity.EditorTools
                 holder.position = spots[i].Item2;
                 var vis = parts != null ? parts.Find(spots[i].Item1) : null;
                 if (vis == null) vis = holder.Find(spots[i].Item1);
+                if (vis != null && PrefabUtility.IsPartOfPrefabInstance(vis.gameObject))
+                {
+                    var outer = PrefabUtility.GetOutermostPrefabInstanceRoot(vis.gameObject);
+                    if (outer != null) PrefabUtility.UnpackPrefabInstance(outer, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                }
                 if (vis != null) { vis.SetParent(holder, true); vis.position = spots[i].Item2; vis.gameObject.SetActive(true); }
                 var sph = holder.GetComponent<SphereCollider>(); if (sph == null) sph = holder.gameObject.AddComponent<SphereCollider>();
                 sph.isTrigger = true; sph.radius = 1.4f;

@@ -54,7 +54,7 @@ namespace BorrowGravity
             if (padBeacon != null) padBeacon.SetActive(true);
             GameUI.ShowWarning(HudHazard.General, "ENGINE ONLINE! GET TO THE LAUNCH PAD!", 0f, 4f);
             GameUI.StartCountdown("LAUNCH IN", HudHazard.General, () => Mathf.Max(0f, timeLeft));
-            GameUI.SetSideHint("Launch", "The engine is online and the reactor is overloading. Run onto the launch pad before the timer runs out!");
+            GameUI.SetSideHint("Launch", "The engine is online! Run to the launch pad at the end of the deck (the light beam) before the timer ends.\nIf the Warden blocks the way, beat it first: Q to freeze, then E to hit.");
             Sfx.Play(SfxId.Riser, 1f);
             Sfx.SetLoop(LoopId.Alarm, true, 0.5f);
             CoopCamera.Shake(0.6f, 0.8f);

@@ -64,7 +64,20 @@ namespace BorrowGravity
                 steps.Add(new Step { key = "Space", text = "Press Space to jump", done = Jumped, skip = pastEdge });
                 steps.Add(new Step { key = "Space x2", text = "Press Space twice to double jump", done = DoubleJumped, skip = pastEdge });
             }
-            if (zone != null)
+            if (zone != null && freezeTarget != null && teachGravityOff)
+            {
+                // the whole E/Q lesson happens standing on the bridge, so you see what each key does to it
+                float onBridge = promptX + 2.5f;
+                steps.Add(new Step { key = "D", text = "Walk right to the broken edge", done = p => p.transform.position.x >= promptX });
+                steps.Add(new Step { key = "E", text = $"Press E to turn gravity ON. The {thing} drops into place.", done = p => zone.Mode != GravityMode.Zero });
+                steps.Add(new Step { key = "D", text = $"Walk onto the {thing}", done = p => p.transform.position.x >= onBridge && p.IsGrounded, holds = () => zone.Mode != GravityMode.Zero });
+                steps.Add(new Step { key = "E", text = $"Press E to turn gravity OFF. The {thing} floats up with you!", done = p => zone.Mode == GravityMode.Zero });
+                steps.Add(new Step { key = "Q", text = $"Press Q to freeze the {thing}. It stops in the air.", done = p => freezeTarget.IsActive });
+                steps.Add(new Step { key = "Q", text = $"Press Q again to unfreeze it", done = p => !freezeTarget.IsActive });
+                steps.Add(new Step { key = "E", text = $"Press E to turn gravity ON. The {thing} drops back down.", done = p => zone.Mode != GravityMode.Zero });
+                steps.Add(new Step { key = "D", text = $"Walk across the {thing}", done = p => p.transform.position.x >= crossedX, holds = () => zone.Mode != GravityMode.Zero });
+            }
+            else if (zone != null)
             {
                 steps.Add(new Step { key = "D", text = "Walk right to the broken edge", done = p => p.transform.position.x >= promptX });
                 steps.Add(new Step { key = "E", text = $"Press E to turn gravity ON. The {thing} will drop.", done = p => zone.Mode != GravityMode.Zero });
