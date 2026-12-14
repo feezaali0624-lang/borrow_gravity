@@ -75,7 +75,7 @@ namespace BorrowGravity.Chapter2
 
             Vector2 drag = VirtualInput.ConsumeLook(player != null ? player.playerIndex : 0); // phone drag-to-look (degrees)
             if (!playing) return;
-            float aimSlow = Mathf.Lerp(1f, 0.45f, Ch2LaserGun.Aim);   // finer aim through the sight
+            float aimSlow = Mathf.Lerp(1f, 0.7f, Ch2LaserGun.Aim);   // finer aim through the sight
             drag *= aimSlow;
             if (touch) { yaw += drag.x; pitch -= drag.y; }
             else if (Mouse.current != null)
@@ -105,7 +105,7 @@ namespace BorrowGravity.Chapter2
                 return;
             }
             if (cam == null) { cam = GetComponent<Camera>(); hipFov = cam != null ? cam.fieldOfView : 60f; }
-            if (cam != null) cam.fieldOfView = Mathf.Lerp(hipFov, hipFov * 0.45f, Mathf.SmoothStep(0f, 1f, Ch2LaserGun.Aim));
+            if (cam != null) cam.fieldOfView = Mathf.Lerp(hipFov, hipFov * 0.72f, Mathf.SmoothStep(0f, 1f, Ch2LaserGun.Aim));
             smoothUp = Vector3.Slerp(smoothUp, player.Up, Time.deltaTime * 8f);
             float dt = Time.deltaTime;
             recoilPitch = Mathf.Lerp(recoilPitch, 0f, 1f - Mathf.Exp(-9f * dt));

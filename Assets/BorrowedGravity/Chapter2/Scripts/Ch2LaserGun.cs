@@ -59,6 +59,7 @@ namespace BorrowGravity.Chapter2
             Ammo = magazineSize;
             hitMask &= ~(1 << 2); // flying robot debris never eats shots
             if (GetComponent<Ch2Arms>() == null) gameObject.AddComponent<Ch2Arms>();
+            BuildRedDot();
             if (view == null) view = GetComponentInParent<Camera>();
             fpCam = GetComponentInParent<Ch2FirstPersonCamera>();
             player = fpCam != null ? fpCam.player : FindAnyObjectByType<PlayerController>();
@@ -338,60 +339,66 @@ namespace BorrowGravity.Chapter2
                 if (k > 0.25f && k < 0.6f) reloadPos += new Vector3(0f, -0.03f, 0f) * Mathf.Sin((k - 0.25f) / 0.35f * Mathf.PI);
             }
 
-            // aiming: the gun slides in and down out of the way of the sight
-            Vector3 aimShift = new Vector3(-hipPosition.x, -0.1f, -0.06f) * Mathf.SmoothStep(0f, 1f, Aim);
-            Vector3 pos = hipPosition + aimShift + bob * (1f - Aim * 0.8f) + air + Vector3.up * (breathe + landDip) + recoilPos * 0.01f + reloadPos
+            // aiming: the gun comes up to the eye so you look straight through the red dot sight
+            float aimK = Mathf.SmoothStep(0f, 1f, Aim), steady = 1f - aimK * 0.85f;
+            Vector3 pos = Vector3.Lerp(hipPosition, AimPosition, aimK) + bob * steady + air + Vector3.up * (breathe + landDip) + recoilPos * 0.01f + reloadPos
                           + new Vector3(-swayRot.y * 0.0012f, swayRot.x * 0.0012f, 0f);
             transform.localPosition = pos;
-            transform.localRotation = Quaternion.Euler(bobRot + swayRot + recoilRot * 0.1f + reloadRot + new Vector3(landDip * -40f, 0f, 0f));
+            transform.localRotation = Quaternion.Euler((bobRot + swayRot) * steady + recoilRot * 0.1f * Mathf.Lerp(1f, 0.5f, aimK) + reloadRot + new Vector3(landDip * -40f, 0f, 0f));
+        }
+
+        // ---------- red dot sight on the top rail (between the AUG's iron sights, raised above them) ----------
+        static readonly Vector3 SightLens = new Vector3(0f, 0.146f, 0.02f);   // lens centre in the viewmodel's space
+        Vector3 AimPosition => new Vector3(-SightLens.x, -SightLens.y, 0.21f - SightLens.z);
+
+        void BuildRedDot()
+        {
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            var unlit = Shader.Find("Universal Render Pipeline/Unlit");
+            if (lit == null || unlit == null) return;
+            var body = new Material(lit) { name = "Red dot body", hideFlags = HideFlags.HideAndDontSave };
+            body.SetColor("_BaseColor", new Color(0.09f, 0.1f, 0.11f));
+            body.SetFloat("_Metallic", 0.6f);
+            body.SetFloat("_Smoothness", 0.55f);
+            var dotMat = new Material(unlit) { name = "Red dot", hideFlags = HideFlags.HideAndDontSave };
+            dotMat.SetColor("_BaseColor", new Color(4f, 0.25f, 0.15f));
+            var root = new GameObject("Red dot sight").transform;
+            root.SetParent(transform, false);
+            void Box(string n, Vector3 centre, Vector3 size, Material m)
+            {
+                var b = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                b.name = n;
+                Destroy(b.GetComponent<Collider>());
+                b.transform.SetParent(root, false);
+                b.transform.localPosition = centre;
+                b.transform.localScale = size;
+                var r = b.GetComponent<MeshRenderer>();
+                r.sharedMaterial = m;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            Vector3 L = SightLens;
+            const float half = 0.019f, bar = 0.0045f, depth = 0.016f;
+            Box("Mount", new Vector3(0f, 0.104f, L.z), new Vector3(0.026f, 0.038f, 0.04f), body);             // riser on the rail
+            Box("Frame bottom", L + Vector3.down * half, new Vector3(half * 2f + bar, bar, depth), body);
+            Box("Frame top", L + Vector3.up * half, new Vector3(half * 2f + bar, bar, depth), body);
+            Box("Frame left", L + Vector3.left * half, new Vector3(bar, half * 2f, depth), body);
+            Box("Frame right", L + Vector3.right * half, new Vector3(bar, half * 2f, depth), body);
+            Box("Hood", L + new Vector3(0f, half + 0.003f, 0.006f), new Vector3(half * 2f + bar, 0.003f, depth + 0.012f), body);
+            // the dot itself, in the middle of the window
+            var dot = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            dot.name = "Dot";
+            Destroy(dot.GetComponent<Collider>());
+            dot.transform.SetParent(root, false);
+            dot.transform.localPosition = L + Vector3.forward * 0.004f;
+            dot.transform.localScale = Vector3.one * 0.0022f;
+            var dr = dot.GetComponent<MeshRenderer>();
+            dr.sharedMaterial = dotMat;
+            dr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         /// <summary>0 = hip, 1 = fully aimed (hold right mouse, or AIM on phones).</summary>
         public static float Aim { get; private set; }
         bool touchAim;
-        static Texture2D scopeMask, dotTex;
-
-        /// <summary>Aim-down-sights view: a round sight with a dark rim and a glowing red dot.</summary>
-        void DrawSight(float s, Vector2 c)
-        {
-            if (scopeMask == null)
-            {
-                const int N = 256;
-                scopeMask = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
-                dotTex = new Texture2D(64, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
-                for (int y = 0; y < N; y++)
-                    for (int x = 0; x < N; x++)
-                    {
-                        float d = new Vector2(x - N / 2f + 0.5f, y - N / 2f + 0.5f).magnitude / (N / 2f);
-                        float dark = Mathf.SmoothStep(0.86f, 0.96f, d);                 // clear lens, dark outside
-                        float ring = Mathf.Clamp01(1f - Mathf.Abs(d - 0.875f) / 0.012f); // thin metal ring
-                        scopeMask.SetPixel(x, y, Color.Lerp(new Color(0.01f, 0.02f, 0.03f, dark * 0.92f), new Color(0.55f, 0.6f, 0.65f, 0.8f), ring * 0.6f));
-                    }
-                for (int y = 0; y < 64; y++)
-                    for (int x = 0; x < 64; x++)
-                    {
-                        float d = new Vector2(x - 31.5f, y - 31.5f).magnitude / 32f;
-                        float core = Mathf.Clamp01((0.22f - d) / 0.06f), halo = Mathf.Pow(Mathf.Clamp01(1f - d), 3f) * 0.55f;
-                        dotTex.SetPixel(x, y, new Color(1f, Mathf.Lerp(0.1f, 0.75f, core), Mathf.Lerp(0.06f, 0.6f, core), Mathf.Max(core, halo)));
-                    }
-                scopeMask.Apply();
-                dotTex.Apply();
-            }
-            var old = GUI.color;
-            float a = Mathf.SmoothStep(0f, 1f, Aim);
-            float size = Screen.height * Mathf.Lerp(1.6f, 0.94f, a);
-            var lens = new Rect(c.x - size / 2f, c.y - size / 2f, size, size);
-            GUI.color = new Color(1f, 1f, 1f, a);
-            GUI.DrawTexture(lens, scopeMask);
-            var side = new Color(0.01f, 0.02f, 0.03f, 0.92f * a);
-            GUI.color = side;
-            if (lens.x > 0f) { GUI.DrawTexture(new Rect(0, 0, lens.x + 1f, Screen.height), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(lens.xMax - 1f, 0, Screen.width - lens.xMax + 1f, Screen.height), Texture2D.whiteTexture); }
-            if (lens.y > 0f) { GUI.DrawTexture(new Rect(0, 0, Screen.width, lens.y + 1f), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(0, lens.yMax - 1f, Screen.width, Screen.height - lens.yMax + 1f), Texture2D.whiteTexture); }
-            float dot = 26f * s;
-            GUI.color = new Color(1f, 1f, 1f, a);
-            GUI.DrawTexture(new Rect(c.x - dot / 2f, c.y - dot / 2f, dot, dot), dotTex);
-            GUI.color = old;
-        }
 
         // ---------- HUD: crosshair, ammo, phone FIRE / RELOAD buttons ----------
         void OnGUI()
@@ -400,7 +407,6 @@ namespace BorrowGravity.Chapter2
             float s = Screen.height / 720f;
             var c = new Vector2(Screen.width / 2f, Screen.height / 2f);
             var old = GUI.color;
-            if (Aim > 0.02f) DrawSight(s, c);
             GUI.color = new Color(laserColor.r, laserColor.g, laserColor.b, laserColor.a * (1f - Aim));
             float g = (4f + heat * 9f + recoilPos.magnitude * 0f) * s, len = 9f * s, th = Mathf.Max(1f, 2f * s);
             GUI.DrawTexture(new Rect(c.x - g - len, c.y - th / 2, len, th), Texture2D.whiteTexture);

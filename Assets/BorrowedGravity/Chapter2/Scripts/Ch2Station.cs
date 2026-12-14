@@ -11,6 +11,9 @@ namespace BorrowGravity.Chapter2
     {
         static readonly string[] ZoneNames = { "Docking Bay", "Kitchen and Canteen", "Garden Dome", "Laboratory", "Engine Core", "Control Room" };
         static readonly int[] CodeLengths = { 3, 3, 4, 4, 5, 6 };
+        /// <summary>The Laboratory hall (zone index 3) is cut: no robots, lasers or terminal, you just walk through it.</summary>
+        const int SkippedZone = 3;
+        int StageNumber => level + 1 - (level > SkippedZone ? 1 : 0);
         const float MaxHealth = 125f;
         const float InteractionRange = 3.5f;
 
@@ -361,6 +364,12 @@ namespace BorrowGravity.Chapter2
                 int number = i + 1;
                 var zone = zones[i];
                 var local = markers.Where(marker => marker.Level == number).ToArray();
+                if (i == SkippedZone)
+                {
+                    foreach (var marker in local)
+                        if (marker.Type == "contestant" || marker.Type == "drone" || marker.Type == "boss_model") marker.gameObject.SetActive(false);
+                    continue;
+                }
                 zone.keypad = local.FirstOrDefault(marker => marker.Type == "keypad");
                 zone.locker = local.FirstOrDefault(marker => marker.Type == "missile_locker");
                 var spawns = local.Where(marker => marker.Type == "contestant_spawn").OrderBy(_ => random.Next()).ToArray();
@@ -544,8 +553,8 @@ namespace BorrowGravity.Chapter2
                 }
                 else
                 {
-                    Notify("Room clear. Restart the generator to power the door.");
-                    ShowTitle("ROOM CLEAR", "RESTART THE GENERATOR");
+                    Notify("Room clear. Turn on the generator to unlock the door.");
+                    ShowTitle("ROOM CLEAR", "TURN ON THE GENERATOR");
                 }
                 gun.EnsureAmmo(25);
             }
@@ -627,12 +636,13 @@ namespace BorrowGravity.Chapter2
                 return;
             }
 
+            if (tutorial != null && !tutorial.Done) tutorial.Update();
             UpdateSupplies();
             UpdateGates();
             if (announceAfter != null && player.transform.position.x > announceAfter.transform.position.x + 1f)
             {
                 announceAfter = null;
-                ShowTitle(ZoneNames[level].ToUpperInvariant(), $"STAGE {level + 1} · {Current.enemies.Count} CONTESTANTS");
+                ShowTitle(ZoneNames[level].ToUpperInvariant(), $"STAGE {StageNumber} · {Current.enemies.Count} ROBOTS");
             }
             if (PlayerKeys.Pressed(Key.E) && !InteractAvailable) shield.Toggle();
             if (Time.time >= nextHazardTick)
@@ -665,7 +675,7 @@ namespace BorrowGravity.Chapter2
             for (int i = 0; i < zones.Length; i++)
             {
                 zones[i].codePoint = zones[i].keypad != null ? zones[i].keypad.transform : null;
-                if (i >= ExitDoorX.Length) continue;
+                if (i >= ExitDoorX.Length || i == SkippedZone) continue;
                 float x = ExitDoorX[i];
                 // inside the 12 m connecting corridor: terminal against its side wall, lasers just past it
                 var gate = Ch2LaserGate.Build(new Vector3(x + 3.4f, 0f, 0f), Vector3.forward, 6f, 2.85f,
@@ -740,8 +750,8 @@ namespace BorrowGravity.Chapter2
         public void OnPowerRestored(Vector3 at)
         {
             if (mood != null) mood.RestorePower(at);
-            ShowTitle("POWER RESTORED", "AIRLOCK OPEN · DESTROY THE ROBOTS");
-            Notify("The lights are on and the airlock is open. Destroy the robots and collect their code numbers.");
+            ShowTitle("DOOR UNLOCKED", "GENERATOR ON · THE AIRLOCK IS OPEN");
+            Notify("Generator on. The door is unlocked: go in and destroy the robots.");
         }
 
         void DrawTitleCard(float w, float h)
@@ -954,13 +964,14 @@ namespace BorrowGravity.Chapter2
                 return;
             }
             level++;
+            if (level == SkippedZone) level++;
             entry = "";
             attempts = 0;
             retryAt = 0;
             keypadDismissed = false;
             phase = Phase.Fight;
             Notify(ZoneNames[level] + " is open.");
-            ShowTitle(ZoneNames[level].ToUpperInvariant(), $"STAGE {level + 1} · {Current.enemies.Count} CONTESTANTS");
+            ShowTitle(ZoneNames[level].ToUpperInvariant(), $"STAGE {StageNumber} · {Current.enemies.Count} ROBOTS");
         }
 
         void StartDeparture()
@@ -989,8 +1000,9 @@ namespace BorrowGravity.Chapter2
             {
                 EndLanding();
                 phase = Phase.Fight;
-                player.InputEnabled = false;
-                showControls = true;   // controls card first; the fight starts when it is closed
+                showControls = true;
+                CloseControls();       // straight into play: the controls are taught one at a time (Ch2Tutorial)
+                tutorial = new Ch2Tutorial(player, gun, shield);
             }
             else phase = Phase.Complete;
         }
@@ -1003,9 +1015,7 @@ namespace BorrowGravity.Chapter2
             showControls = false;
             player.InputEnabled = true;
             Sfx.Play(SfxId.Success, 0.5f, 1.3f);
-            Notify(ControlWords.Touch ? "The power is off. Walk to the generator and hold the button to turn it on."
-                                      : "The power is off. Walk to the generator and hold E to turn it on.");
-            ShowTitle("DOCKING BAY", "POWER OFFLINE · TURN ON THE GENERATOR");
+            ShowTitle("DOCKING BAY", "THE DOOR IS LOCKED · TURN ON THE GENERATOR");
         }
 
         /// <summary>Start-of-chapter controls card, in the menu panel style.</summary>
@@ -1038,6 +1048,42 @@ namespace BorrowGravity.Chapter2
             }
             var go = new Rect(panel.x + (pw - 220f) * 0.5f, panel.yMax - 62f, 220f, 44f);
             if (MenuStyle.Button(go, touch ? "Start" : "Start · Enter", primary: true)) CloseControls();
+        }
+
+        Ch2Tutorial tutorial;
+
+        /// <summary>What to do right now, in plain words (right side, under the door code).</summary>
+        string ObjectiveText(out string title)
+        {
+            bool touch = ControlWords.Touch;
+            title = "OBJECTIVE";
+            if (tutorial != null && !tutorial.Done) { title = "LEARN THE CONTROLS"; return "Follow the steps in the middle of the screen. Then turn on the generator."; }
+            if (phase == Phase.Extract) return "You have the missile! Run back through the station to the rocket in the hangar.";
+            if (phase == Phase.Locker && level == zones.Length - 1) return "The locker is open. Walk up to it and " + (touch ? "tap the button" : "press E") + " to take the missile.";
+            if (!PowerOn)
+                return generator != null && generator.PlayerNear
+                    ? (touch ? "Hold the bar on screen until the generator starts." : "Hold E until the generator starts.")
+                    : "Turn on the generator. It is here in the hangar (look for the GENERATOR label). Walk up to it and " + (touch ? "hold the button." : "hold E.");
+            if (announceAfter != null) return "The door is open. Go through to the " + ZoneNames[level] + ".";
+            if (Remaining > 0)
+                return $"Clear the room: destroy all the robots ({Remaining} left). Robots with a blinking light on their chest drop a code number.";
+            if (CanEnterCode)
+                return Current.gate != null
+                    ? "Room clear! Go to the code terminal by the exit door and type the code (top right) to unlock the door to the next area."
+                    : "Room clear! Go to the locker keypad and type the code (top right) to open the missile locker.";
+            return "Look for the robots you missed. You need every code number.";
+        }
+
+        void DrawObjective(float w, float y, float x, float width)
+        {
+            string text = ObjectiveText(out string title);
+            if (string.IsNullOrEmpty(text)) return;
+            var style = UIKit.Style(UIKit.Face.Body, 13, MenuStyle.Ink, TextAnchor.UpperLeft, true);
+            float textH = style.CalcHeight(new GUIContent(text), width - 28f);
+            var box = new Rect(x, y, width, textH + 40f);
+            MenuStyle.Glass(box);
+            MenuStyle.Text(new Rect(box.x + 14f, box.y + 9f, width - 28f, 14f), title, UIKit.Face.Heavy, 11, MenuStyle.Kicker, 0.12f, TextAnchor.MiddleLeft);
+            UIKit.Text(new Rect(box.x + 14f, box.y + 28f, width - 28f, textH), text, style);
         }
 
         void Notify(string message)
@@ -1084,7 +1130,7 @@ namespace BorrowGravity.Chapter2
             if (hurt) MenuStyle.Tile(badge, 1, primary: true); else MenuStyle.Badge(badge);
             MenuStyle.Text(badge, "A", UIKit.Face.Display, 20, MenuStyle.Ink, yOffset: -1f);
             float tx = top.x + 66f, tw = width - 82f;
-            MenuStyle.Text(new Rect(tx, top.y + 12f, tw, 14f), $"STAGE {level + 1} · {Remaining} LEFT", UIKit.Face.Heavy, 12, MenuStyle.Kicker, 0.08f, TextAnchor.MiddleLeft);
+            MenuStyle.Text(new Rect(tx, top.y + 12f, tw, 14f), $"STAGE {StageNumber} · {Remaining} LEFT", UIKit.Face.Heavy, 12, MenuStyle.Kicker, 0.08f, TextAnchor.MiddleLeft);
             MenuStyle.Text(new Rect(tx, top.y + 27f, tw, 22f), ZoneNames[level].ToUpperInvariant(), UIKit.Face.Display, 17, MenuStyle.Ink, 0f, TextAnchor.MiddleLeft);
             MenuStyle.Text(new Rect(tx, top.y + 52f, tw, 16f), "HEALTH " + Mathf.CeilToInt(health), UIKit.Face.Heavy, 12,
                 health < MaxHealth * 0.3f ? new Color(1f, 0.45f, 0.35f) : MenuStyle.Muted, 0.04f, TextAnchor.MiddleLeft);
@@ -1106,7 +1152,7 @@ namespace BorrowGravity.Chapter2
                     : NearCode(InteractionRange) || Near(Current.locker, InteractionRange) ? "COLLECT LOCKER CONTENTS" : "LASERS DOWN · MOVE ON",
                 _ => !PowerOn ? (generator != null && generator.PlayerNear ? "HOLD E TO TURN ON THE GENERATOR" : "TURN ON THE GENERATOR")
                     : CanEnterCode ? (Current.gate != null ? "ENTER THE CODE AT THE DOOR TERMINAL" : "FIND THE LOCKER KEYPAD")
-                    : level == 0 ? "LEFT CLICK / F TO FIRE · R TO RELOAD" : "DEFEAT THE CONTESTANTS"
+                    : level == 0 ? "LEFT CLICK / F TO FIRE · R TO RELOAD" : "DESTROY THE ROBOTS"
             };
             if (ControlWords.Touch && phase == Phase.Fight && level == 0 && !CanEnterCode) label = "TAP FIRE TO SHOOT · TAP R TO RELOAD";
             float promptWidth = Mathf.Min(w - 42f, 450f);
@@ -1115,6 +1161,12 @@ namespace BorrowGravity.Chapter2
             if (generator != null) generator.DrawPrompt(w, h);
             DrawTitleCard(w, h);
             if (showControls) { DrawControls(w, h); return; }
+            DrawObjective(w, compact ? code.yMax + 8f : code.yMax + 10f, compact ? 18f : code.x, width + (compact ? 0f : 74f));
+            if (tutorial != null && !tutorial.Done && phase == Phase.Fight)
+            {
+                tutorial.Draw(w, h);
+                return;
+            }
             if (phase == Phase.Locker && (NearCode(InteractionRange) || Near(Current.locker, InteractionRange)))
             {
                 if (MenuStyle.Button(prompt, ControlWords.Touch ? label : "E · " + label, primary: true)) ClaimLocker();
