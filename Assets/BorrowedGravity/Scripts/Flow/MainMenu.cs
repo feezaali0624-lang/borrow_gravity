@@ -20,13 +20,13 @@ namespace BorrowGravity
 
         static readonly (string name, string hint, int diff)[] Stages =
         {
-            ("1 · Shattered Orbit", "Learn to bend gravity and freeze objects.", 1),
-            ("2 · Upside-Down Station", "Flip the station, find the engine.", 2),
-            ("3 · Collapsing Return", "Carry the engine home — fast.", 3),
-            ("4 · Event Horizon", "Cross the eclipse before the light goes out.", 4),
-            ("5 · Final Repair", "Combine both powers to repair the ship.", 5),
-            ("6 · Ship Graveyard", "Ride the salvage cranes past the dead fleet.", 6),
-            ("7 · The Warden", "Find the 10 engine parts. It will hunt you.", 7),
+            ("1 · The Wreck Field", "Our engine is dead. Reach the station.", 1),
+            ("2 · The Broken Station", "Find the engine core.", 2),
+            ("3 · The Collapse", "Get the core back to the ship — fast.", 3),
+            ("4 · Event Horizon", "Reach the ship before the light goes out.", 4),
+            ("5 · The Repair Bay", "Fix the engine's wiring.", 5),
+            ("6 · Ship Graveyard", "Cross the graveyard to the reactor parts.", 6),
+            ("7 · Engine Online", "Fit the reactor parts. Get the engine online.", 7),
         };
         int row, chapter;
         bool quitSelected;

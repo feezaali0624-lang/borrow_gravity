@@ -29,6 +29,9 @@ namespace BorrowGravity
         HudObjective objective = HudObjective.ReachStation;
         string objectiveText = "";
         string sectionTitle = "";
+        string sideTitle, sideText;
+        float sideSince;
+        StageManager sideStage;
         float sectionUntil;
         bool showHelp = false;
 
@@ -87,6 +90,28 @@ namespace BorrowGravity
             if (instance == null) return;
             instance.objective = o;
             instance.objectiveText = ControlWords.Instruction(text);
+        }
+
+        /// <summary>The hint for the hurdle the player is at: a small box on the right (under the pause button) that stays
+        /// until the next hurdle replaces it or the level changes. Pop-ups that come and go use the top centre.</summary>
+        public static void SetSideHint(string title, string text)
+        {
+            if (instance == null) return;
+            instance.sideTitle = CleanTitle(title);
+            instance.sideText = ControlWords.Instruction(text);
+            instance.sideSince = Time.time;
+            instance.sideStage = StageManager.Instance;
+        }
+
+        public static void ClearSideHint() { if (instance != null) instance.sideText = null; }
+
+        static string CleanTitle(string t)
+        {
+            if (string.IsNullOrEmpty(t)) return "";
+            t = System.Text.RegularExpressions.Regex.Replace(t, @"^\s*\d+(\.\d+)?\s*", "");
+            int dash = t.IndexOf('—');
+            if (dash > 0) t = t.Substring(0, dash);
+            return t.Trim();
         }
 
         public static void SetSection(string title)
@@ -171,7 +196,24 @@ namespace BorrowGravity
             DrawAutoZoneWarning(w);
             DrawCheckpoint(w);
             DrawCountdown(w);
+            DrawSideHint(w, sm);
             DrawHelp(w, h, sm);
+        }
+
+        void DrawSideHint(float w, StageManager sm)
+        {
+            if (string.IsNullOrEmpty(sideText) || sm == null || sm.State != StageState.Playing) return;
+            if (sideStage != sm) { sideText = null; return; }   // a new level: the old hurdle's hint is gone
+            float a = Mathf.Clamp01((Time.time - sideSince) / 0.3f);
+            float width = leftPanel.width > 0f ? leftPanel.width : (w < 1150f ? 260f : 300f);
+            var pause = PauseButtonRect(w);
+            var body = UIKit.Style(UIKit.Face.Body, width > 280f ? 14 : 12, MenuStyle.White(a), TextAnchor.UpperLeft, true);
+            float textH = body.CalcHeight(new GUIContent(sideText), width - 28f);
+            var r = new Rect(w - 18f - width, pause.yMax + 10f, width, textH + 44f);
+            MenuStyle.Glass(r, alpha: a);
+            MenuStyle.Text(new Rect(r.x + 14f, r.y + 10f, r.width - 28f, 14f), string.IsNullOrEmpty(sideTitle) ? "HINT" : "HINT  ·  " + sideTitle.ToUpperInvariant(),
+                UIKit.Face.Heavy, 10, MenuStyle.Kicker, 0.08f, TextAnchor.UpperLeft);
+            UIKit.Text(new Rect(r.x + 14f, r.y + 30f, r.width - 28f, textH + 4f), sideText, body);
         }
 
         float slot;
@@ -583,8 +625,7 @@ namespace BorrowGravity
             float a = Fade(message);
             if (a > 0f)
             {
-                float width = Mathf.Min(w - 36f, 610f);
-                var status = new Rect((w - width) * 0.5f, h * 0.83f, width, 49f);
+                var status = Banner(w, 610f, 49f);   // short pop-ups sit at the top centre
                 MenuStyle.Glass(status, alpha: a);
                 UIKit.Text(status, message.text, UIKit.Style(UIKit.Face.Heavy, 17, MenuStyle.White(a), TextAnchor.MiddleCenter, true));
             }
@@ -724,13 +765,13 @@ namespace BorrowGravity
 
         static readonly string[] StageHints =
         {
-            "Learn to move, jump, bend gravity and freeze.",
-            "Get through the broken station and find the engine.",
-            "Carry the engine back to the ship — fast.",
-            "Cross the dead star's shadow before the light goes out.",
-            "Reach the repair bay and hold the repair circle.",   // Stage 5
-            "Swing through the wrecks. Freeze a seat to steady your landing.",
-            "Freeze it. Flip gravity. Then run."
+            "Our engine is dead. Reach the station.",
+            "Find the engine core.",
+            "Get the core back to the ship — fast.",
+            "Reach the ship before the light goes out.",
+            "Fix the engine's wiring in the repair bay.",   // Stage 5
+            "Cross the graveyard to the reactor parts.",
+            "Fit the reactor parts. Get the engine online."
         };
 
         void DrawIntro(float w, float h, StageManager sm)
@@ -759,7 +800,7 @@ namespace BorrowGravity
 
         static string IntroText(StageManager sm)
         {
-            if (!GameFlow.Solo || sm.stageNumber <= 5) return ControlWords.Instruction(sm.introText);
+            if (!GameFlow.Solo || sm.stageNumber <= 7) return ControlWords.Instruction(sm.introText);
             string text;
             switch (sm.stageNumber)
             {
@@ -794,13 +835,13 @@ namespace BorrowGravity
         // the mission banner when a stage starts: what to do, in one line
         static readonly (string title, string line)[] Missions =
         {
-            ("REACH THE STATION", "Cross the wreckage and step into the beacon at the station airlock."),
-            ("FIND THE ENGINE VAULT", "Get through the broken station. The vault is at the far end."),
-            ("GET BACK TO THE SHIP", "The station is collapsing. Carry the engine back before it's gone."),
-            ("CROSS THE EVENT HORIZON", "Cross the dead star's shadow and reach the ship's dock."),
-            ("REPAIR THE SHIP", "Reach the repair bay, then stay inside the circle until the repair is done."),   // Stage 5
-            ("CROSS THE SHIP GRAVEYARD", "Ride the wreck cranes to the far dock. Something in here is awake."),
-            ("DESTROY THE WARDEN", "Freeze the Warden and flip gravity while it's frozen. Three hits, then run for the ship."),
+            ("REACH THE STATION", "Our engine is dead. The station ahead has what we need to fix it. Cross the wreckage to its airlock."),
+            ("FIND THE ENGINE CORE", "We need the station's engine core to fix our engine. It's locked in the vault at the far end."),
+            ("GET THE CORE TO THE SHIP", "The station is collapsing. Carry the core back before it's gone."),
+            ("REACH THE SHIP", "The ship drifted into a dead star's shadow. Cross it before the light goes out."),
+            ("FIX THE WIRING", "We need new wiring to fix our engine. Reach the repair bay and stay in the circle until it's done."),   // Stage 5
+            ("CROSS THE SHIP GRAVEYARD", "We need reactor parts to fix our engine. They're past this graveyard of dead ships."),
+            ("ENGINE ONLINE", "Find the 3 reactor parts, fit them into the hub, then reach the launch pad before the reactor overloads."),
         };
 
         void DrawMission(float w, float h, StageManager sm)

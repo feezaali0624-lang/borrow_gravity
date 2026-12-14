@@ -223,6 +223,9 @@ namespace BorrowGravity
             if (forward.sqrMagnitude < 0.04f) forward = Vector3.ProjectOnPlane(camUp, up);
             forward.Normalize();
             right = Vector3.Cross(up, forward).normalized;
+            // upside down (ceiling), the cross product points right-to-left on screen: keep "right" the screen's right
+            Vector3 camRight = cam != null ? cam.transform.right : Vector3.right;
+            if (Vector3.Dot(right, camRight) < -0.1f) right = -right;
             // side view: keep sideways moves on the level's lane, or the camera's look-ahead turn and downward tilt
             // steer you off narrow walkways (rings, hex steps) — especially when gravity is tilted
             if (cam != null && cam != camRigOf) { camRigOf = cam; camRig = cam.GetComponent<CoopCamera>(); }

@@ -15,6 +15,8 @@ namespace BorrowGravity
         public bool once = true;
         [Tooltip("Show the message as a pop-up. Off: instructions are taught only by the Level 1 opening tutorial.")]
         public bool showMessage;
+        [Tooltip("What to do at this hurdle: shown in the hint box on the right until the next hurdle's hint replaces it.")]
+        [TextArea] public string sideHint;
 
         bool fired;
 
@@ -27,6 +29,7 @@ namespace BorrowGravity
             if (!string.IsNullOrEmpty(sectionTitle)) GameUI.SetSection(sectionTitle);
             // no instruction pop-ups: the Level 1 opening tutorial teaches every control once; triggers only name the section now
             if (showMessage && !string.IsNullOrEmpty(message)) GameUI.ShowHint(message, duration);
+            if (!string.IsNullOrEmpty(sideHint)) GameUI.SetSideHint(sectionTitle, sideHint);
         }
     }
 }

@@ -18504,6 +18504,79 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 244990207}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &245591037
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 245591038}
+  - component: {fileID: 245591040}
+  - component: {fileID: 245591039}
+  m_Layer: 0
+  m_Name: SideHint_Jump_Run
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &245591038
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 245591037}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 2, y: 1.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1167531858}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &245591039
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 245591037}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce4a3bf766ca789859139450aa81f151, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  message: 
+  duration: 3
+  sectionTitle: Jump Run
+  once: 1
+  showMessage: 0
+  sideHint: Jump across the stepping stones. They blink out in a wave, so don't wait
+    on one.
+--- !u!65 &245591040
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 245591037}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2, y: 5, z: 12}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &245619723
 GameObject:
   m_ObjectHideFlags: 0
@@ -19069,6 +19142,78 @@ Transform:
   - {fileID: 167049654}
   m_Father: {fileID: 248462479}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &253499676
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 253499677}
+  - component: {fileID: 253499679}
+  - component: {fileID: 253499678}
+  m_Layer: 0
+  m_Name: SideHint_Orbit_Deck
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &253499677
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 253499676}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 74.5, y: 1.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1167531858}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &253499678
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 253499676}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce4a3bf766ca789859139450aa81f151, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  message: 
+  duration: 3
+  sectionTitle: Orbit Deck
+  once: 1
+  showMessage: 0
+  sideHint: Slip between the spinning blades.
+--- !u!65 &253499679
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 253499676}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2, y: 5, z: 12}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &253809914
 GameObject:
   m_ObjectHideFlags: 0
@@ -19544,6 +19689,78 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4368496679029466308, guid: 77c1f1ce5c287c564a5ca97ae522bca6, type: 3}
   m_PrefabInstance: {fileID: 262657052}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &262703842
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 262703843}
+  - component: {fileID: 262703845}
+  - component: {fileID: 262703844}
+  m_Layer: 0
+  m_Name: SideHint_Sweeper
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &262703843
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 262703842}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 89.7, y: 1.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1167531858}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &262703844
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 262703842}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce4a3bf766ca789859139450aa81f151, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  message: 
+  duration: 3
+  sectionTitle: Sweeper
+  once: 1
+  showMessage: 0
+  sideHint: 'The beam is a cross: jump it each time it sweeps past.'
+--- !u!65 &262703845
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 262703842}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2, y: 5, z: 12}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &265238867 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8866436169181606497, guid: 3b88951977affa5b5873e2f4651e142d, type: 3}
@@ -21515,6 +21732,7 @@ MonoBehaviour:
   sectionTitle: 7.1  Engine Handling
   once: 1
   showMessage: 0
+  sideHint: Carry the engine back to the ship. Don't let it fall.
 --- !u!65 &300077176
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -21802,6 +22020,7 @@ MonoBehaviour:
   sectionTitle: 7.2  Collapsing Cargo Bridge
   once: 1
   showMessage: 0
+  sideHint: The bridge is collapsing from behind. Run!
 --- !u!65 &306506164
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -25336,24 +25555,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   stageNumber: 7
-  stageTitle: "STAGE 7 \u2014 THE WARDEN"
+  stageTitle: "STAGE 7 \u2014 ENGINE ONLINE"
   objective: 2
-  objectiveText: Find the 10 engine parts
-  introText: 'Your ship is just past this platform, but its engine lies in pieces,
-    scattered all over the graveyard. Find all ten and it can fly.
+  objectiveText: Collect the 3 Reactor Parts
+  introText: 'Three reactor parts are waiting in the old reactor hall. They''re the
+    last thing we need to fix our engine.
 
 
-    The old
-    security machine won''t let you. B freezes it. A changes gravity while it''s
-    frozen, and the shift tears at its frame.
+    Find all three, fit them into the
+    hub, then run for the launch pad before the reactor overloads.'
+  completeTitle: ENGINE ONLINE
+  completeText: 'The reactor roars to life. The engine is finally ONLINE, and the
+    ship is away.
 
 
-    Three hits open the way out.
-    It will hunt you along the route and meet you again at the ship, with the last
-    parts behind its force field.'
-  completeTitle: YOU MADE IT
-  completeText: All ten parts, and the Warden is scrap. Fit the engine, and it's
-    time to go home.
+    The way home is open... for now.'
   isFinalStage: 1
   holdToResetSeconds: 1
   playAmbience: 1
@@ -25608,6 +25824,8 @@ MonoBehaviour:
   sectionTitle: 6.5  Broken Wall Walk
   once: 1
   showMessage: 0
+  sideHint: No floor ahead. Press E to turn gravity toward the wall and walk on it.
+    Hold Q to steer the floating panel into the hole.
 --- !u!65 &359416948
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -28000,6 +28218,8 @@ MonoBehaviour:
   sectionTitle: Upside-Down Field
   once: 1
   showMessage: 0
+  sideHint: A handrail is stuck to the ceiling. Press E to flip the field and drop
+    it, then hold Q to steer it against the ledge as a step.
 --- !u!65 &399408909
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -31050,6 +31270,7 @@ MonoBehaviour:
   sectionTitle: Broken Gap
   once: 1
   showMessage: 0
+  sideHint: Hop down the two steps to reach the island.
 --- !u!65 &447128297
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -32454,6 +32675,79 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2668122235926277637, guid: 3a0b21a3539684e3a9596f93f443a287, type: 3}
   m_PrefabInstance: {fileID: 467461969}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &468318439
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 468318440}
+  - component: {fileID: 468318442}
+  - component: {fileID: 468318441}
+  m_Layer: 0
+  m_Name: SideHint_Repair_Bay
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &468318440
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 468318439}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 179.5, y: 1.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1167531858}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &468318441
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 468318439}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce4a3bf766ca789859139450aa81f151, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  message: 
+  duration: 3
+  sectionTitle: Repair Bay
+  once: 1
+  showMessage: 0
+  sideHint: Step into the circle and stay inside it until the repair is done. Keep
+    moving to dodge the strikes.
+--- !u!65 &468318442
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 468318439}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2, y: 5, z: 12}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &469212721
 GameObject:
   m_ObjectHideFlags: 0
@@ -34077,6 +34371,8 @@ MonoBehaviour:
   sectionTitle: Broken Launch Platform
   once: 1
   showMessage: 0
+  sideHint: The bridge is floating. Press E to turn gravity back on and drop it into
+    place.
 --- !u!65 &485696524
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -44420,6 +44716,8 @@ MonoBehaviour:
   sectionTitle: 5.6  Falling Wreck
   once: 1
   showMessage: 0
+  sideHint: The island fell out of reach. Press E so it floats up, then face it and
+    press Q to freeze it level with the path. Hold Q and move to steer it.
 --- !u!65 &556224106
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -49440,6 +49738,7 @@ MonoBehaviour:
   sectionTitle: Cargo Lane
   once: 1
   showMessage: 0
+  sideHint: Follow the lane to the airlock.
 --- !u!65 &624419981
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -49512,6 +49811,7 @@ MonoBehaviour:
   sectionTitle: Airlock
   once: 1
   showMessage: 0
+  sideHint: The door slams up and down. Wait for it to rise, then run under.
 --- !u!65 &624442754
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -56284,6 +56584,10 @@ MonoBehaviour:
   waitForEveryone: 1
   riseDistance: 30
   riseSpeed: 14
+  dropHeight: 0
+  dropTriggerX: 0
+  dropSpeed: 22
+  dropMessage: The way back is sealed. Keep moving!
 --- !u!1 &648926686
 GameObject:
   m_ObjectHideFlags: 0
@@ -59310,15 +59614,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   stageNumber: 3
-  stageTitle: "STAGE 3 \u2014 ENGINE RUN: THE COLLAPSING RETURN"
+  stageTitle: "STAGE 3 \u2014 THE COLLAPSE"
   objective: 2
-  objectiveText: Return to the Ship
-  introText: 'You have the engine, and the station is tearing itself apart.
+  objectiveText: Get the Core to the Ship
+  introText: 'We have the engine core, and the station is tearing itself apart.
 
 
     Carry
-    the engine back to the ship: across a collapsing bridge, past swinging cables
-    and over the turning ring. Don''t stop.'
+    the core back across the collapsing bridge, past the swinging cables and over
+    the turning ring. Don''t stop.'
   completeTitle: FIX YOUR ENGINE
   completeText: You made it back to the ship with both engine halves. Now fit them
     together and get the engine running.
@@ -63832,6 +64136,78 @@ Transform:
   - {fileID: 1180301694}
   m_Father: {fileID: 2088872871}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &776330813
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 776330814}
+  - component: {fileID: 776330816}
+  - component: {fileID: 776330815}
+  m_Layer: 0
+  m_Name: SideHint_The_Ring
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &776330814
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 776330813}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 139.5, y: 1.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1167531858}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &776330815
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 776330813}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce4a3bf766ca789859139450aa81f151, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  message: 
+  duration: 3
+  sectionTitle: The Ring
+  once: 1
+  showMessage: 0
+  sideHint: Walk over the turning ring and dodge the red charged strips.
+--- !u!65 &776330816
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 776330813}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2, y: 5, z: 12}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &776821223
 GameObject:
   m_ObjectHideFlags: 0
@@ -68610,6 +68986,8 @@ MonoBehaviour:
   sectionTitle: Floating Debris Field
   once: 1
   showMessage: 0
+  sideHint: Dash through the laser fence while its lights are off, and jump the spinning
+    rod.
 --- !u!65 &871174403
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -71208,6 +71586,8 @@ MonoBehaviour:
   sectionTitle: 7.3  Swinging Cable Trap
   once: 1
   showMessage: 0
+  sideHint: Cables swing across the path. Wait for one to swing away, then run under
+    it.
 --- !u!65 &909760083
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -80157,6 +80537,8 @@ MonoBehaviour:
   sectionTitle: Scrap Sky
   once: 1
   showMessage: 0
+  sideHint: Optional salvage up top. Press E on the Drift Lift to float up, then
+    press Q to freeze the slab and cross it.
 --- !u!65 &979435754
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -83504,6 +83886,8 @@ MonoBehaviour:
   sectionTitle: 5.7  Timed Platform Run
   once: 1
   showMessage: 0
+  sideHint: 'The platforms power down one by one once you step on. Set up the key
+    platform first: E to float it, Q to freeze it in the gap. Then run.'
 --- !u!65 &1047265784
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -85961,6 +86345,8 @@ MonoBehaviour:
   sectionTitle: 7.5  Long Zero-Gravity Gap
   once: 1
   showMessage: 0
+  sideHint: Step onto the ferry. Hold Q to steer it across, then press E to lift
+    it into the dock.
 --- !u!65 &1076178048
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -90116,6 +90502,7 @@ MonoBehaviour:
   sectionTitle: 5.4  The Shaking Bridge
   once: 1
   showMessage: 0
+  sideHint: The panels crack under you. Keep running and don't stop.
 --- !u!65 &1142651889
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -91283,6 +91670,45 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1165918708}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1167531857
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1167531858}
+  m_Layer: 0
+  m_Name: SideHints
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1167531858
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1167531857}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 245591038}
+  - {fileID: 1178885006}
+  - {fileID: 253499677}
+  - {fileID: 262703843}
+  - {fileID: 1532129200}
+  - {fileID: 1803829937}
+  - {fileID: 776330814}
+  - {fileID: 468318440}
+  m_Father: {fileID: 7537540125724846821}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1169705077
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -91815,6 +92241,7 @@ MonoBehaviour:
   sectionTitle: 7.6  Final Debris Fall
   once: 1
   showMessage: 0
+  sideHint: Red markers show where debris will land. Run between the impacts.
 --- !u!65 &1174500300
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -92132,6 +92559,78 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8091686545784625643, guid: fe382c179191c6ec3a741a3bd0252653, type: 3}
   m_PrefabInstance: {fileID: 1176895725}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1178885005
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1178885006}
+  - component: {fileID: 1178885008}
+  - component: {fileID: 1178885007}
+  m_Layer: 0
+  m_Name: SideHint_Phase_Run
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1178885006
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1178885005}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 44.5, y: 1.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1167531858}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1178885007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1178885005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce4a3bf766ca789859139450aa81f151, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  message: 
+  duration: 3
+  sectionTitle: Phase Run
+  once: 1
+  showMessage: 0
+  sideHint: Cross the steps while they glow. Wait on the rest when they blink.
+--- !u!65 &1178885008
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1178885005}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2, y: 5, z: 12}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &1178976769
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -94502,6 +95001,8 @@ MonoBehaviour:
   sectionTitle: 7.7  Ship Docking Platform
   once: 1
   showMessage: 0
+  sideHint: Hold Q to steer the cable plug onto the socket, then press E to lift
+    the walkway into line.
 --- !u!65 &1213271339
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -112970,7 +113471,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1325156700
 Transform:
   m_ObjectHideFlags: 0
@@ -113004,6 +113505,7 @@ MonoBehaviour:
   sectionTitle: Last Stand
   once: 1
   showMessage: 0
+  sideHint: 
 --- !u!65 &1325156702
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -132223,6 +132725,7 @@ MonoBehaviour:
   sectionTitle: 7.8  The Ship
   once: 1
   showMessage: 0
+  sideHint: Step into the finish beacon.
 --- !u!65 &1464611794
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -141424,6 +141927,78 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2088872871}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1532129199
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1532129200}
+  - component: {fileID: 1532129202}
+  - component: {fileID: 1532129201}
+  m_Layer: 0
+  m_Name: SideHint_Lifts
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1532129200
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1532129199}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 109.9, y: 1.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1167531858}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1532129201
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1532129199}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce4a3bf766ca789859139450aa81f151, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  message: 
+  duration: 3
+  sectionTitle: Lifts
+  once: 1
+  showMessage: 0
+  sideHint: Hop across as the lifts rise.
+--- !u!65 &1532129202
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1532129199}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2, y: 5, z: 12}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &1534562410
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -149328,6 +149903,7 @@ MonoBehaviour:
   sectionTitle: The Cable Drop
   once: 1
   showMessage: 0
+  sideHint: Keep moving to the bridge.
 --- !u!65 &1599361407
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -151688,6 +152264,8 @@ MonoBehaviour:
   sectionTitle: 6.2  Cargo Lift Failure
   once: 1
   showMessage: 0
+  sideHint: The lift is overloaded. Hold Q to steer the crate off the lift and the
+    counterweight over the tray, then press E to bring gravity back.
 --- !u!65 &1626792108
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -157628,6 +158206,8 @@ MonoBehaviour:
   sectionTitle: 6.6  Power Relay Puzzle
   once: 1
   showMessage: 0
+  sideHint: Watch the lights above the bulkhead, then stand on the relay pads in
+    the same colour order.
 --- !u!65 &1701059604
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -159079,18 +159659,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   stageNumber: 1
-  stageTitle: "STAGE 1 \u2014 THE SHATTERED ORBIT"
+  stageTitle: "STAGE 1 \u2014 THE WRECK FIELD"
   objective: 0
   objectiveText: Reach the Station
-  introText: 'Your ship''s engine burned out near a ruined orbital station. The only
-    replacement is inside it, on the far side of a field of floating wreckage.
+  introText: 'Our ship''s engine burned out near a ruined orbital station. Everything
+    we need to fix it is on the far side of a field of floating wreckage.
 
 
-    Grab
-    your half of the broken engine and get to the station airlock.'
+    Get
+    to the station airlock.'
   completeTitle: STATION REACHED
   completeText: The airlock seals behind you. Somewhere inside this broken station
-    is the engine vault...
+    is an engine core. We need it to fix our engine.
   isFinalStage: 0
   holdToResetSeconds: 1
   playAmbience: 1
@@ -159488,6 +160068,7 @@ MonoBehaviour:
   sectionTitle: Spinning Rod
   once: 1
   showMessage: 0
+  sideHint: Time your jump over the rod as it swings past.
 --- !u!65 &1721851531
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -162264,6 +162845,7 @@ MonoBehaviour:
   sectionTitle: 5.8  Station Airlock
   once: 1
   showMessage: 0
+  sideHint: Jump the broken walkway and step into the beacon.
 --- !u!65 &1759679268
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -162529,6 +163111,7 @@ MonoBehaviour:
   sectionTitle: The Sill
   once: 1
   showMessage: 0
+  sideHint: Jump the sill and the gap behind it. The engine stays in your hands.
 --- !u!65 &1762725972
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -169032,6 +169615,78 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1669164264257539506, guid: 8d78eee33cbd86efaa1d65149aba6e5e, type: 3}
   m_PrefabInstance: {fileID: 1802114139}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1803829936
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1803829937}
+  - component: {fileID: 1803829939}
+  - component: {fileID: 1803829938}
+  m_Layer: 0
+  m_Name: SideHint_Slam_Gate
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1803829937
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1803829936}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 125.5, y: 1.8, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1167531858}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1803829938
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1803829936}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce4a3bf766ca789859139450aa81f151, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  message: 
+  duration: 3
+  sectionTitle: Slam Gate
+  once: 1
+  showMessage: 0
+  sideHint: The door slams down. Run under while it's up.
+--- !u!65 &1803829939
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1803829936}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2, y: 5, z: 12}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1804902646
 GameObject:
   m_ObjectHideFlags: 0
@@ -184305,6 +184960,8 @@ MonoBehaviour:
   sectionTitle: 6.1  Rotating Entry Hall
   once: 1
   showMessage: 0
+  sideHint: The floor flips every few seconds. Wait on the green pad, then dash across
+    when it settles.
 --- !u!65 &1945729868
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -185071,21 +185728,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   stageNumber: 2
-  stageTitle: "STAGE 2 \u2014 THE UPSIDE-DOWN STATION"
+  stageTitle: "STAGE 2 \u2014 THE BROKEN STATION"
   objective: 1
-  objectiveText: Find the Engine
-  introText: 'The station''s gravity generators are broken. Floors float, doors slam
-    and whole rooms drift.
+  objectiveText: Find the Engine Core
+  introText: 'The station''s gravity is broken. Floors float, doors slam and whole
+    rooms drift.
 
 
-    Get through the station and find the engine vault
-    at the far end.'
-  completeTitle: ENGINE FOUND
-  completeText: 'The replacement engine is free, and the whole station shudders.
-    Alarms everywhere: it''s coming apart.
+    We need the station''s engine core to fix our engine. It''s
+    locked in the vault at the far end.'
+  completeTitle: CORE FOUND
+  completeText: 'The engine core is free, and the whole station shudders. Alarms
+    everywhere: it''s coming apart.
 
-    Get the engine back to the ship before
-    it falls to pieces!'
+    Get the core back to the ship before it
+    falls to pieces!'
   isFinalStage: 0
   holdToResetSeconds: 1
   playAmbience: 1
@@ -186723,6 +187380,8 @@ MonoBehaviour:
   sectionTitle: 7.4  Rotating Ring Walkway
   once: 1
   showMessage: 0
+  sideHint: The ring pulls you onto it. Walk over the top and dodge the red charged
+    strips.
 --- !u!65 &1984019968
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -197029,6 +197688,7 @@ MonoBehaviour:
   sectionTitle: Broken Hall
   once: 1
   showMessage: 0
+  sideHint: Jump the gaps to reach the vault.
 --- !u!65 &2048872963
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -198787,6 +199447,8 @@ MonoBehaviour:
   sectionTitle: Last Gap
   once: 1
   showMessage: 0
+  sideHint: Press E so the bridge plate floats up, then press Q to freeze it level
+    with the deck and cross on it.
 --- !u!65 &2070635624
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -199128,6 +199790,7 @@ MonoBehaviour:
   sectionTitle: 7.8  The Ship
   once: 1
   showMessage: 0
+  sideHint: Step into the finish beacon.
 --- !u!65 &2074846784
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -199955,6 +200618,8 @@ MonoBehaviour:
   sectionTitle: Vault Lockdown
   once: 1
   showMessage: 0
+  sideHint: Press E to make the hall weightless, hold Q to steer the crate over the
+    ledge, then press E again to drop it on the plate.
 --- !u!65 &2082388569
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -203810,6 +204475,7 @@ MonoBehaviour:
   sectionTitle: Engine Vault
   once: 1
   showMessage: 0
+  sideHint: Grab the engine, then step into the exit beacon.
 --- !u!65 &2140798911
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -204192,6 +204858,10 @@ PrefabInstance:
       propertyPath: drawOutline
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 352959372923202294, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: sideHint
+      value: Cross while the steps glow. Wait on a rest when they blink.
+      objectReference: {fileID: 0}
     - target: {fileID: 374803796976447002, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: swing
       value: 1
@@ -204244,6 +204914,14 @@ PrefabInstance:
       propertyPath: swingAxis.z
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 833170490008014628, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: sideHint
+      value: Jump the sill and the gap behind it. The engine stays in your hands.
+      objectReference: {fileID: 0}
+    - target: {fileID: 973772446182858620, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: sideHint
+      value: Slip between the spinning shards.
+      objectReference: {fileID: 0}
     - target: {fileID: 1064535793360219393, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -204288,6 +204966,11 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1950326113329802978, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: sideHint
+      value: Step onto the ferry. Hold Q to steer it across, then press E to lift
+        it into the dock.
+      objectReference: {fileID: 0}
     - target: {fileID: 2027219865592352573, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.25
@@ -204316,6 +204999,14 @@ PrefabInstance:
       propertyPath: 'indicatorRenderers.Array.data[0]'
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 2341350116298022559, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: sideHint
+      value: Red markers show where debris will land. Run between the impacts.
+      objectReference: {fileID: 0}
+    - target: {fileID: 2563408992079467933, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: sideHint
+      value: Red markers show where debris will land. Run between the impacts.
+      objectReference: {fileID: 0}
     - target: {fileID: 2566365098336846413, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.25
@@ -204331,6 +205022,10 @@ PrefabInstance:
     - target: {fileID: 2566365098336846413, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: m_LocalPosition.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2687471488223223526, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: sideHint
+      value: The bridge is collapsing from behind. Run!
       objectReference: {fileID: 0}
     - target: {fileID: 2746969871386849092, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: drawOutline
@@ -204389,6 +205084,11 @@ PrefabInstance:
         then run under it.
       objectReference: {fileID: 0}
     - target: {fileID: 3899471084395845270, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: sideHint
+      value: Cables swing across the path. Wait for one to swing away, then run under
+        it.
+      objectReference: {fileID: 0}
+    - target: {fileID: 3899471084395845270, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: sectionTitle
       value: 7.3  Swinging Cable Trap
       objectReference: {fileID: 0}
@@ -204420,6 +205120,14 @@ PrefabInstance:
       propertyPath: 'indicatorRenderers.Array.data[1]'
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 4601109011564061138, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: sideHint
+      value: Carry the engine back to the ship. Don't let it fall.
+      objectReference: {fileID: 0}
+    - target: {fileID: 4604254853245352402, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: sideHint
+      value: Step into the finish beacon.
+      objectReference: {fileID: 0}
     - target: {fileID: 4626519503665889634, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -204448,9 +205156,18 @@ PrefabInstance:
       propertyPath: m_LocalPosition.y
       value: 9.4
       objectReference: {fileID: 0}
+    - target: {fileID: 5633178715924581392, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: sideHint
+      value: Step into the finish beacon.
+      objectReference: {fileID: 0}
     - target: {fileID: 5887697490874105750, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: m_IsActive
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5889514005370276885, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: sideHint
+      value: Press E so the bridge plate floats up, then press Q to freeze it level
+        with the deck and cross on it.
       objectReference: {fileID: 0}
     - target: {fileID: 6588725532473286205, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: fallTime
@@ -204462,25 +205179,34 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6654163624908162809, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: introText
-      value: 'The engine is fitted, but the ship is parked in a dead star''s shadow.
-        Its pull is bending the debris field and pulling the bridges apart.
+      value: 'The ship drifted into a dead star''s shadow while we were inside. Its
+        pull is bending the debris and pulling the bridges apart.
 
 
         Cross
-        the shadow and reach the ship''s dock before the light goes out.'
+        the shadow and reach the ship before the light goes out.'
       objectReference: {fileID: 0}
     - target: {fileID: 6654163624908162809, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: completeText
-      value: 'You''re out of the shadow and the engine is running. One last job:
-        the ship still needs repairs.'
+      value: 'We''re aboard and the core is fitted. The engine still won''t start:
+        its wiring burned out.'
       objectReference: {fileID: 0}
     - target: {fileID: 6654163624908162809, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: isFinalStage
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6654163624908162809, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: completeTitle
+      value: ABOARD THE SHIP
+      objectReference: {fileID: 0}
+    - target: {fileID: 6654163624908162809, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: objectiveText
-      value: Cross the Event Horizon
+      value: Reach the Ship
+      objectReference: {fileID: 0}
+    - target: {fileID: 6749251198240116088, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: sideHint
+      value: Hold Q to steer the cable plug onto the socket, then press E to lift
+        the walkway into line.
       objectReference: {fileID: 0}
     - target: {fileID: 6907514831729350948, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: swing
@@ -204554,6 +205280,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7652200188473288302, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: sideHint
+      value: Hop across as the lifts rise.
+      objectReference: {fileID: 0}
     - target: {fileID: 7668229091210137618, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: m_Size.y
       value: 1.6
@@ -204593,6 +205323,11 @@ PrefabInstance:
     - target: {fileID: 7992810664586989560, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: 'indicatorRenderers.Array.data[1]'
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 8247116307432270247, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: sideHint
+      value: The ring pulls you onto it. Walk over the top and dodge the red charged
+        strips.
       objectReference: {fileID: 0}
     - target: {fileID: 8361462699059209449, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: m_LocalPosition.y
@@ -204650,6 +205385,10 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 9129025670086027142, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: sideHint
+      value: Jump the beam as it sweeps past.
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 8716289963864111815, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
@@ -204685,6 +205424,42 @@ PrefabInstance:
       propertyPath: m_Name
       value: Level_Stage6
       objectReference: {fileID: 0}
+    - target: {fileID: 983508593245348152, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
+      propertyPath: sideHint
+      value: The wall has sealed the way back, and it follows you. Keep moving across
+        the cranes!
+      objectReference: {fileID: 0}
+    - target: {fileID: 1428898563036415041, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2330325973271521068, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2903280919541866743, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
+      propertyPath: introText
+      value: 'The wiring holds, but the engine has no reactor. The only reactor parts
+        left are on the far side of a graveyard of dead ships.
+
+
+        Ride the
+        old salvage cranes across. Freeze a swinging seat to steady it, and flip
+        gravity where the floor runs out.'
+      objectReference: {fileID: 0}
+    - target: {fileID: 2903280919541866743, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
+      propertyPath: completeText
+      value: We're through the graveyard. The reactor parts are in the hall ahead,
+        and something is guarding them.
+      objectReference: {fileID: 0}
+    - target: {fileID: 2903280919541866743, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
+      propertyPath: objectiveText
+      value: Cross the Graveyard
+      objectReference: {fileID: 0}
+    - target: {fileID: 4562965066772121845, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4820551712879468689, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
       propertyPath: field of view
       value: 46.397182
@@ -204700,6 +205475,26 @@ PrefabInstance:
     - target: {fileID: 5915924011219574736, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
       propertyPath: m_FocalLength
       value: 28
+      objectReference: {fileID: 0}
+    - target: {fileID: 6303035469778080320, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6645033508232987424, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
+      propertyPath: speed
+      value: 0.95
+      objectReference: {fileID: 0}
+    - target: {fileID: 6645033508232987424, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
+      propertyPath: dropSpeed
+      value: 24
+      objectReference: {fileID: 0}
+    - target: {fileID: 6645033508232987424, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
+      propertyPath: dropHeight
+      value: 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 6645033508232987424, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
+      propertyPath: dropTriggerX
+      value: 175.6
       objectReference: {fileID: 0}
     - target: {fileID: 6846620547086577027, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
       propertyPath: m_LocalPosition.x
@@ -204741,6 +205536,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6976141127003505151, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
+      propertyPath: sideHint
+      value: Faster cranes. Time your jumps, or press Q to freeze one.
+      objectReference: {fileID: 0}
+    - target: {fileID: 7208445293408122210, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
+      propertyPath: sideHint
+      value: No way across down here. Press E to flip gravity and walk on the ceiling.
+      objectReference: {fileID: 0}
     - target: {fileID: 7379052467808335580, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
       propertyPath: fieldOfView
       value: 24
@@ -204756,12 +205559,46 @@ PrefabInstance:
     - target: {fileID: 8608039440432798303, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
       propertyPath: focalLength
       value: 28
+      objectReference: {fileID: 0}
+    - target: {fileID: 9036451731048777841, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
+      propertyPath: sideHint
+      value: Jump onto the swinging seats. Face a seat and press Q to freeze it near
+        the ledge, then walk across.
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8716262494040286371, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5322524221372957007}
   m_SourcePrefab: {fileID: 100100000, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
+--- !u!1 &5322524221372957006 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8716262494040286371, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
+  m_PrefabInstance: {fileID: 5322524221372957005}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &5322524221372957007
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5322524221372957006}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 0.99999994, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &5741067945606311269
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -204862,6 +205699,10 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 0.1
       objectReference: {fileID: 0}
+    - target: {fileID: 152305095041115532, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: sideHint
+      value: Step into the finish beacon.
+      objectReference: {fileID: 0}
     - target: {fileID: 240083339060023508, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -204885,6 +205726,10 @@ PrefabInstance:
     - target: {fileID: 540510957139586723, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_LocalPosition.y
       value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 620304070263012016, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: sideHint
+      value: Jump the beam as it sweeps past.
       objectReference: {fileID: 0}
     - target: {fileID: 684967229280226115, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_IsActive
@@ -204914,6 +205759,10 @@ PrefabInstance:
       propertyPath: m_LocalPosition.x
       value: 110.9
       objectReference: {fileID: 0}
+    - target: {fileID: 841835632552949139, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 891484530286940266, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -204922,6 +205771,10 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1246038756657078107, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: sideHint
+      value: Hop across as the lifts rise.
+      objectReference: {fileID: 0}
     - target: {fileID: 1272766186880167186, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -204929,6 +205782,10 @@ PrefabInstance:
     - target: {fileID: 1297287754703494573, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: degreesPerSecond
       value: 62
+      objectReference: {fileID: 0}
+    - target: {fileID: 1325735730945327198, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1532770836040774701, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_LocalPosition.x
@@ -204953,6 +205810,23 @@ PrefabInstance:
     - target: {fileID: 1954267832201666014, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_LocalPosition.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1969232995626817228, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2097855659837473177, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: sideHint
+      value: Cross while the steps glow. Wait on a rest when they blink.
+      objectReference: {fileID: 0}
+    - target: {fileID: 2168083249857564303, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: sideHint
+      value: The bridge is collapsing from behind. Run!
+      objectReference: {fileID: 0}
+    - target: {fileID: 2186614931115293725, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: sideHint
+      value: The ring pulls you onto it. Walk over the top and dodge the red charged
+        strips.
       objectReference: {fileID: 0}
     - target: {fileID: 2278277157878247902, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: offset
@@ -204980,28 +205854,33 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2581202242398161771, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: introText
-      value: 'The engine is in, but the ship is still broken.
+      value: 'The core is in, but the engine''s wiring burned out. We need the repair
+        bay to fix it.
 
 
-        Fight through
-        the last stretch to the repair bay. Then step into the repair circle and
-        stay inside it until the repair is done.'
+        Fight through to the bay, then step into the repair
+        circle and stay inside it until the repair is done.'
+      objectReference: {fileID: 0}
+    - target: {fileID: 2581202242398161771, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: stageTitle
+      value: "STAGE 5 \u2014 THE REPAIR BAY"
       objectReference: {fileID: 0}
     - target: {fileID: 2581202242398161771, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: completeText
-      value: 'The engine roars to life and the ship lifts off.
-
-
-        The way
-        home is open... for now.'
+      value: 'The wiring holds. One thing left: the engine needs a reactor, and the
+        last reactor parts are in the ship graveyard.'
       objectReference: {fileID: 0}
     - target: {fileID: 2581202242398161771, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: isFinalStage
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2581202242398161771, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: completeTitle
+      value: WIRING FIXED
+      objectReference: {fileID: 0}
+    - target: {fileID: 2581202242398161771, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: objectiveText
-      value: Repair the Ship
+      value: Fix the Wiring
       objectReference: {fileID: 0}
     - target: {fileID: 2619746509200110424, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: drawOutline
@@ -205018,6 +205897,10 @@ PrefabInstance:
     - target: {fileID: 2619746509200110424, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: 'indicatorRenderers.Array.data[1]'
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 2639864693924315267, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2646499463837770499, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_Enabled
@@ -205115,6 +205998,11 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3491329004758415851, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: sideHint
+      value: Hold Q to steer the cable plug onto the socket, then press E to lift
+        the walkway into line.
+      objectReference: {fileID: 0}
     - target: {fileID: 3938662732465954630, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -205174,6 +206062,15 @@ PrefabInstance:
     - target: {fileID: 4398014121189742314, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_LocalRotation.z
       value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4414456686315464600, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: sideHint
+      value: 'Cables slam down through the passage. Sparks warn you first: wait between
+        them, then move.'
+      objectReference: {fileID: 0}
+    - target: {fileID: 4504029537328236496, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4535006632161219081, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: label
@@ -205243,6 +206140,10 @@ PrefabInstance:
       propertyPath: solidTime
       value: 2.2
       objectReference: {fileID: 0}
+    - target: {fileID: 5041615670549399958, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: sideHint
+      value: Red markers show where debris will land. Run between the impacts.
+      objectReference: {fileID: 0}
     - target: {fileID: 5065182939150779895, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -205255,13 +206156,26 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5330555150488080756, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: sideHint
+      value: Press E so the bridge plate floats up, then press Q to freeze it level
+        with the deck and cross on it.
+      objectReference: {fileID: 0}
     - target: {fileID: 5333834629734136773, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5463998310869103801, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: sideHint
+      value: Step into the finish beacon.
+      objectReference: {fileID: 0}
     - target: {fileID: 5498324276967176729, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_LocalPosition.x
       value: 31.38
+      objectReference: {fileID: 0}
+    - target: {fileID: 5609265330922422209, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: sideHint
+      value: Jump the sill and the gap behind it. The engine stays in your hands.
       objectReference: {fileID: 0}
     - target: {fileID: 5669705568211293510, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_IsActive
@@ -205282,6 +206196,10 @@ PrefabInstance:
     - target: {fileID: 5670769040251120802, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: solidTime
       value: 2.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5798393010695156702, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5813701667212689012, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_IsActive
@@ -205347,8 +206265,24 @@ PrefabInstance:
       propertyPath: 'indicatorRenderers.Array.data[1]'
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 6088319591238255391, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: sideHint
+      value: Red markers show where debris will land. Run between the impacts.
+      objectReference: {fileID: 0}
+    - target: {fileID: 6263975928579511040, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: sideHint
+      value: Slip between the spinning shards.
+      objectReference: {fileID: 0}
+    - target: {fileID: 6424011701218175368, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6443417528939439916, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6503144435928730318, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6526510091436241957, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
@@ -205407,6 +206341,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7176554756733193299, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7244489584436267264, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7362338700654343926, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: label
       value: Sweeper
@@ -205422,6 +206364,10 @@ PrefabInstance:
     - target: {fileID: 7362338700654343926, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: spawnOffsets.Array.data[1].y
       value: 1.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7389783456468818532, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7450307690590495016, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: label
@@ -205499,6 +206445,10 @@ PrefabInstance:
       propertyPath: solidTime
       value: 2.2
       objectReference: {fileID: 0}
+    - target: {fileID: 7729324925713702037, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7804738462925157897, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: extraCondition
       value: 
@@ -205506,6 +206456,19 @@ PrefabInstance:
     - target: {fileID: 7804738462925157897, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: waitingForCondition
       value: Stay inside the repair circle until the repair is done!
+      objectReference: {fileID: 0}
+    - target: {fileID: 8061757314314616415, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: sideHint
+      value: Carry the engine back to the ship. Don't let it fall.
+      objectReference: {fileID: 0}
+    - target: {fileID: 8227795328629011400, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: sideHint
+      value: Step onto the ferry. Hold Q to steer it across, then press E to lift
+        it into the dock.
+      objectReference: {fileID: 0}
+    - target: {fileID: 8492148745535877026, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8515559711879317202, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: period
@@ -205523,6 +206486,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 65813a9796374fb6fbed6131776f1c69, type: 2}
+    - target: {fileID: 8528021481528442985, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8532231312839181989, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_Name
       value: Level_Stage5
@@ -205596,6 +206563,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7819265261412092512, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1480177392}
+    - targetCorrespondingSourceObject: {fileID: 7819265261412092512, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1167531858}
     - targetCorrespondingSourceObject: {fileID: 130086343131219836, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1312386657}
@@ -205783,6 +206753,11 @@ PrefabInstance:
     - target: {fileID: 3333072773315596900, guid: 4eb8c0aa3eb5ecd2182f9e93ae2bbc30, type: 3}
       propertyPath: thirdPerson
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3808788441892814619, guid: 4eb8c0aa3eb5ecd2182f9e93ae2bbc30, type: 3}
+      propertyPath: sideHint
+      value: Get close, face it and press Q to freeze it. Then press E to change
+        gravity while it's frozen. Three hits.
       objectReference: {fileID: 0}
     - target: {fileID: 5213116253278135233, guid: 4eb8c0aa3eb5ecd2182f9e93ae2bbc30, type: 3}
       propertyPath: m_Enabled

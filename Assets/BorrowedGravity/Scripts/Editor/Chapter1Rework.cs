@@ -39,6 +39,9 @@ namespace BorrowGravity.EditorTools
             var s5 = Root(scene, "Level_Stage5");
             if (s5 != null) { Level005(s5, log); Hurdles005(s5, log); HideZoneBoxes(s5, log); }
             TextPass(scene, log);
+            var s6 = Root(scene, "Level_Stage6");
+            if (s6 != null) Crusher006(s6, log);
+            HintPass(scene, log);
             var sm3 = s3 != null ? s3.GetComponentInChildren<StageManager>(true) : null;
             if (sm3 != null && sm3.completeTitle != "FIX YOUR ENGINE")
             {
@@ -769,30 +772,41 @@ namespace BorrowGravity.EditorTools
         /// powers, controls taught only in the Level 1 opening, no world boards with old A/B instructions.</summary>
         static void TextPass(UnityEngine.SceneManagement.Scene scene, System.Text.StringBuilder log)
         {
+            // one story arc: every level finds what the engine still needs; it only comes online in Level 7
+            var title = new[]
+            {
+                "STAGE 1 — THE WRECK FIELD", "STAGE 2 — THE BROKEN STATION", "STAGE 3 — THE COLLAPSE", "STAGE 4 — EVENT HORIZON",
+                "STAGE 5 — THE REPAIR BAY", "STAGE 6 — THE SHIP GRAVEYARD", "STAGE 7 — ENGINE ONLINE",
+            };
             var intro = new[]
             {
-                "Your ship's engine burned out near a ruined orbital station. The only replacement is inside it, on the far side of a field of floating wreckage.\n\nGrab your half of the broken engine and get to the station airlock.",
-                "The station's gravity generators are broken. Floors float, doors slam and whole rooms drift.\n\nGet through the station and find the engine vault at the far end.",
-                "You have the engine, and the station is tearing itself apart.\n\nCarry the engine back to the ship: across a collapsing bridge, past swinging cables and over the turning ring. Don't stop.",
-                "The engine is fitted, but the ship is parked in a dead star's shadow. Its pull is bending the debris field and pulling the bridges apart.\n\nCross the shadow and reach the ship's dock before the light goes out.",
-                "The engine is in, but the ship is still broken.\n\nFight through the last stretch to the repair bay. Then step into the repair circle and stay inside it until the repair is done.",
+                "Our ship's engine burned out near a ruined orbital station. Everything we need to fix it is on the far side of a field of floating wreckage.\n\nGet to the station airlock.",
+                "The station's gravity is broken. Floors float, doors slam and whole rooms drift.\n\nWe need the station's engine core to fix our engine. It's locked in the vault at the far end.",
+                "We have the engine core, and the station is tearing itself apart.\n\nCarry the core back across the collapsing bridge, past the swinging cables and over the turning ring. Don't stop.",
+                "The ship drifted into a dead star's shadow while we were inside. Its pull is bending the debris and pulling the bridges apart.\n\nCross the shadow and reach the ship before the light goes out.",
+                "The core is in, but the engine's wiring burned out. We need the repair bay to fix it.\n\nFight through to the bay, then step into the repair circle and stay inside it until the repair is done.",
+                "The wiring holds, but the engine has no reactor. The only reactor parts left are on the far side of a graveyard of dead ships.\n\nRide the old salvage cranes across. Freeze a swinging seat to steady it, and flip gravity where the floor runs out.",
+                "Three reactor parts are waiting in the old reactor hall. They're the last thing we need to fix our engine.\n\nFind all three, fit them into the hub, then run for the launch pad before the reactor overloads.",
             };
-            var objective = new[] { "Reach the Station", "Find the Engine", "Return to the Ship", "Cross the Event Horizon", "Repair the Ship" };
-            var doneTitle = new[] { "STATION REACHED", "ENGINE FOUND", "FIX YOUR ENGINE", "ENGINE ONLINE", "SHIP REPAIRED" };
+            var objective = new[] { "Reach the Station", "Find the Engine Core", "Get the Core to the Ship", "Reach the Ship", "Fix the Wiring", "Cross the Graveyard", "Collect the 3 Reactor Parts" };
+            var doneTitle = new[] { "STATION REACHED", "CORE FOUND", "OUT OF THE STATION", "ABOARD THE SHIP", "WIRING FIXED", "THROUGH THE GRAVEYARD", "ENGINE ONLINE" };
             var doneText = new[]
             {
-                "The airlock seals behind you. Somewhere inside this broken station is the engine vault...",
-                "The replacement engine is free, and the whole station shudders. Alarms everywhere: it's coming apart.\nGet the engine back to the ship before it falls to pieces!",
-                "You made it back to the ship with both engine halves. Now fit them together and get the engine running.",
-                "You're out of the shadow and the engine is running. One last job: the ship still needs repairs.",
-                "The engine roars to life and the ship lifts off.\n\nThe way home is open... for now.",
+                "The airlock seals behind you. Somewhere inside this broken station is an engine core. We need it to fix our engine.",
+                "The engine core is free, and the whole station shudders. Alarms everywhere: it's coming apart.\nGet the core back to the ship before it falls to pieces!",
+                "The core made it out. But the ship has drifted into a dead star's shadow, and we have to cross it to reach her.",
+                "We're aboard and the core is fitted. The engine still won't start: its wiring burned out.",
+                "The wiring holds. One thing left: the engine needs a reactor, and the last reactor parts are in the ship graveyard.",
+                "We're through the graveyard. The reactor parts are in the hall ahead, and something is guarding them.",
+                "The reactor roars to life. The engine is finally ONLINE, and the ship is away.\n\nThe way home is open... for now.",
             };
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < 7; i++)
             {
-                var root = Root(scene, "Level_Stage" + (i + 1));
+                var root = Root(scene, i == 6 ? "level 7" : "Level_Stage" + (i + 1));
                 if (root == null) continue;
                 foreach (var sm in root.GetComponentsInChildren<StageManager>(true))
                 {
+                    sm.stageTitle = title[i];
                     sm.introText = intro[i]; sm.objectiveText = objective[i]; sm.completeTitle = doneTitle[i]; sm.completeText = doneText[i];
                     EditorUtility.SetDirty(sm);
                 }
@@ -815,6 +829,124 @@ namespace BorrowGravity.EditorTools
                 EditorUtility.SetDirty(cs);
             }
             log.AppendLine("text pass done");
+        }
+
+        /// <summary>Level 6 crusher gate: the wall waits above, slams down behind you at the checkpoint (solid, no way
+        /// back), then follows a little slower once you jump for the next crane.</summary>
+        static void Crusher006(Transform s, System.Text.StringBuilder log)
+        {
+            var cr = s.GetComponentInChildren<ScrapCrusher>(true);
+            if (cr == null) return;
+            cr.dropHeight = 30f;
+            cr.dropTriggerX = 175.6f;
+            cr.dropSpeed = 24f;
+            cr.speed = 0.95f;
+            cr.dropMessage = "The way back is sealed. Keep moving!";
+            EditorUtility.SetDirty(cr);
+            var wall = cr.transform.Find("Wall");
+            if (wall != null)
+            {
+                var box = wall.GetComponent<BoxCollider>();
+                if (box == null) box = wall.gameObject.AddComponent<BoxCollider>();
+                box.isTrigger = false;
+                EditorUtility.SetDirty(box);
+            }
+            log.AppendLine("L6 crusher drops in at the checkpoint");
+        }
+
+        // hurdle hints for the box on the right, matched on the hint trigger's section title
+        static readonly (string key, string hint)[] SideHints =
+        {
+            ("Broken Launch Platform", "The bridge is floating. Press E to turn gravity back on and drop it into place."),
+            ("Floating Debris Field", "Dash through the laser fence while its lights are off, and jump the spinning rod."),
+            ("The Cable Drop", "Keep moving to the bridge."),
+            ("Shaking Bridge", "The panels crack under you. Keep running and don't stop."),
+            ("Scrap Sky", "Optional salvage up top. Press E on the Drift Lift to float up, then press Q to freeze the slab and cross it."),
+            ("Broken Gap", "Hop down the two steps to reach the island."),
+            ("Spinning Rod", "Time your jump over the rod as it swings past."),
+            ("Falling Wreck", "The island fell out of reach. Press E so it floats up, then face it and press Q to freeze it level with the path. Hold Q and move to steer it."),
+            ("Timed Platform Run", "The platforms power down one by one once you step on. Set up the key platform first: E to float it, Q to freeze it in the gap. Then run."),
+            ("Station Airlock", "Jump the broken walkway and step into the beacon."),
+            ("Rotating Entry Hall", "The floor flips every few seconds. Wait on the green pad, then dash across when it settles."),
+            ("Upside-Down Field", "A handrail is stuck to the ceiling. Press E to flip the field and drop it, then hold Q to steer it against the ledge as a step."),
+            ("Cargo Lift Failure", "The lift is overloaded. Hold Q to steer the crate off the lift and the counterweight over the tray, then press E to bring gravity back."),
+            ("Cargo Lane", "Follow the lane to the airlock."),
+            ("Airlock", "The door slams up and down. Wait for it to rise, then run under."),
+            ("Broken Wall Walk", "No floor ahead. Press E to turn gravity toward the wall and walk on it. Hold Q to steer the floating panel into the hole."),
+            ("Power Relay Puzzle", "Watch the lights above the bulkhead, then stand on the relay pads in the same colour order."),
+            ("Broken Hall", "Jump the gaps to reach the vault."),
+            ("Vault Lockdown", "Press E to make the hall weightless, hold Q to steer the crate over the ledge, then press E again to drop it on the plate."),
+            ("Engine Vault", "Grab the engine, then step into the exit beacon."),
+            ("Engine Handling", "Carry the engine back to the ship. Don't let it fall."),
+            ("The Sill", "Jump the sill and the gap behind it. The engine stays in your hands."),
+            ("Collapsing Cargo Bridge", "The bridge is collapsing from behind. Run!"),
+            ("Last Gap", "Press E so the bridge plate floats up, then press Q to freeze it level with the deck and cross on it."),
+            ("Swinging Cable Trap", "Cables swing across the path. Wait for one to swing away, then run under it."),
+            ("Falling Cable Trap", "Cables slam down through the passage. Sparks warn you first: wait between them, then move."),
+            ("Rotating Ring Walkway", "The ring pulls you onto it. Walk over the top and dodge the red charged strips."),
+            ("Long Zero-Gravity Gap", "Step onto the ferry. Hold Q to steer it across, then press E to lift it into the dock."),
+            ("Final Debris Fall", "Red markers show where debris will land. Run between the impacts."),
+            ("Ship Docking Platform", "Hold Q to steer the cable plug onto the socket, then press E to lift the walkway into line."),
+            ("The Ship", "Step into the finish beacon."),
+            ("PHASE STEPS", "Cross while the steps glow. Wait on a rest when they blink."),
+            ("ORBIT GATE", "Slip between the spinning shards."),
+            ("SWEEPER", "Jump the beam as it sweeps past."),
+            ("LIFTS", "Hop across as the lifts rise."),
+            ("The Cranes", "Jump onto the swinging seats. Face a seat and press Q to freeze it near the ledge, then walk across."),
+            ("Hull Flip", "No way across down here. Press E to flip gravity and walk on the ceiling."),
+            ("Breaker Yard", "Faster cranes. Time your jumps, or press Q to freeze one."),
+            ("Crusher Gate", "The wall has sealed the way back, and it follows you. Keep moving across the cranes!"),
+            ("The Warden", "Get close, face it and press Q to freeze it. Then press E to change gravity while it's frozen. Three hits."),
+        };
+
+        // Level 5 was rebuilt, so its old hint triggers sit in the wrong places: new ones in front of each hurdle
+        static readonly (float x, float y, string title, string hint)[] Level5Hints =
+        {
+            (2f, 1.5f, "Jump Run", "Jump across the stepping stones. They blink out in a wave, so don't wait on one."),
+            (44.5f, 1.5f, "Phase Run", "Cross the steps while they glow. Wait on the rest when they blink."),
+            (74.5f, 1.5f, "Orbit Deck", "Slip between the spinning blades."),
+            (89.7f, 1.5f, "Sweeper", "The beam is a cross: jump it each time it sweeps past."),
+            (109.9f, 1.5f, "Lifts", "Hop across as the lifts rise."),
+            (125.5f, 1.8f, "Slam Gate", "The door slams down. Run under while it's up."),
+            (139.5f, 1.5f, "The Ring", "Walk over the turning ring and dodge the red charged strips."),
+            (179.5f, 1.5f, "Repair Bay", "Step into the circle and stay inside it until the repair is done. Keep moving to dodge the strikes."),
+        };
+
+        static void HintPass(UnityEngine.SceneManagement.Scene scene, System.Text.StringBuilder log)
+        {
+            int n = 0;
+            foreach (var root in scene.GetRootGameObjects())
+                foreach (var h in root.GetComponentsInChildren<HintTrigger>(true))
+                {
+                    if (h.name.StartsWith("SideHint_")) continue;
+                    string hint = null;
+                    foreach (var (key, text) in SideHints)
+                        if (!string.IsNullOrEmpty(h.sectionTitle) && h.sectionTitle.Contains(key)) { hint = text; break; }
+                    h.sideHint = hint;
+                    h.showMessage = false;
+                    if (root.name == "Level_Stage5" && h.gameObject.activeSelf) h.gameObject.SetActive(false);
+                    EditorUtility.SetDirty(h); if (hint != null) n++;
+                }
+
+            var s5 = Root(scene, "Level_Stage5");
+            if (s5 != null)
+            {
+                var group = s5.Find("Gameplay/SideHints");
+                if (group == null) { group = new GameObject("SideHints").transform; group.SetParent(s5.Find("Gameplay"), false); }
+                foreach (var (x, y, title, hint) in Level5Hints)
+                {
+                    var name = "SideHint_" + title.Replace(' ', '_');
+                    var t = group.Find(name);
+                    if (t == null) { t = new GameObject(name).transform; t.SetParent(group, false); }
+                    t.position = new Vector3(x, y, 0f);
+                    var box = t.GetComponent<BoxCollider>(); if (box == null) box = t.gameObject.AddComponent<BoxCollider>();
+                    box.isTrigger = true; box.size = new Vector3(2f, 5f, 12f);
+                    var h = t.GetComponent<HintTrigger>(); if (h == null) h = t.gameObject.AddComponent<HintTrigger>();
+                    h.sectionTitle = title; h.sideHint = hint; h.message = ""; h.showMessage = false; h.once = true;
+                    EditorUtility.SetDirty(h); n++;
+                }
+            }
+            log.AppendLine("side hints: " + n);
         }
 
         static Transform Root(UnityEngine.SceneManagement.Scene scene, string name)

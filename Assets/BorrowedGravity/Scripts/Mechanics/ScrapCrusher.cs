@@ -20,18 +20,31 @@ namespace BorrowGravity
         [Tooltip("Waits this far below its place, out of the way of the route, and rises into place as it starts moving.")]
         public float riseDistance;
         public float riseSpeed = 14f;
+        [Header("Drop-in gate")]
+        [Tooltip("When > 0 the wall waits this far ABOVE its place and slams down once a player passes dropTriggerX, " +
+                 "closing the way back. It only starts chasing after that.")]
+        public float dropHeight;
+        public float dropTriggerX;
+        public float dropSpeed = 22f;
+        public string dropMessage = "The way back is sealed. Keep moving!";
 
         Vector3 startPos;
         float homeY;
-        bool running, stopped;
+        bool running, stopped, dropped;
 
         public int Section => section;
 
         void Awake()
         {
             homeY = transform.position.y;
-            transform.position += Vector3.down * riseDistance;
+            transform.position += Vector3.down * riseDistance + Vector3.up * dropHeight;
             startPos = transform.position;
+            // solid: the wall blocks the way back once it is down
+            var rb = GetComponent<Rigidbody>();
+            if (rb == null) rb = gameObject.AddComponent<Rigidbody>();
+            rb.isKinematic = true;
+            rb.interpolation = RigidbodyInterpolation.Interpolate;
+            foreach (var c in GetComponentsInChildren<Collider>(true)) c.isTrigger = false;
         }
 
         bool ReadyToStart()
@@ -52,6 +65,23 @@ namespace BorrowGravity
             if (stopped) return;
             var sm = StageManager.Instance;
             if (sm == null || sm.State != StageState.Playing) return;
+
+            if (dropHeight > 0f && !dropped)
+            {
+                bool past = false;
+                foreach (var p in Players.All) if (p != null && p.transform.position.x >= dropTriggerX) past = true;
+                if (!past) return;
+                dropped = true;
+                if (!string.IsNullOrEmpty(dropMessage)) GameUI.ShowMessage(dropMessage, 2.5f);
+            }
+            if (dropped && transform.position.y > homeY + 0.01f && !running)
+            {
+                var p0 = transform.position;
+                p0.y = Mathf.MoveTowards(p0.y, homeY, dropSpeed * Time.deltaTime);
+                transform.position = p0;
+                if (p0.y <= homeY + 0.01f) { CoopCamera.Shake(0.7f, 0.6f); Sfx.Play(SfxId.Boom, 0.8f); }
+                return;
+            }
 
             if (!running)
             {
@@ -95,6 +125,7 @@ namespace BorrowGravity
             transform.position = startPos;
             running = false;
             stopped = false;
+            dropped = false;
         }
     }
 }
