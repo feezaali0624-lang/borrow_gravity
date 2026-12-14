@@ -21,6 +21,7 @@ namespace BorrowGravity
         public float bobHeight = 0.18f;
 
         Rigidbody rb;
+        Nullifiable freeze;
         float t = 0f;      // 0 = up, 1 = down
         float fallSpeed;
         bool landed;
@@ -34,6 +35,7 @@ namespace BorrowGravity
             if (rb == null) rb = gameObject.AddComponent<Rigidbody>();
             rb.isKinematic = true;
             rb.interpolation = RigidbodyInterpolation.Interpolate;
+            freeze = GetComponent<Nullifiable>();
             Place(true);
         }
 
@@ -41,6 +43,7 @@ namespace BorrowGravity
 
         void FixedUpdate()
         {
+            if (freeze != null && freeze.IsActive) { fallSpeed = 0f; rb.isKinematic = true; return; } // frozen with Q: hangs right where it is
             float dt = Time.fixedDeltaTime;
             float dist = Vector3.Distance(upPosition, downPosition);
             if (GravityOn)

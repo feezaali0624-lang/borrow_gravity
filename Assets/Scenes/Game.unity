@@ -6328,7 +6328,7 @@ Transform:
   m_GameObject: {fileID: 128414638}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 50, y: 8.5, z: 0}
+  m_LocalPosition: {x: 50, y: 9.4, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -6358,6 +6358,10 @@ MonoBehaviour:
   retractTime: 1.2
   warnLight: {fileID: 436926702}
   warnRenderer: {fileID: 1665113044}
+  swing: 1
+  swingAngle: 38
+  swingPeriod: 3.2
+  swingAxis: {x: 0, y: 0, z: 1}
 --- !u!1001 &132277161
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -49051,8 +49055,10 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 615973507}
-  m_Text: "Damaged cables slam down through the\npassage \u2014 sparks warn you first.
-    Wait in\nthe bays between them, then move\ntogether."
+  m_Text: 'Damaged cables swing across the passage.
+
+    Wait for one to swing away,
+    then run under.'
   m_OffsetZ: 0
   m_CharacterSize: 0.012
   m_LineSpacing: 1
@@ -58069,6 +58075,7 @@ MonoBehaviour:
   promptX: 8.3
   crossedX: 18.3
   teachGravityOff: 1
+  freezeTarget: {fileID: 1053297727}
   doneText: Nice! E switches gravity on and off. You'll need it again.
   kicker: TRAINING
   thing: bridge
@@ -58449,8 +58456,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   section: 1
   triggerOnStep: 0
-  crackTime: 2.2
-  fallTime: 1.6
+  crackTime: 0.8
+  fallTime: 0.7
   fallDistance: 28
   regenerateAfter: 6
   warnColor: {r: 1, g: 0.15, b: 0.1, a: 1}
@@ -59037,7 +59044,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 691368535}
-  m_Text: 7.3  FALLING CABLE TRAP
+  m_Text: 7.3  SWINGING CABLE TRAP
   m_OffsetZ: 0
   m_CharacterSize: 0.012
   m_LineSpacing: 1
@@ -65667,8 +65674,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   section: 1
   triggerOnStep: 0
-  crackTime: 2.2
-  fallTime: 1.6
+  crackTime: 0.8
+  fallTime: 0.7
   fallDistance: 28
   regenerateAfter: 6
   warnColor: {r: 1, g: 0.15, b: 0.1, a: 1}
@@ -71239,10 +71246,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ce4a3bf766ca789859139450aa81f151, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  message: "Damaged cables slam down through the passage \u2014 sparks warn you first.
-    Wait in the bays between them, then move together."
+  message: Damaged cables swing across the passage. Wait for one to swing away, then
+    run under it.
   duration: 9
-  sectionTitle: 7.3  Falling Cable Trap
+  sectionTitle: 7.3  Swinging Cable Trap
   once: 1
 --- !u!65 &909760083
 BoxCollider:
@@ -73049,7 +73056,7 @@ Transform:
   m_GameObject: {fileID: 938434600}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 56, y: 8.5, z: 0}
+  m_LocalPosition: {x: 56, y: 9.4, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -73072,13 +73079,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   raiseHeight: 6.5
   period: 5.8
-  offset: 1.5
+  offset: 0.48
   warnTime: 1.1
   slamTime: 0.18
   holdTime: 0.9
   retractTime: 1.2
   warnLight: {fileID: 811116412}
   warnRenderer: {fileID: 1800855072}
+  swing: 1
+  swingAngle: 38
+  swingPeriod: 3.2
+  swingAxis: {x: 0, y: 0, z: 1}
 --- !u!1001 &940388920
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -81648,9 +81659,9 @@ MonoBehaviour:
   - {fileID: 806928208}
   - {fileID: 1412689688}
   - {fileID: 681882768}
-  startDelay: 1
-  interval: 3.6
-  warnTime: 2
+  startDelay: 0.4
+  interval: 1.2
+  warnTime: 0.8
   triggeredByCarrier: 0
   triggeredByPlayers: 1
   requiredPlayers: 2
@@ -83867,6 +83878,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3876550311954015620, guid: dfd8a883bf99a0dcea081e18bc6cb990, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1053297725}
+    - targetCorrespondingSourceObject: {fileID: 3876550311954015620, guid: dfd8a883bf99a0dcea081e18bc6cb990, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1053297727}
   m_SourcePrefab: {fileID: 100100000, guid: dfd8a883bf99a0dcea081e18bc6cb990, type: 3}
 --- !u!4 &1053297723 stripped
 Transform:
@@ -83926,6 +83940,29 @@ Rigidbody:
   m_Interpolate: 1
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &1053297727
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1053297724}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65cc7e3d0f4e91e25bb2c884032cc4cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  displayName: Bridge
+  holdDuration: 6
+  requiresWeightless: 0
+  allowSteer: 0
+  steerSpeed: 3
+  steerLimits:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 0, y: 0, z: 0}
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  activeColor: {r: 0.3, g: 0.9, b: 1, a: 1}
+  glowLight: {fileID: 0}
 --- !u!1 &1053313365
 GameObject:
   m_ObjectHideFlags: 0
@@ -123485,8 +123522,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   section: 1
   triggerOnStep: 0
-  crackTime: 2.2
-  fallTime: 1.6
+  crackTime: 0.8
+  fallTime: 0.7
   fallDistance: 28
   regenerateAfter: 6
   warnColor: {r: 1, g: 0.15, b: 0.1, a: 1}
@@ -125169,8 +125206,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   section: 1
   triggerOnStep: 0
-  crackTime: 2.2
-  fallTime: 1.6
+  crackTime: 0.8
+  fallTime: 0.7
   fallDistance: 28
   regenerateAfter: 6
   warnColor: {r: 1, g: 0.15, b: 0.1, a: 1}
@@ -133986,7 +134023,7 @@ Transform:
   m_GameObject: {fileID: 1493580463}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -6.7, z: 0}
+  m_LocalPosition: {x: 0, y: -7.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -134030,7 +134067,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.1, y: 3.2, z: 2.6}
+  m_Size: {x: 1.1, y: 1.6, z: 2.6}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &1494155525
 PrefabInstance:
@@ -162261,7 +162298,7 @@ Transform:
   m_GameObject: {fileID: 1760616177}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -6.7, z: 0}
+  m_LocalPosition: {x: 0, y: -7.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -162305,7 +162342,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.1, y: 3.2, z: 2.6}
+  m_Size: {x: 1.1, y: 1.6, z: 2.6}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1762496254
 GameObject:
@@ -170250,6 +170287,7 @@ MonoBehaviour:
   promptX: 109
   crossedX: 123
   teachGravityOff: 0
+  freezeTarget: {fileID: 0}
   doneText: Floor's down. Keep moving!
   kicker: GRAVITY
   thing: floor
@@ -173303,7 +173341,7 @@ Transform:
   m_GameObject: {fileID: 1864171424}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -6.7, z: 0}
+  m_LocalPosition: {x: 0, y: -7.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -173347,7 +173385,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.1, y: 3.2, z: 2.6}
+  m_Size: {x: 1.1, y: 1.6, z: 2.6}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &1866529282
 PrefabInstance:
@@ -174508,7 +174546,7 @@ Transform:
   m_GameObject: {fileID: 1882963583}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 62, y: 8.5, z: 0}
+  m_LocalPosition: {x: 62, y: 9.4, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -174531,13 +174569,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   raiseHeight: 6.5
   period: 5.8
-  offset: 3
+  offset: 0.96
   warnTime: 1.1
   slamTime: 0.18
   holdTime: 0.9
   retractTime: 1.2
   warnLight: {fileID: 1758473444}
   warnRenderer: {fileID: 2134628271}
+  swing: 1
+  swingAngle: 38
+  swingPeriod: 3.2
+  swingAxis: {x: 0, y: 0, z: 1}
 --- !u!1001 &1883268188
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -204117,9 +204159,73 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 134007533766473147, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: fallTime
+      value: 0.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 134007533766473147, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: crackTime
+      value: 0.8
+      objectReference: {fileID: 0}
     - target: {fileID: 342007774674791324, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: drawOutline
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 374803796976447002, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: swing
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 374803796976447002, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: swingAngle
+      value: 38
+      objectReference: {fileID: 0}
+    - target: {fileID: 374803796976447002, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: swingAxis.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 374803796976447002, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: swingAxis.z
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 675364910194072802, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: interval
+      value: 1.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 675364910194072802, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: warnTime
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 675364910194072802, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: startDelay
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 677059911514573409, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: swing
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 677059911514573409, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: offset
+      value: 0.96
+      objectReference: {fileID: 0}
+    - target: {fileID: 677059911514573409, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: swingAngle
+      value: 38
+      objectReference: {fileID: 0}
+    - target: {fileID: 677059911514573409, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: swingAxis.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 677059911514573409, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: swingAxis.z
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1139498204397801496, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: fallTime
+      value: 0.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 1139498204397801496, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: crackTime
+      value: 0.8
       objectReference: {fileID: 0}
     - target: {fileID: 1666048137066000967, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: field of view
@@ -204128,6 +204234,10 @@ PrefabInstance:
     - target: {fileID: 1666048137066000967, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: m_FocalLength
       value: 28
+      objectReference: {fileID: 0}
+    - target: {fileID: 1768852285207140432, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 9.4
       objectReference: {fileID: 0}
     - target: {fileID: 1776109773505886570, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: m_LocalScale.x
@@ -204205,9 +204315,28 @@ PrefabInstance:
       propertyPath: 'indicatorRenderers.Array.data[1]'
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 2771363338502053991, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: m_Text
+      value: 7.3  SWINGING CABLE TRAP
+      objectReference: {fileID: 0}
     - target: {fileID: 3002682413691794412, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: m_IsActive
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3259607328430932710, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: m_Text
+      value: 'Damaged cables swing across the passage.
+
+        Wait for one to swing
+        away, then run under.'
+      objectReference: {fileID: 0}
+    - target: {fileID: 3287231463878292163, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: fallTime
+      value: 0.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 3287231463878292163, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: crackTime
+      value: 0.8
       objectReference: {fileID: 0}
     - target: {fileID: 3426679077420999073, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: fieldOfView
@@ -204216,6 +204345,15 @@ PrefabInstance:
     - target: {fileID: 3426679077420999073, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: focalLength
       value: 28
+      objectReference: {fileID: 0}
+    - target: {fileID: 3899471084395845270, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: message
+      value: Damaged cables swing across the passage. Wait for one to swing away,
+        then run under it.
+      objectReference: {fileID: 0}
+    - target: {fileID: 3899471084395845270, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: sectionTitle
+      value: 7.3  Swinging Cable Trap
       objectReference: {fileID: 0}
     - target: {fileID: 4020233281562345713, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: m_Name
@@ -204249,6 +204387,30 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4895575192323798512, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -7.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5039611069574128158, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: m_Size.y
+      value: 1.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 5171077726026850764, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -7.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5370911839766073543, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 9.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6588725532473286205, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: fallTime
+      value: 0.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 6588725532473286205, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: crackTime
+      value: 0.8
+      objectReference: {fileID: 0}
     - target: {fileID: 6654163624908162809, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: completeText
       value: 'The shadow lifts. The stars return, and the ship turns for home.
@@ -204261,6 +204423,30 @@ PrefabInstance:
     - target: {fileID: 6654163624908162809, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: isFinalStage
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6907514831729350948, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: swing
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6907514831729350948, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: offset
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 6907514831729350948, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: swingAngle
+      value: 38
+      objectReference: {fileID: 0}
+    - target: {fileID: 6907514831729350948, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: swingAxis.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6907514831729350948, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: swingAxis.z
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7048485004472064283, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -7.5
       objectReference: {fileID: 0}
     - target: {fileID: 7424645553409046908, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: m_LocalPosition.x
@@ -204302,6 +204488,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7668229091210137618, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: m_Size.y
+      value: 1.6
+      objectReference: {fileID: 0}
     - target: {fileID: 7746055532319708245, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: fieldOfView
       value: 24
@@ -204337,6 +204527,14 @@ PrefabInstance:
     - target: {fileID: 7992810664586989560, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: 'indicatorRenderers.Array.data[1]'
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 8361462699059209449, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 9.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8426001920630974894, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
+      propertyPath: m_Size.y
+      value: 1.6
       objectReference: {fileID: 0}
     - target: {fileID: 8714283493348569294, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: fogColor.b

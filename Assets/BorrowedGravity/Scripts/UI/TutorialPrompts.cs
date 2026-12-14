@@ -19,6 +19,8 @@ namespace BorrowGravity
         [Tooltip("World x that counts as 'across the bridge'.")]
         public float crossedX = 18f;
         public bool teachGravityOff = true;
+        [Tooltip("Optional: after gravity goes OFF, teach Q by freezing this (the bridge as it floats away).")]
+        public Nullifiable freezeTarget;
         public string doneText = "Nice! E switches gravity on and off. You'll need it later.";
         public string kicker = "TRAINING";
         [Tooltip("What drops: shown in the cards (bridge, floor...).")]
@@ -60,6 +62,7 @@ namespace BorrowGravity
                     skip = pastEdge
                 });
                 steps.Add(new Step { key = "Space", text = "Press Space to jump", done = Jumped, skip = pastEdge });
+                steps.Add(new Step { key = "Space x2", text = "Press Space twice to double jump", done = DoubleJumped, skip = pastEdge });
             }
             if (zone != null)
             {
@@ -67,7 +70,10 @@ namespace BorrowGravity
                 steps.Add(new Step { key = "E", text = $"Press E to turn gravity ON. The {thing} will drop.", done = p => zone.Mode != GravityMode.Zero });
                 steps.Add(new Step { key = "D", text = $"Walk across the {thing}", done = p => p.transform.position.x >= crossedX, holds = () => zone.Mode != GravityMode.Zero });
                 if (teachGravityOff)
-                    steps.Add(new Step { key = "E", text = "Press E again to turn gravity OFF", done = p => zone.Mode == GravityMode.Zero });
+                    steps.Add(new Step { key = "E", text = freezeTarget != null ? $"Press E to turn gravity OFF. The {thing} floats away!" : "Press E again to turn gravity OFF",
+                        done = p => zone.Mode == GravityMode.Zero });
+                if (teachGravityOff && freezeTarget != null)
+                    steps.Add(new Step { key = "Q", text = $"Face the {thing} (A) and press Q to freeze it in place", done = p => freezeTarget.IsActive });
             }
             stepShownAt = Time.time;
         }
@@ -77,6 +83,19 @@ namespace BorrowGravity
             heldTime = on ? heldTime + Time.deltaTime : Mathf.Max(0f, heldTime - Time.deltaTime);
             return heldTime > 0.25f;
         }
+
+        float lastVy;
+        bool DoubleJumped(PlayerController p)
+        {
+            var rb = p.GetComponent<Rigidbody>();
+            if (rb == null) return false;
+            float vy = Vector3.Dot(rb.linearVelocity, p.Up);
+            // a second jump in the air: upward speed kicks up while already airborne
+            bool kick = !p.IsGrounded && vy - lastVy > 2f; // gravity only ever slows the rise, so any jump in speed is a jump
+            lastVy = vy;
+            return kick && airTime > 0.08f;
+        }
+        float airTime;
 
         static bool Jumped(PlayerController p)
         {
@@ -106,6 +125,7 @@ namespace BorrowGravity
             var p = Players.Get(0);
             if (p == null || !Reached(p)) return;
             var s = steps[index];
+            airTime = p.IsGrounded ? 0f : airTime + Time.deltaTime;
 
             if (doneAt < 0f && s.holds != null && !s.holds() && index > 0)
             {
@@ -131,7 +151,7 @@ namespace BorrowGravity
             doneAt = -1f;
             heldTime = 0f;
             stepShownAt = Time.time;
-            if (teachMovement && index >= 4) movementLearned = true;
+            if (teachMovement && index >= 5) movementLearned = true;
             if (index >= steps.Count)
             {
                 finishedAt = Time.time;
@@ -146,6 +166,8 @@ namespace BorrowGravity
             {
                 case "E": return "GRAVITY";
                 case "Space": return "JUMP";
+                case "Space x2": return "JUMP x2";
+                case "Q": return "FREEZE";
                 default: return "STICK";
             }
         }
@@ -155,7 +177,8 @@ namespace BorrowGravity
             if (!ControlWords.Touch) return text;
             text = text.Replace("Press W to walk forward", "Push the stick up to walk forward")
                        .Replace("Press S to walk back", "Pull the stick down to walk back")
-                       .Replace("Press A and D to walk left and right", "Push the stick left and right");
+                       .Replace("Press A and D to walk left and right", "Push the stick left and right")
+                       .Replace("(A) ", "");
             return ControlWords.Board(text);
         }
 

@@ -30,6 +30,8 @@ namespace BorrowGravity.EditorTools
             if (s1 != null) GravityLesson001(s1, log);
             if (s2 != null) GravityLesson002(s2, log);
             if (s2 != null) AirlockGate002(s2, log);
+            foreach (var n in new[] { "Level_Stage3", "Level_Stage4", "Level_Stage5" })
+            { var sx = Root(scene, n); if (sx != null) { SwingingCables(sx, log); FasterCollapse(sx, log); } }
             var s4 = Root(scene, "Level_Stage4");
             if (s4 != null) { DebrisFall004(s4, log); HideZoneBoxes(s4, log); }
             var s3 = Root(scene, "Level_Stage3");
@@ -339,7 +341,18 @@ namespace BorrowGravity.EditorTools
                 new Vector3(13.5f, 7.6f, 0f), new Vector3(6f, 0f, -5f),
                 new Vector3(13.5f, 1.0f, 0f), new Vector3(0f, 0f, 14f), log);
 
+            // Q lesson: the bridge can be frozen while it floats away
+            var gbr = env.Find("5.1 Broken Launch Platform/GravityBridge");
+            Nullifiable nf = null;
+            if (gbr != null)
+            {
+                nf = gbr.GetComponent<Nullifiable>();
+                if (nf == null) nf = gbr.gameObject.AddComponent<Nullifiable>();
+                nf.displayName = "Bridge"; nf.allowSteer = false; nf.holdDuration = 6f; nf.requiresWeightless = false;
+                EditorUtility.SetDirty(nf);
+            }
             var tut = Prompts(s);
+            tut.freezeTarget = nf;
             tut.teachMovement = true; tut.zone = zone; tut.promptX = 8.3f; tut.crossedX = 18.3f; tut.teachGravityOff = true;
             tut.kicker = "TRAINING"; tut.thing = "bridge"; tut.showFromX = -9999f;
             tut.doneText = "Nice! E switches gravity on and off. You'll need it again.";
@@ -470,6 +483,65 @@ namespace BorrowGravity.EditorTools
             }
             s.gameObject.SetActive(wasActive);
             log.AppendLine("L4 debris-fall blocks lined up");
+        }
+
+        /// <summary>7.3 Falling Cable Trap: the cables swing like pendulums instead of slamming down.
+        /// They sweep left-right on screen (along X), each a little behind the last.</summary>
+        static void SwingingCables(Transform s, System.Text.StringBuilder log)
+        {
+            var play = s.Find("Gameplay");
+            var cables = play != null ? play.Find("7.3 Cables") : null;
+            if (cables == null) return;
+            int i = 0;
+            foreach (var c in Children(cables))
+            {
+                var d = c.GetComponent<CableDropper>();
+                if (d == null) continue;
+                d.swing = true; d.swingAngle = 38f; d.swingPeriod = 3.2f; d.offset = i * 0.48f;
+                // camera looks along +Z, so swinging in the X-Y plane reads as left-right on screen;
+                // small phase steps make a wave so neighbouring cables never cross
+                d.swingAxis = Vector3.forward;
+                // hang the tip just over knee height and make only its last 1.6 m dangerous: the cable is a threat
+                // as it sweeps through the bottom of its arc, and safe to run under once it has swung away
+                if (d.transform.position.y < 9f) d.transform.position += Vector3.up * 0.9f;
+                var hit = c.Find("CableHit");
+                var box = hit != null ? hit.GetComponent<BoxCollider>() : null;
+                if (box != null)
+                {
+                    hit.localPosition = new Vector3(hit.localPosition.x, -7.5f, hit.localPosition.z);
+                    box.size = new Vector3(box.size.x, 1.6f, box.size.z);
+                    EditorUtility.SetDirty(box); EditorUtility.SetDirty(hit);
+                }
+                EditorUtility.SetDirty(d);
+                i++;
+            }
+            const string text = "Damaged cables swing across the passage. Wait for one to swing away, then run under it.";
+            SetHint(play, "Hint_7.3  Falling Cable Trap", "7.3  Swinging Cable Trap", text);
+            var board = play.Find("Boards/Board_7.3  Falling Cable Trap")?.GetComponent<InfoBoard>();
+            if (board != null)
+            {
+                if (board.title != null) { board.title.text = "7.3  SWINGING CABLE TRAP"; EditorUtility.SetDirty(board.title); }
+                if (board.body != null) { board.body.text = "Damaged cables swing across the passage.\nWait for one to swing away, then run under."; EditorUtility.SetDirty(board.body); }
+            }
+            log.AppendLine(s.name + ": " + i + " cables now swing");
+        }
+
+        /// <summary>7.2 collapsing bridge: pieces crack and drop much sooner, so the run feels urgent.</summary>
+        static void FasterCollapse(Transform s, System.Text.StringBuilder log)
+        {
+            var br = s.Find("Gameplay/7.2 Bridge");
+            if (br == null) return;
+            foreach (var t in br.GetComponentsInChildren<TimedPowerDown>(true))
+            {
+                t.startDelay = 0.4f; t.interval = 1.2f; t.warnTime = 0.8f;
+                EditorUtility.SetDirty(t);
+            }
+            foreach (var c in br.GetComponentsInChildren<CrumblePlatform>(true))
+            {
+                c.crackTime = 0.8f; c.fallTime = 0.7f;
+                EditorUtility.SetDirty(c);
+            }
+            log.AppendLine(s.name + ": bridge collapses faster");
         }
 
         static Transform Root(UnityEngine.SceneManagement.Scene scene, string name)

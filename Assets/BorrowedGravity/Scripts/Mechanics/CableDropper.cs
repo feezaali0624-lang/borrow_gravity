@@ -17,8 +17,17 @@ namespace BorrowGravity
         public Light warnLight;
         public Renderer warnRenderer;
 
+        [Header("Pendulum mode: swings instead of slamming down")]
+        public bool swing;
+        public float swingAngle = 50f;
+        public float swingPeriod = 3.2f;
+        [Tooltip("Axis the cable swings around (world-relative to its rest rotation). X = sweeps across the passage.")]
+        public Vector3 swingAxis = Vector3.right;
+
         Rigidbody rb;
         Vector3 restPos;
+        Quaternion restRot;
+        float lastSwing;
         Hazard[] hazards;
         Material warnMat;
         int lastPhase = -1;
@@ -30,12 +39,14 @@ namespace BorrowGravity
             rb.isKinematic = true;
             rb.interpolation = RigidbodyInterpolation.Interpolate;
             restPos = transform.position;
+            restRot = transform.rotation;
             hazards = GetComponentsInChildren<Hazard>();
             if (warnRenderer != null) { warnMat = warnRenderer.material; warnMat.EnableKeyword("_EMISSION"); }
         }
 
         void FixedUpdate()
         {
+            if (swing) { Swing(); return; }
             float c = Mathf.Repeat(Time.time + offset, period);
             float slamStart = period - slamTime - holdTime - retractTime;
             float warnStart = slamStart - warnTime;
@@ -61,6 +72,20 @@ namespace BorrowGravity
             if (warnLight != null) { warnLight.enabled = warn > 0f; warnLight.intensity = 5f * warn; }
             if (warnMat != null) warnMat.SetColor("_EmissionColor", new Color(1f, 0.5f, 0.1f) * 4f * warn);
             rb.MovePosition(restPos + Vector3.up * raiseHeight * up);
+        }
+
+        void Swing()
+        {
+            float s = Mathf.Sin((Time.time + offset) * Mathf.PI * 2f / Mathf.Max(0.5f, swingPeriod));
+            foreach (var h in hazards) h.armed = true;
+            // whoosh as it sweeps through the bottom of the arc
+            if (Mathf.Sign(s) != Mathf.Sign(lastSwing) && NearPlayer()) Sfx.Play(SfxId.Whoosh, 0.35f, 1.2f);
+            lastSwing = s;
+            float low = 1f - Mathf.Abs(s); // 1 at the bottom of the swing, where it's dangerous
+            if (warnLight != null) { warnLight.enabled = true; warnLight.intensity = 1.5f + 3.5f * low; }
+            if (warnMat != null) warnMat.SetColor("_EmissionColor", new Color(1f, 0.5f, 0.1f) * (0.6f + 3.4f * low));
+            rb.MovePosition(restPos);
+            rb.MoveRotation(Quaternion.AngleAxis(swingAngle * s, swingAxis) * restRot);
         }
 
         bool NearPlayer()
