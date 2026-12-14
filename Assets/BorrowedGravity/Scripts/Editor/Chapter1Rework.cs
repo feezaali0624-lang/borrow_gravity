@@ -62,6 +62,8 @@ namespace BorrowGravity.EditorTools
             KillWhere(env.Find("Backdrop"), n => n.StartsWith("Rock_Debris") || n.StartsWith("Floating_Block"), log);
             KillWhere(play.Find("5.2 Debris"), n => n == "DebrisSweeper", log);
             KillWhere(play.Find("5.6 Wreck"), n => n.StartsWith("Rock_Debris"), log);
+            // the 5.1 board sat between the two crates at the broken edge and read as a stray red box
+            KillWhere(play.Find("Boards"), n => n.Contains("5.1  Broken Launch Platform"), log);
 
             SetHint(play, "Hint_5.2  Floating Debris Field", "Floating Debris Field", "A pulsing laser fence and a spinning rod. Watch the warning lights, time your dash, jump the rod.");
 
