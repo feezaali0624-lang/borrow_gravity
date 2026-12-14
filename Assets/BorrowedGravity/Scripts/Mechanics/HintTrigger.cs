@@ -13,6 +13,8 @@ namespace BorrowGravity
         public float duration = 3f;
         public string sectionTitle;
         public bool once = true;
+        [Tooltip("Show the message as a pop-up. Off: instructions are taught only by the Level 1 opening tutorial.")]
+        public bool showMessage;
 
         bool fired;
 
@@ -23,7 +25,8 @@ namespace BorrowGravity
             if ((once && fired) || Players.From(other) == null) return;
             fired = true;
             if (!string.IsNullOrEmpty(sectionTitle)) GameUI.SetSection(sectionTitle);
-            if (!string.IsNullOrEmpty(message)) GameUI.ShowHint(message, duration);
+            // no instruction pop-ups: the Level 1 opening tutorial teaches every control once; triggers only name the section now
+            if (showMessage && !string.IsNullOrEmpty(message)) GameUI.ShowHint(message, duration);
         }
     }
 }

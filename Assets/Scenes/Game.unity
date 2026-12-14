@@ -21527,6 +21527,7 @@ MonoBehaviour:
   duration: 9
   sectionTitle: 7.1  Engine Handling
   once: 1
+  showMessage: 0
 --- !u!65 &300077176
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -21813,6 +21814,7 @@ MonoBehaviour:
   duration: 8
   sectionTitle: 7.2  Collapsing Cargo Bridge
   once: 1
+  showMessage: 0
 --- !u!65 &306506164
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -25615,6 +25617,7 @@ MonoBehaviour:
   duration: 11
   sectionTitle: 6.5  Broken Wall Walk
   once: 1
+  showMessage: 0
 --- !u!65 &359416948
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -28006,6 +28009,7 @@ MonoBehaviour:
   duration: 10
   sectionTitle: Upside-Down Field
   once: 1
+  showMessage: 0
 --- !u!65 &399408909
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -31030,6 +31034,7 @@ MonoBehaviour:
   duration: 10
   sectionTitle: Broken Gap
   once: 1
+  showMessage: 0
 --- !u!65 &447128297
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -34056,6 +34061,7 @@ MonoBehaviour:
   duration: 10
   sectionTitle: Broken Launch Platform
   once: 1
+  showMessage: 0
 --- !u!65 &485696524
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -44398,6 +44404,7 @@ MonoBehaviour:
   duration: 10
   sectionTitle: 5.6  Falling Wreck
   once: 1
+  showMessage: 0
 --- !u!65 &556224106
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -49417,6 +49424,7 @@ MonoBehaviour:
   duration: 11
   sectionTitle: Cargo Lane
   once: 1
+  showMessage: 0
 --- !u!65 &624419981
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -49488,6 +49496,7 @@ MonoBehaviour:
   duration: 11
   sectionTitle: Airlock
   once: 1
+  showMessage: 0
 --- !u!65 &624442754
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -68481,6 +68490,7 @@ MonoBehaviour:
   duration: 7
   sectionTitle: Floating Debris Field
   once: 1
+  showMessage: 0
 --- !u!65 &871174403
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -71078,6 +71088,7 @@ MonoBehaviour:
   duration: 9
   sectionTitle: 7.3  Swinging Cable Trap
   once: 1
+  showMessage: 0
 --- !u!65 &909760083
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -79770,6 +79781,7 @@ MonoBehaviour:
   duration: 7
   sectionTitle: Scrap Sky
   once: 1
+  showMessage: 0
 --- !u!65 &979435754
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -82988,6 +83000,7 @@ MonoBehaviour:
   duration: 11
   sectionTitle: 5.7  Timed Platform Run
   once: 1
+  showMessage: 0
 --- !u!65 &1047265784
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -85444,6 +85457,7 @@ MonoBehaviour:
   duration: 11
   sectionTitle: 7.5  Long Zero-Gravity Gap
   once: 1
+  showMessage: 0
 --- !u!65 &1076178048
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -89598,6 +89612,7 @@ MonoBehaviour:
   duration: 7
   sectionTitle: 5.4  The Shaking Bridge
   once: 1
+  showMessage: 0
 --- !u!65 &1142651889
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -91296,6 +91311,7 @@ MonoBehaviour:
   duration: 9
   sectionTitle: 7.6  Final Debris Fall
   once: 1
+  showMessage: 0
 --- !u!65 &1174500300
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -93982,6 +93998,7 @@ MonoBehaviour:
   duration: 11
   sectionTitle: 7.7  Ship Docking Platform
   once: 1
+  showMessage: 0
 --- !u!65 &1213271339
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -112483,6 +112500,7 @@ MonoBehaviour:
   duration: 7
   sectionTitle: Last Stand
   once: 1
+  showMessage: 0
 --- !u!65 &1325156702
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -131701,6 +131719,7 @@ MonoBehaviour:
   duration: 8
   sectionTitle: 7.8  The Ship
   once: 1
+  showMessage: 0
 --- !u!65 &1464611794
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -148891,6 +148910,7 @@ MonoBehaviour:
   duration: 10
   sectionTitle: The Cable Drop
   once: 1
+  showMessage: 0
 --- !u!65 &1599361407
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -151250,6 +151270,7 @@ MonoBehaviour:
   duration: 11
   sectionTitle: 6.2  Cargo Lift Failure
   once: 1
+  showMessage: 0
 --- !u!65 &1626792108
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -157189,6 +157210,7 @@ MonoBehaviour:
   duration: 10
   sectionTitle: 6.6  Power Relay Puzzle
   once: 1
+  showMessage: 0
 --- !u!65 &1701059604
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -159046,6 +159068,7 @@ MonoBehaviour:
   duration: 10
   sectionTitle: Spinning Rod
   once: 1
+  showMessage: 0
 --- !u!65 &1721851531
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -161821,6 +161844,7 @@ MonoBehaviour:
   duration: 8
   sectionTitle: 5.8  Station Airlock
   once: 1
+  showMessage: 0
 --- !u!65 &1759679268
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -162085,6 +162109,7 @@ MonoBehaviour:
   duration: 10
   sectionTitle: The Sill
   once: 1
+  showMessage: 0
 --- !u!65 &1762725972
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -169809,7 +169834,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1819222312
 Transform:
   m_ObjectHideFlags: 0
@@ -183842,6 +183867,7 @@ MonoBehaviour:
   duration: 7
   sectionTitle: 6.1  Rotating Entry Hall
   once: 1
+  showMessage: 0
 --- !u!65 &1945729868
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -186258,6 +186284,7 @@ MonoBehaviour:
   duration: 11
   sectionTitle: 7.4  Rotating Ring Walkway
   once: 1
+  showMessage: 0
 --- !u!65 &1984019968
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -196563,6 +196590,7 @@ MonoBehaviour:
   duration: 10
   sectionTitle: Broken Hall
   once: 1
+  showMessage: 0
 --- !u!65 &2048872963
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -198324,6 +198352,7 @@ MonoBehaviour:
   duration: 9
   sectionTitle: Last Gap
   once: 1
+  showMessage: 0
 --- !u!65 &2070635624
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -198664,6 +198693,7 @@ MonoBehaviour:
   duration: 8
   sectionTitle: 7.8  The Ship
   once: 1
+  showMessage: 0
 --- !u!65 &2074846784
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -199490,6 +199520,7 @@ MonoBehaviour:
   duration: 9
   sectionTitle: Vault Lockdown
   once: 1
+  showMessage: 0
 --- !u!65 &2082388569
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -203344,6 +203375,7 @@ MonoBehaviour:
   duration: 8
   sectionTitle: Engine Vault
   once: 1
+  showMessage: 0
 --- !u!65 &2140798911
 BoxCollider:
   m_ObjectHideFlags: 0

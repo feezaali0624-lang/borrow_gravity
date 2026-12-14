@@ -108,7 +108,7 @@ namespace BorrowGravity
                         phase = Phase.Fighting;
                         nextStrike = Time.time + 2f;
                         GameUI.ShowWarning(HudHazard.General, "THE WARDEN HAS WOKEN", 0f, 3f);
-                        GameUI.ShowHint("B: freeze the Warden.  A: change gravity while it's frozen.", 8f);
+                        // (no instruction pop-up: controls are taught once in Level 1)
                         Sfx.Play(SfxId.Boom, 0.9f);
                         CoopCamera.Shake(0.5f, 0.8f);
                         break;
@@ -288,7 +288,7 @@ namespace BorrowGravity
             wasFrozen = false;
             nextStrike = Time.time + 2.5f;
             GameUI.ShowWarning(HudHazard.General, "LAST STAND — TWO MORE HITS", 0f, 4f);
-            GameUI.ShowHint("B: freeze the Warden.  A: change gravity while it's frozen.", 6f);
+            // (no instruction pop-up: controls are taught once in Level 1)
             Sfx.Play(SfxId.Boom, 0.9f);
             CoopCamera.Shake(0.6f, 0.8f);
         }

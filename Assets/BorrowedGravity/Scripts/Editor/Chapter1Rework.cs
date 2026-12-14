@@ -390,6 +390,8 @@ namespace BorrowGravity.EditorTools
             tut.kicker = "GRAVITY"; tut.thing = "floor"; tut.showFromX = 104f;
             tut.doneText = "Floor's down. Keep moving!";
             EditorUtility.SetDirty(tut);
+            // the Level 1 opening already teaches every key: no instruction cards after that
+            tut.gameObject.SetActive(false);
         }
 
         /// <summary>Level 2 airlock: the exit bulkhead keeps rising and slamming down; time the run under it.
