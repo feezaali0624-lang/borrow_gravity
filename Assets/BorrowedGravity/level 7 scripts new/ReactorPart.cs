@@ -1,63 +1,76 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace BorrowGravity
 {
     /// <summary>
-    /// Engine part pickup. Only one part can be carried at a time. On respawn the part drops back to its spot.
-    /// Needs a trigger collider (Is Trigger ON).
+    /// A reactor part to pick up: walk into it. You can carry several at once; they stay with you if you respawn,
+    /// and go into the hub's sockets when you walk into it. Needs a trigger collider.
     /// </summary>
     public class ReactorPart : MonoBehaviour
     {
-        public static ReactorPart Carried { get; private set; }
+        static readonly List<ReactorPart> carried = new List<ReactorPart>();
+
+        /// <summary>Parts the player is carrying right now.</summary>
+        public static IReadOnlyList<ReactorPart> CarriedParts => carried;
+
+        /// <summary>The first carried part (kept for older code).</summary>
+        public static ReactorPart Carried => carried.Count > 0 ? carried[0] : null;
 
         [Range(0, 2)] public int partIndex;
         [Tooltip("Visual of the part (mesh). It hides while carried.")]
         public GameObject visual;
+        [Tooltip("Optional piece shown in the player's hands while carried.")]
+        public GameObject handPiece;
+        public float spinSpeed = 70f;
 
         PlayerController carrier;
-        float pickedTime;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => Carried = null;
+        static void ResetStatics() => carried.Clear();
 
-        void Start()
+        void OnEnable()
         {
-            // already installed in an earlier session: don't show it again
-            if (ReactorHub.Instance != null && ReactorHub.Instance.IsInstalled(partIndex))
-                gameObject.SetActive(false);
+            carried.Remove(this);
+            if (visual != null) visual.SetActive(true);
+            if (handPiece != null) handPiece.SetActive(false);
         }
+
+        void OnDisable() => carried.Remove(this);
 
         void Update()
         {
-            // player respawned while carrying: the part goes back to its spot
-            if (Carried == this && carrier != null && carrier.LastRespawnTime > pickedTime)
-                Drop();
+            if (carried.Contains(this))
+            {
+                // arms stay out while there's something in them
+                if (carrier != null) carrier.CarryingUntil = Time.time + 0.2f;
+                return;
+            }
+            if (visual != null) visual.transform.Rotate(0f, spinSpeed * Time.deltaTime, 0f, Space.World);
         }
 
         void OnTriggerEnter(Collider other)
         {
-            if (Carried != null) return;
+            if (carried.Contains(this)) return;
             var p = other.GetComponentInParent<PlayerController>();
             if (p == null) return;
-
-            Carried = this;
+            if (ReactorHub.Instance != null && ReactorHub.Instance.IsInstalled(partIndex)) return;
+            carried.Add(this);
             carrier = p;
-            pickedTime = Time.time;
             if (visual != null) visual.SetActive(false);
-            GameUI.ShowMessage("Part " + (partIndex + 1) + " collected. Take it to the hub.", 3f);
+            if (handPiece != null) handPiece.SetActive(true);
+            Sfx.Play(SfxId.Plate, 0.8f, 1.2f);
+            int have = carried.Count + (ReactorHub.Instance != null ? ReactorHub.Instance.Count : 0);
+            GameUI.ShowMessage(have >= ReactorHub.SocketCount
+                ? "All 3 reactor parts! Take them to the hub at the ship."
+                : "Reactor part " + have + " of 3. Take it to the hub at the ship.", 3f);
         }
 
-        public void Drop()
-        {
-            if (Carried == this) Carried = null;
-            carrier = null;
-            if (visual != null) visual.SetActive(true);
-        }
-
-        /// <summary>Called after the part is installed in a socket.</summary>
+        /// <summary>Called after the part is fitted in its socket.</summary>
         public void Consume()
         {
-            if (Carried == this) Carried = null;
+            carried.Remove(this);
+            if (handPiece != null) handPiece.SetActive(false);
             gameObject.SetActive(false);
         }
     }

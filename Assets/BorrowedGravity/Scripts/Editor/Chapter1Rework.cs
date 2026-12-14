@@ -38,18 +38,11 @@ namespace BorrowGravity.EditorTools
             if (s3 != null) HideZoneBoxes(s3, log);
             var s5 = Root(scene, "Level_Stage5");
             if (s5 != null) { Level005(s5, log); Hurdles005(s5, log); HideZoneBoxes(s5, log); }
+            Level007(scene, log);
             TextPass(scene, log);
             var s6 = Root(scene, "Level_Stage6");
             if (s6 != null) Crusher006(s6, log);
             HintPass(scene, log);
-            var sm3 = s3 != null ? s3.GetComponentInChildren<StageManager>(true) : null;
-            if (sm3 != null && sm3.completeTitle != "FIX YOUR ENGINE")
-            {
-                sm3.completeTitle = "FIX YOUR ENGINE";
-                sm3.completeText = "You made it back to the ship with both engine halves. Now fit them together and get the engine running.";
-                EditorUtility.SetDirty(sm3);
-                log.AppendLine("level 3 end screen: FIX YOUR ENGINE");
-            }
             foreach (var r in new[] { s1, s2 }) if (r != null) HideZoneBoxes(r, log);
             EditorSceneManager.MarkSceneDirty(scene);
             return log.ToString();
@@ -802,7 +795,7 @@ namespace BorrowGravity.EditorTools
             };
             for (int i = 0; i < 7; i++)
             {
-                var root = Root(scene, i == 6 ? "level 7" : "Level_Stage" + (i + 1));
+                var root = Root(scene, "Level_Stage" + (i + 1));
                 if (root == null) continue;
                 foreach (var sm in root.GetComponentsInChildren<StageManager>(true))
                 {
@@ -896,7 +889,10 @@ namespace BorrowGravity.EditorTools
             ("Hull Flip", "No way across down here. Press E to flip gravity and walk on the ceiling."),
             ("Breaker Yard", "Faster cranes. Time your jumps, or press Q to freeze one."),
             ("Crusher Gate", "The wall has sealed the way back, and it follows you. Keep moving across the cranes!"),
-            ("The Warden", "Get close, face it and press Q to freeze it. Then press E to change gravity while it's frozen. Three hits."),
+            ("The Warden", "A reactor part is in this arena, and the Warden guards the way out. Get close, face it and press Q to freeze it, then press E to flip gravity while it's frozen. Three hits open the exit."),
+            ("Reactor Part", "Grab the glowing reactor part on the high deck, then ride the shuttle on."),
+            ("Last Stand", "Grab the last reactor part here, then walk into the hub's 3 pillars by the ship to fit them all. The Warden blocks the launch pad: freeze it with Q and flip gravity with E. Two more hits."),
+            ("Reactor Hub", "Walk into the hub (the 3 pillars by the ship) to fit the reactor parts. All 3 start the engine, then the launch pad opens past the Warden."),
         };
 
         // Level 5 was rebuilt, so its old hint triggers sit in the wrong places: new ones in front of each hurdle
@@ -947,6 +943,165 @@ namespace BorrowGravity.EditorTools
                 }
             }
             log.AppendLine("side hints: " + n);
+        }
+
+        /// <summary>
+        /// Level 7, "Engine Online": the team lead's reactor concept (3 parts, a hub with 3 sockets, a launch countdown
+        /// and a launch pad) built into the Warden level. One part waits in the Warden's arena, one on the high deck,
+        /// one at the last stand; the hub and the launch pad are on the ship deck past the Warden's barrier.
+        /// The 10-part hunt is replaced. The team lead's bare "level 7" root is kept, switched off.
+        /// </summary>
+        static void Level007(UnityEngine.SceneManagement.Scene scene, System.Text.StringBuilder log)
+        {
+            var s7 = Root(scene, "Level_Stage7");
+            var bare = Root(scene, "level 7");
+            if (s7 == null) return;
+            var gp = s7.Find("Gameplay");
+
+            // the level flow plays Level_Stage7 as stage 7 again
+            var stages = Object.FindFirstObjectByType<GameStages>(FindObjectsInactive.Include);
+            var sr = s7.GetComponent<StageRoot>();
+            if (stages != null && sr != null && stages.roots.Length > 7)
+            {
+                if (bare != null && stages.roots[7] != null && stages.roots[7].transform == bare)
+                {
+                    // keep the bare root's lighting values (it was set up as stage 7) but run the full level
+                    var old = stages.roots[7];
+                    if (sr.sun == null) sr.sun = s7.Find("Lighting/Sun")?.GetComponent<Light>();
+                }
+                sr.index = 7;
+                stages.roots[7] = sr;
+                EditorUtility.SetDirty(stages); EditorUtility.SetDirty(sr);
+            }
+
+            var reactor = gp.Find("Reactor");
+            if (reactor == null) { reactor = new GameObject("Reactor").transform; reactor.SetParent(gp, false); }
+
+            // the team lead's sockets, finale and launch area move into the level
+            if (bare != null)
+            {
+                // the sockets and finale came in as a prefab instance: unpack it so they can move
+                foreach (Transform c in bare)
+                    if (PrefabUtility.IsPartOfPrefabInstance(c.gameObject))
+                    {
+                        var outer = PrefabUtility.GetOutermostPrefabInstanceRoot(c.gameObject);
+                        if (outer != null) PrefabUtility.UnpackPrefabInstance(outer, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                        break;
+                    }
+                foreach (var n in new[] { "Socket_0", "Socket_1", "Socket_2", "leve7finale", "launch area" })
+                {
+                    var t = bare.Find(n);
+                    if (t != null) t.SetParent(reactor, true);
+                }
+                bare.gameObject.SetActive(false);
+                EditorUtility.SetDirty(bare.gameObject);
+            }
+
+            var hub = reactor.GetComponent<ReactorHub>(); if (hub == null) hub = reactor.gameObject.AddComponent<ReactorHub>();
+            hub.socketLights = new GameObject[3];
+            var alarms = new List<Light>();
+            for (int i = 0; i < 3; i++)
+            {
+                var sock = reactor.Find("Socket_" + i);
+                if (sock == null) continue;
+                sock.position = new Vector3(95.5f + i * 3f, 3f, 4.6f);   // along the deck edge, clear of the Warden
+                var box = sock.GetComponent<BoxCollider>();
+                if (box != null) { box.isTrigger = true; box.size = new Vector3(2.4f / Mathf.Max(0.01f, sock.lossyScale.x), 3f / Mathf.Max(0.01f, sock.lossyScale.y), 2.4f / Mathf.Max(0.01f, sock.lossyScale.z)); box.center = Vector3.zero; }
+                foreach (var c in sock.GetComponentsInChildren<Collider>(true)) if (c != box) c.enabled = false; // the pillar must not block the walk-in
+                var light = sock.GetComponentInChildren<Light>(true);
+                if (light != null)
+                {
+                    hub.socketLights[i] = light.gameObject;
+                    light.color = new Color(0.4f, 1f, 0.8f); light.range = 6f; light.intensity = 3f;
+                    alarms.Add(light);
+                }
+                var rs = sock.GetComponent<ReactorSocket>(); if (rs != null) rs.socketIndex = i;
+            }
+            EditorUtility.SetDirty(hub);
+
+            var finale = reactor.GetComponentInChildren<Level7Finale>(true);
+            if (finale != null)
+            {
+                finale.countdownSeconds = 45f;   // the Warden may still be blocking the pad
+                finale.alarmLights = alarms.ToArray();
+                finale.transform.position = new Vector3(98.5f, 4f, 4.6f);
+                EditorUtility.SetDirty(finale);
+            }
+
+            // the launch pad: beside the ship, where the old finish was
+            var pad = reactor.Find("launch area");
+            if (pad != null)
+            {
+                pad.position = new Vector3(109f, 3.5f, 0f);   // past the Warden's barrier, where the old finish was
+                pad.rotation = Quaternion.identity;
+                var box = pad.GetComponent<BoxCollider>(); if (box == null) box = pad.gameObject.AddComponent<BoxCollider>();
+                box.isTrigger = true;
+                var ls = pad.lossyScale;
+                box.size = new Vector3(3.5f / Mathf.Max(0.01f, ls.x), 3f / Mathf.Max(0.01f, ls.y), 2.6f / Mathf.Max(0.01f, ls.z)); box.center = Vector3.zero;
+                if (pad.GetComponent<LaunchPad>() == null) pad.gameObject.AddComponent<LaunchPad>();
+                // a light pillar that comes on when the engine does
+                var beacon = pad.Find("PadBeacon");
+                if (beacon == null)
+                {
+                    var src = gp.Find("EngineParts/EnginePart_9/Pillar");
+                    beacon = src != null ? Object.Instantiate(src.gameObject, pad).transform : new GameObject().transform;
+                    beacon.name = "PadBeacon"; beacon.SetParent(pad, true);
+                }
+                beacon.position = pad.position + Vector3.up * 2f;
+                foreach (var c in beacon.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
+                if (finale != null) finale.padBeacon = beacon.gameObject;
+                EditorUtility.SetDirty(pad.gameObject);
+            }
+
+            // three reactor parts in place of the 10-part hunt
+            var parts = gp.Find("EngineParts");
+            var hunt = parts != null ? parts.GetComponent<EnginePartHunt>() : null;
+            if (hunt != null) { hunt.enabled = false; EditorUtility.SetDirty(hunt); }
+            var spots = new[] { ("EnginePart_1", new Vector3(-12f, 1.3f, 12f)), ("EnginePart_5", new Vector3(58f, 4.3f, -2f)), ("EnginePart_7", new Vector3(93f, 4.3f, -4f)) };
+            for (int i = 0; i < 3; i++)
+            {
+                var name = "ReactorPart_" + (i + 1);
+                var holder = reactor.Find(name);
+                if (holder == null) { holder = new GameObject(name).transform; holder.SetParent(reactor, false); }
+                holder.position = spots[i].Item2;
+                var vis = parts != null ? parts.Find(spots[i].Item1) : null;
+                if (vis == null) vis = holder.Find(spots[i].Item1);
+                if (vis != null) { vis.SetParent(holder, true); vis.position = spots[i].Item2; vis.gameObject.SetActive(true); }
+                var sph = holder.GetComponent<SphereCollider>(); if (sph == null) sph = holder.gameObject.AddComponent<SphereCollider>();
+                sph.isTrigger = true; sph.radius = 1.4f;
+                var rp = holder.GetComponent<ReactorPart>(); if (rp == null) rp = holder.gameObject.AddComponent<ReactorPart>();
+                rp.partIndex = i;
+                rp.visual = vis != null ? vis.gameObject : null;
+                rp.handPiece = hunt != null && hunt.handPiecesA != null && hunt.handPiecesA.Length > i ? hunt.handPiecesA[i] : null;
+                EditorUtility.SetDirty(rp);
+            }
+            if (parts != null)
+                foreach (Transform c in parts) if (c.gameObject.activeSelf) { c.gameObject.SetActive(false); EditorUtility.SetDirty(c.gameObject); }
+
+            if (s7.GetComponent<Level7Controller>() == null) s7.gameObject.AddComponent<Level7Controller>();
+
+            // the old finish stays off: the launch pad ends the level
+            var fin = gp.Find("Escape/FinishGoal"); if (fin != null) fin.gameObject.SetActive(false);
+
+            // hurdle hints for the new beats
+            var hints = gp.Find("Hints");
+            foreach (var (x, y, title) in new[] { (55f, 3.5f, "Reactor Part"), (89f, 3.5f, "Last Stand") })
+            {
+                var n = "Hint_" + title;
+                var t = hints.Find(n);
+                if (t == null) { t = new GameObject(n).transform; t.SetParent(hints, false); }
+                t.position = new Vector3(x, y, 0f);
+                var box = t.GetComponent<BoxCollider>(); if (box == null) box = t.gameObject.AddComponent<BoxCollider>();
+                box.isTrigger = true; box.size = new Vector3(2f, 5f, 12f);
+                var h = t.GetComponent<HintTrigger>(); if (h == null) h = t.gameObject.AddComponent<HintTrigger>();
+                h.sectionTitle = title; h.message = ""; h.showMessage = false;
+                EditorUtility.SetDirty(h);
+            }
+
+            var oldHub = hints.Find("Hint_Reactor Hub"); if (oldHub != null) oldHub.gameObject.SetActive(false);
+            var sm = s7.GetComponentInChildren<StageManager>(true);
+            if (sm != null) { sm.isFinalStage = true; sm.enabled = true; EditorUtility.SetDirty(sm); }   // it was switched off when the bare root took over
+            log.AppendLine("L7 reactor level built");
         }
 
         static Transform Root(UnityEngine.SceneManagement.Scene scene, string name)
