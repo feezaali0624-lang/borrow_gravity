@@ -141,6 +141,11 @@ namespace BorrowGravity.EditorTools
 
         static void Level002(Transform s, System.Text.StringBuilder log)
         {
+            // 6.6 relay bulkhead: sunk into the deck so only a knee-high lip (~1.1 m) is left: an easy hop
+            var relayDoor = s.Find("Gameplay/6.6 Relays/Bulkhead")?.GetComponent<Door>();
+            if (relayDoor != null)
+                foreach (var part in relayDoor.parts)
+                    if (part != null && part.position.y > 4f) { part.position += Vector3.down * 2.9f; EditorUtility.SetDirty(part); log.AppendLine("lowered " + part.name); }
             var env = s.Find("Environment");
             var play = s.Find("Gameplay");
 
