@@ -131,8 +131,15 @@ namespace BorrowGravity.Chapter2
 
         // ---- readability: robots must pop out of the station, never blend into it ----
         static readonly System.Collections.Generic.Dictionary<Material, Material> readable = new System.Collections.Generic.Dictionary<Material, Material>();
-        static readonly System.Collections.Generic.Dictionary<Mesh, Mesh> hulls = new System.Collections.Generic.Dictionary<Mesh, Mesh>();
-        static Material outline;
+        static Material outline, outlineCool;
+
+        static Material OutlineMaterial(string name, Color color)
+        {
+            var m = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = name, hideFlags = HideFlags.HideAndDontSave };
+            m.SetColor("_BaseColor", color);
+            m.SetFloat("_Cull", 1f); // front faces culled: only the shell's rim shows around the body
+            return m;
+        }
 
         /// <summary>
         /// The rusty brown bodies vanished against the dark station. Every robot gets a brighter, slightly
@@ -142,10 +149,11 @@ namespace BorrowGravity.Chapter2
         {
             if (outline == null)
             {
-                outline = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "Robot outline", hideFlags = HideFlags.HideAndDontSave };
-                outline.SetColor("_BaseColor", new Color(1f, 0.22f, 0.12f));
-                outline.SetFloat("_Cull", 1f); // front faces culled: only the shell's rim shows around the body
+                outline = OutlineMaterial("Robot outline", new Color(1f, 0.22f, 0.12f));
+                outlineCool = OutlineMaterial("Robot outline (cyan)", new Color(0.35f, 1f, 1f));
             }
+            // the Engine Core is lit red, so a red rim would vanish there: its robots get a cyan one
+            var rim = Encounter == 5 ? outlineCool : outline;
             foreach (var r in rends)
             {
                 if (!(r is MeshRenderer) || !r.enabled || r.transform == beacon) continue;
@@ -171,13 +179,28 @@ namespace BorrowGravity.Chapter2
                 r.sharedMaterials = mats;
 
                 var filter = r.GetComponent<MeshFilter>();
-                if (filter == null || filter.sharedMesh == null || !filter.sharedMesh.isReadable) continue;
-                if (!hulls.TryGetValue(filter.sharedMesh, out var hull)) hulls[filter.sharedMesh] = hull = Hull(filter.sharedMesh, r.transform.lossyScale);
+                if (filter == null || filter.sharedMesh == null) continue;
                 var shell = new GameObject("__Outline");
                 shell.transform.SetParent(r.transform, false);
-                shell.AddComponent<MeshFilter>().sharedMesh = hull;
+                Mesh shellMesh = filter.sharedMesh;
+                if (filter.sharedMesh.isReadable)
+                {
+                    if (!hulls.TryGetValue(filter.sharedMesh, out shellMesh)) hulls[filter.sharedMesh] = shellMesh = Hull(filter.sharedMesh, r.transform.lossyScale);
+                }
+                else
+                {
+                    // fallback shell: the same mesh grown ~2.5 cm on every side around its own centre
+                    var mb = filter.sharedMesh.bounds;
+                    var lossy = r.transform.lossyScale;
+                    Vector3 k = new Vector3(Grow(mb.size.x * Mathf.Abs(lossy.x)), Grow(mb.size.y * Mathf.Abs(lossy.y)), Grow(mb.size.z * Mathf.Abs(lossy.z)));
+                    shell.transform.localScale = k;
+                    shell.transform.localPosition = mb.center - Vector3.Scale(mb.center, k);
+                }
+                shell.AddComponent<MeshFilter>().sharedMesh = shellMesh;
                 var sr = shell.AddComponent<MeshRenderer>();
-                sr.sharedMaterial = outline;
+                var shellMats = new Material[filter.sharedMesh.subMeshCount];
+                for (int i = 0; i < shellMats.Length; i++) shellMats[i] = rim;
+                sr.sharedMaterials = shellMats;
                 sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 sr.receiveShadows = false;
                 outlines.Add(sr);
@@ -186,33 +209,34 @@ namespace BorrowGravity.Chapter2
 
         readonly System.Collections.Generic.List<MeshRenderer> outlines = new System.Collections.Generic.List<MeshRenderer>();
 
-        /// <summary>The mesh pushed out along its smoothed normals by ~3 cm in world terms.</summary>
+        static readonly System.Collections.Generic.Dictionary<Mesh, Mesh> hulls = new System.Collections.Generic.Dictionary<Mesh, Mesh>();
+
+        /// <summary>The mesh pushed out along its welded normals by ~3 cm in world terms.</summary>
         static Mesh Hull(Mesh source, Vector3 lossy)
         {
             var v = source.vertices;
             var n = source.normals;
-            // weld normals by position so hard edges don't split the shell open
-            var smooth = new System.Collections.Generic.Dictionary<Vector3, Vector3>();
+            var smooth = new System.Collections.Generic.Dictionary<Vector3Int, Vector3>();
+            Vector3Int Key(Vector3 p) => new Vector3Int(Mathf.RoundToInt(p.x * 1000f), Mathf.RoundToInt(p.y * 1000f), Mathf.RoundToInt(p.z * 1000f));
             for (int i = 0; i < v.Length; i++)
             {
-                var key = new Vector3(Mathf.Round(v[i].x * 1000f), Mathf.Round(v[i].y * 1000f), Mathf.Round(v[i].z * 1000f));
+                var key = Key(v[i]);
                 smooth.TryGetValue(key, out var acc);
                 smooth[key] = acc + (i < n.Length ? n[i] : Vector3.zero);
             }
             float scale = Mathf.Max(0.0001f, (Mathf.Abs(lossy.x) + Mathf.Abs(lossy.y) + Mathf.Abs(lossy.z)) / 3f);
-            float push = 0.035f / scale;
+            float push = 0.03f / scale;
             var outV = new Vector3[v.Length];
-            for (int i = 0; i < v.Length; i++)
-            {
-                var key = new Vector3(Mathf.Round(v[i].x * 1000f), Mathf.Round(v[i].y * 1000f), Mathf.Round(v[i].z * 1000f));
-                outV[i] = v[i] + smooth[key].normalized * push;
-            }
+            for (int i = 0; i < v.Length; i++) outV[i] = v[i] + smooth[Key(v[i])].normalized * push;
             var mesh = new Mesh { name = source.name + " hull", indexFormat = source.indexFormat, hideFlags = HideFlags.HideAndDontSave };
             mesh.vertices = outV;
-            mesh.triangles = source.triangles;
+            mesh.subMeshCount = source.subMeshCount;
+            for (int s = 0; s < source.subMeshCount; s++) mesh.SetTriangles(source.GetTriangles(s), s);
             mesh.RecalculateBounds();
             return mesh;
         }
+
+        static float Grow(float worldSize) => Mathf.Min(1.35f, 1f + 0.05f / Mathf.Max(worldSize, 0.05f));
 
         void Awake()
         {
