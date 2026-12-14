@@ -543,6 +543,13 @@ namespace BorrowGravity.Chapter2
             }
             if (gun.Reserve + gun.Ammo < 60 || random.Next(100) < 55)
                 ammoDrops.Add(SpawnAmmoCell(enemy.BodyCenter));
+            if (!suppliesHinted)
+            {
+                // taught once, at the first kill: where more ammo and health come from
+                suppliesHinted = true;
+                Notify("Collect ammo and health as you fight: walk over the ammo cells robots drop and the health packs.");
+                noticeUntil = Time.unscaledTime + 6.5f;
+            }
             if (defeatedZone == level && Remaining == 0)
             {
                 if (PowerOn)
@@ -1051,6 +1058,7 @@ namespace BorrowGravity.Chapter2
         }
 
         Ch2Tutorial tutorial;
+        bool suppliesHinted;
 
         /// <summary>What to do right now, in plain words (right side, under the door code).</summary>
         string ObjectiveText(out string title)

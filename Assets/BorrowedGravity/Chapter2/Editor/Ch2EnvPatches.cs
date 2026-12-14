@@ -54,6 +54,9 @@ namespace BorrowGravity.Chapter2.EditorTools
             foreach (float side in new[] { -1f, 1f })
                 Plate(ribs, "Skirting", new Vector3(-28.05f, 0.18f, side * (halfW - 0.05f)), new Vector3(24.6f, 0.36f, 0.1f), accent, collider: false);
             Plate(ribs, "Ceiling_Light", new Vector3(-28.05f, ceil - 0.03f, 0f), new Vector3(24.6f, 0.05f, 0.5f), accent, collider: false);
+            RemoveStrays(station.transform);
+            int panes = Ch2GlassBake.Bake(station.transform, root);
+            Debug.Log($"[Ch2EnvPatches] {panes} breakable glass panes.");
             EditorSceneManager.MarkSceneDirty(station.scene);
             Debug.Log("[Ch2EnvPatches] Tunnel collars placed.");
         }
@@ -61,7 +64,33 @@ namespace BorrowGravity.Chapter2.EditorTools
         public static bool Missing()
         {
             var station = GameObject.Find("Station");
-            return station != null && station.transform.Find(RootName) == null;
+            return station != null && (station.transform.Find(RootName) == null || HasStrays(station.transform));
+        }
+
+        // Stray meshes in the imported zones that don't belong to the level (the user asked for them gone):
+        // a white cylinder floating over the corridor between the docking bay and the Kitchen.
+        static readonly string[] Strays = { "Panic_Bot" };
+
+        static bool IsStray(Transform t)
+        {
+            foreach (var s in Strays) if (t.name.StartsWith(s, System.StringComparison.Ordinal)) return true;
+            return false;
+        }
+
+        static bool HasStrays(Transform station)
+        {
+            foreach (var t in station.GetComponentsInChildren<Transform>(true)) if (IsStray(t) && t.gameObject.activeSelf) return true;
+            return false;
+        }
+
+        public static void RemoveStrays(Transform station)
+        {
+            foreach (var t in station.GetComponentsInChildren<Transform>(true))
+                if (t != null && IsStray(t))
+                {
+                    if (PrefabUtility.IsPartOfPrefabInstance(t.gameObject)) t.gameObject.SetActive(false); // can't delete inside a model instance
+                    else Object.DestroyImmediate(t.gameObject);
+                }
         }
 
         static void Plate(Transform parent, string name, Vector3 pos, Vector3 size, Material mat, bool collider = true)

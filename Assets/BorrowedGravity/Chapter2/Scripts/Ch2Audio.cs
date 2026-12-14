@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace BorrowGravity.Chapter2
 {
-    public enum Ch2Sound { RifleShot, EnemyShot, CaptainShot, Charge, ImpactWall, ImpactBot, MagOut, MagIn, Bolt, Step, Land, Empty, Explosion }
+    public enum Ch2Sound { RifleShot, EnemyShot, CaptainShot, Charge, ImpactWall, ImpactBot, MagOut, MagIn, Bolt, Step, Land, Empty, Explosion, Glass }
 
     /// <summary>
     /// Synthesised weapon sounds for the station fight (no audio files needed). Each sound is a few layered
@@ -70,7 +70,7 @@ namespace BorrowGravity.Chapter2
                 Ch2Sound.RifleShot => 0.42f, Ch2Sound.EnemyShot => 0.5f, Ch2Sound.CaptainShot => 0.8f,
                 Ch2Sound.Charge => 0.55f, Ch2Sound.ImpactWall => 0.22f, Ch2Sound.ImpactBot => 0.25f,
                 Ch2Sound.MagOut => 0.16f, Ch2Sound.MagIn => 0.2f, Ch2Sound.Bolt => 0.26f,
-                Ch2Sound.Step => 0.14f, Ch2Sound.Land => 0.25f, Ch2Sound.Explosion => 1.8f, _ => 0.1f
+                Ch2Sound.Step => 0.14f, Ch2Sound.Land => 0.25f, Ch2Sound.Explosion => 1.8f, Ch2Sound.Glass => 1.3f, _ => 0.1f
             };
             int n = Mathf.CeilToInt(len * Rate);
             var data = new float[n];
@@ -159,6 +159,19 @@ namespace BorrowGravity.Chapter2
                         float ticks = (r.NextDouble() < 0.0009 * Mathf.Exp(-t * 2f) ? 1f : 0f) * 0.6f;
                         lp += ticks;
                         s = crack * 0.8f + boom * 1.1f + rumble + hp * Mathf.Exp(-t * 14f) * 0.35f;
+                        break;
+                    }
+                    case Ch2Sound.Glass:
+                    {
+                        // shatter: a hard crack, a bright noise burst, then many tiny tinkles of falling shards
+                        float crack = noise * Mathf.Exp(-t * 60f);
+                        hp = 0.92f * (hp + noise - prev); prev = noise;
+                        float hiss = hp * Mathf.Exp(-t * 7f) * 0.5f;
+                        if (r.NextDouble() < 0.004 * Mathf.Exp(-t * 2.4f)) { phase = 0f; phase2 = 2600f + (float)r.NextDouble() * 4200f; lp2 = 0.25f + (float)r.NextDouble() * 0.35f; }
+                        phase += phase2 / Rate;
+                        lp2 *= 0.9993f;
+                        float tinkle = Mathf.Sin(phase * Mathf.PI * 2f) * lp2;
+                        s = crack * 0.9f + hiss + tinkle;
                         break;
                     }
                     case Ch2Sound.Step:

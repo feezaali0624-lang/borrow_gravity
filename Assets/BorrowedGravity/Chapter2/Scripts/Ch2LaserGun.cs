@@ -22,7 +22,7 @@ namespace BorrowGravity.Chapter2
         public float shotsPerSecond = 7f;
         public float damage = 25f;
         public float range = 150f;
-        public int magazineSize = 30;
+        public int magazineSize = 35;
         public int reserveAmmo = 150;
         public float reloadTime = 1.4f;
         public LayerMask hitMask = ~0;
@@ -197,6 +197,12 @@ namespace BorrowGravity.Chapter2
                     enemy.TakeDamage(damage, hit.point);
                     hitMarker = 1f;
                     hitKill = enemy.Dead;
+                }
+                // glass panes share their surface with the wall mesh around them: look for one right at the hit
+                foreach (var g in Physics.RaycastAll(origin, dir, hit.distance + 0.08f, hitMask, QueryTriggerInteraction.Ignore))
+                {
+                    var glass = g.collider.GetComponentInParent<Ch2Glass>();
+                    if (glass != null && !glass.Broken) { glass.Break(g.point, dir); break; }
                 }
                 // the hit lands when the bolt gets there, so the spark and sound match what you see
                 float delay = Vector3.Distance(from, end) / BoltSpeed;

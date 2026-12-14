@@ -510,7 +510,7 @@ namespace BorrowGravity.Chapter2
             var me = transform;
             var who = target;
             var owner = station;
-            Ch2Fx.Bolt(muzzlePos, aimPoint, BoltColor, IsCaptain ? 34f : 40f, IsCaptain ? 1.6f : 1.1f, IsCaptain ? 0.11f : 0.075f,
+            Ch2Fx.Bolt(muzzlePos, aimPoint, BoltColor, IsCaptain ? 52f : 60f, IsCaptain ? 1.6f : 1.1f, IsCaptain ? 0.11f : 0.075f,
                 (hit, at) =>
                 {
                     if (hit == null) return;

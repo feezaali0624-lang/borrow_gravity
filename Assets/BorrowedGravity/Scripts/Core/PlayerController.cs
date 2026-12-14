@@ -243,6 +243,7 @@ namespace BorrowGravity
             Vector3 up = Up;
             CheckGround(up);
             if (IsGrounded) { lastGroundedTime = Time.time; airJumpsLeft = airJumps; }
+            Unstick(up, dt);
             Vector3 carry = ComputeCarry();
             CarryVelocity = carry;
 
@@ -310,6 +311,45 @@ namespace BorrowGravity
         }
 
         bool wasGrounded;
+        float wedgedFor, blockedFor;
+
+        /// <summary>
+        /// Safety net against getting stuck on level geometry. (1) Resting on two edges (between props, on a rail)
+        /// leaves the capsule still but "not grounded", so it couldn't jump out: after a moment it counts as ground.
+        /// (2) Pushing a direction without moving for a while: if the capsule is sunk into a collider, push it out.
+        /// </summary>
+        void Unstick(Vector3 up, float dt)
+        {
+            Vector3 v = rb.linearVelocity;
+            float vUp = Vector3.Dot(v, up);
+            bool gravityOn = grav == null || !grav.IsWeightless;
+            if (!IsGrounded && gravityOn && Mathf.Abs(vUp) < 0.35f)
+            {
+                wedgedFor += dt;
+                if (wedgedFor > 0.2f) { lastGroundedTime = Time.time; airJumpsLeft = airJumps; }
+            }
+            else wedgedFor = 0f;
+
+            bool pushing = RawMove.sqrMagnitude > 0.25f && Vector3.ProjectOnPlane(v, up).sqrMagnitude < 0.09f;
+            blockedFor = pushing ? blockedFor + dt : 0f;
+            if (blockedFor > 0.4f) { blockedFor = 0f; Depenetrate(); }
+        }
+
+        void Depenetrate()
+        {
+            CapsulePoints(Vector3.zero, 0f, out var a, out var b, out float r);
+            int n = Physics.OverlapCapsuleNonAlloc(a, b, r, overlap, groundMask, QueryTriggerInteraction.Ignore);
+            Vector3 push = Vector3.zero;
+            for (int i = 0; i < n; i++)
+            {
+                var o = overlap[i];
+                if (o == col || o.attachedRigidbody == rb) continue;
+                if (Physics.ComputePenetration(col, rb.position, rb.rotation, o, o.transform.position, o.transform.rotation, out var dir, out float dist))
+                    push += dir * (dist + 0.01f);
+            }
+            if (push.sqrMagnitude > 1e-6f) rb.position += Vector3.ClampMagnitude(push, 0.5f);
+        }
+
         readonly RaycastHit[] sweepHits = new RaycastHit[8];
         readonly Collider[] overlap = new Collider[8];
 
