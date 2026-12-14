@@ -36,6 +36,8 @@ namespace BorrowGravity.EditorTools
             if (s4 != null) { DebrisFall004(s4, log); HideZoneBoxes(s4, log); }
             var s3 = Root(scene, "Level_Stage3");
             if (s3 != null) HideZoneBoxes(s3, log);
+            var s5 = Root(scene, "Level_Stage5");
+            if (s5 != null) { Level005(s5, log); HideZoneBoxes(s5, log); }
             var sm3 = s3 != null ? s3.GetComponentInChildren<StageManager>(true) : null;
             if (sm3 != null && sm3.completeTitle != "FIX YOUR ENGINE")
             {
@@ -551,6 +553,53 @@ namespace BorrowGravity.EditorTools
                 EditorUtility.SetDirty(c);
             }
             log.AppendLine(s.name + ": bridge collapses faster");
+        }
+
+        /// <summary>Level 5 opening (and the 145 m copy): the floating slabs and sunken tilting platforms become a plain
+        /// jump run, gaps ~3.3 m, steps under 1 m. The zero-G slab fields are switched off and the world boards hidden
+        /// (instructions only live in the Level 1 opening).</summary>
+        static void Level005(Transform s, System.Text.StringBuilder log)
+        {
+            var play = s.Find("Gameplay");
+            // name, which copy (by current x), new centre x, new top y
+            var plan = new (string name, float nearX, float cx, float top)[]
+            {
+                ("LooseSlab", 11.3f, 10.2f, 1.2f),
+                ("TiltingPlatform", 17.5f, 16.9f, 1.6f),
+                ("LooseSlab", 22.8f, 23.6f, 1.8f),
+                ("TiltingPlatform", 29.1f, 30.3f, 1.4f),
+                ("LooseSlab", 35.6f, 37.0f, 1.2f),
+                ("LooseSlab", 146.2f, 147.5f, 0.2f),
+            };
+            var all = new List<Transform>(play.GetComponentsInChildren<Transform>(true));
+            foreach (var step in plan)
+            {
+                Transform best = null; float bd = 2.5f;
+                foreach (var t in all)
+                {
+                    if (t.name != step.name) continue;
+                    float d = Mathf.Abs(t.position.x - step.nearX);
+                    if (d < bd) { bd = d; best = t; }
+                }
+                if (best == null) { log.AppendLine("L5: no " + step.name + " near " + step.nearX); continue; }
+                if (step.name == "LooseSlab")
+                {
+                    // a fixed stepping stone now: no physics, no freeze target
+                    var rb = best.GetComponent<Rigidbody>(); if (rb != null) { rb.isKinematic = true; rb.useGravity = false; EditorUtility.SetDirty(rb); }
+                    foreach (var mb in best.GetComponents<MonoBehaviour>())
+                        if (mb is GravityAffected || mb is Nullifiable || mb is Respawnable || mb is PlateWeight) { mb.enabled = false; EditorUtility.SetDirty(mb); }
+                    best.position = new Vector3(step.cx, step.top - 0.1f, best.position.z);
+                }
+                else best.position = new Vector3(step.cx + 0.1f, step.top - 0.4f, best.position.z);
+                best.rotation = Quaternion.identity;
+                EditorUtility.SetDirty(best);
+                all.Remove(best);
+            }
+            var zones = play.Find("Zones");
+            if (zones != null) foreach (var z in Children(zones)) if (z.name.StartsWith("Zone_Slab Field") && z.gameObject.activeSelf) { z.gameObject.SetActive(false); EditorUtility.SetDirty(z.gameObject); }
+            var boards = play.Find("Boards");
+            if (boards != null && boards.gameObject.activeSelf) { boards.gameObject.SetActive(false); EditorUtility.SetDirty(boards.gameObject); }
+            log.AppendLine("L5 opening is a plain jump run");
         }
 
         static Transform Root(UnityEngine.SceneManagement.Scene scene, string name)
