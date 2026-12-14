@@ -14,7 +14,7 @@ namespace BorrowGravity.Chapter2
         const float MaxHealth = 125f;
         const float InteractionRange = 3.5f;
 
-        enum Phase { Docking, Fight, Keypad, LockerReveal, Locker, Extract, Departure, Complete }
+        enum Phase { Story, Docking, Fight, Keypad, LockerReveal, Locker, Extract, Departure, Complete }
         sealed class Zone
         {
             public Ch2Marker keypad, locker;
@@ -34,7 +34,7 @@ namespace BorrowGravity.Chapter2
 
         public static Ch2Station Instance { get; private set; }
         public bool CombatActive => Playing && !showControls && (phase == Phase.Fight || phase == Phase.Locker);
-        public bool CinematicActive => phase == Phase.Docking || phase == Phase.LockerReveal || phase == Phase.Departure || phase == Phase.Complete;
+        public bool CinematicActive => phase == Phase.Story || phase == Phase.Docking || phase == Phase.LockerReveal || phase == Phase.Departure || phase == Phase.Complete;
         public bool OwnsInput => phase == Phase.Keypad || CinematicActive;
         public GameObject cinematicRocketPrefab;
         public bool FirstPersonActive => Playing && !OwnsInput;
@@ -65,7 +65,7 @@ namespace BorrowGravity.Chapter2
         readonly List<(Transform panel, Vector3 start)> revealPanels = new List<(Transform, Vector3)>();
         string entry = "", notice = "";
         bool ready, closeKeypad, keypadDismissed;
-        Phase phase = Phase.Docking;
+        Phase phase = Phase.Story;
         Zone Current => zones[level];
         bool Playing => stage != null && stage.State == StageState.Playing;
         int Remaining => Current.enemies.Count(enemy => !enemy.Dead);
@@ -121,7 +121,9 @@ namespace BorrowGravity.Chapter2
             player.Respawned += OnRespawned;
             mood = gameObject.AddComponent<Ch2ZoneMood>();
             mood.player = player.transform;
-            generator = Ch2Generator.Spawn(this, player.transform, new Vector3(-2f, 0f, -11.2f), 0f);
+            var genAt = new Vector3(-47f, 0f, -8f);
+            if (Physics.Raycast(genAt + Vector3.up * 4f, Vector3.down, out var genFloor, 10f, ~0, QueryTriggerInteraction.Ignore)) genAt = genFloor.point;
+            generator = Ch2Generator.Spawn(this, player.transform, genAt, -30f);
             shield = gameObject.AddComponent<Ch2Shield>();
             BuildGates();
             BuildCover(markers);
@@ -129,7 +131,9 @@ namespace BorrowGravity.Chapter2
             player.sweepWalls = true;
             player.stepHeight = 0.38f;
             player.snapToGround = true;
-            BeginTransition(Phase.Docking, 12f);
+            landingShip = GameObject.Find("Rocket_Crew");
+            if (landingShip != null) { shipRestPos = landingShip.transform.position; shipRestRot = landingShip.transform.rotation; }
+            BeginTransition(Phase.Story, float.PositiveInfinity);
             ready = true;
         }
 
@@ -146,7 +150,177 @@ namespace BorrowGravity.Chapter2
             phaseUntil = phaseStart + duration;
             player.InputEnabled = false;
             if (rocketVisual != null)
-                rocketVisual.gameObject.SetActive(next == Phase.Docking || (next == Phase.Departure && departureEnd != null));
+                rocketVisual.gameObject.SetActive(next == Phase.Departure && departureEnd != null);
+            if (next == Phase.Docking) StartLanding();
+        }
+
+        // ---------- opening: story text on black, then the rocket flies in and lands in the hangar ----------
+        const float LandingTime = 15f, StoryLineTime = 4.6f;
+        static readonly string[] StoryLines =
+        {
+            "Our rocket can fly again. But {Mars} is in danger.",
+            "To save Mars, we have to strike {Jupiter}, and for that we need a {missile}.",
+            "The only missile is locked inside an old {space station}, far from home.",
+            "The station is full of hostile {robots}. Some of them carry the numbers of the locker {code}.",
+            "Your goal: {destroy the robots}, collect every code number, open the locker and bring the {missile} back to the rocket.",
+        };
+        GameObject landingShip;
+        Vector3 shipRestPos;
+        Quaternion shipRestRot;
+        Collider[] shipColliders;
+        Light shipGlow;
+
+        void StartLanding()
+        {
+            Sfx.Play(SfxId.Whoosh, 0.55f, 0.7f);
+            Sfx.Play(SfxId.Rumble, 0.35f, 0.8f);
+            if (landingShip == null) return;
+            shipColliders = landingShip.GetComponentsInChildren<Collider>();
+            foreach (var c in shipColliders) c.enabled = false;
+            var glow = new GameObject("Engine glow");
+            glow.transform.SetParent(landingShip.transform, false);
+            glow.transform.localPosition = new Vector3(0f, 1f, 9f);   // the engines sit on the ship's +z side
+            shipGlow = glow.AddComponent<Light>();
+            shipGlow.type = LightType.Point;
+            shipGlow.color = new Color(0.4f, 0.85f, 1f);
+            shipGlow.range = 18f;
+            shipGlow.intensity = 6f;
+            shipGlow.shadows = LightShadows.None;
+            landed = false;
+        }
+
+        void EndLanding()
+        {
+            if (landingShip == null) return;
+            landingShip.transform.SetPositionAndRotation(shipRestPos, shipRestRot);
+            if (shipColliders != null) foreach (var c in shipColliders) if (c != null) c.enabled = true;
+            if (shipGlow != null) Destroy(shipGlow.gameObject);
+        }
+
+        bool landed;
+
+        // flight path: from deep space, sweeping round to line up with the hangar mouth, then a slow hover-in and touchdown
+        Vector3 LandingPoint(float s)
+        {
+            Vector3 hover = shipRestPos + Vector3.up * 1.8f;
+            Vector3[] p =
+            {
+                new Vector3(-420f, 60f, -230f), new Vector3(-300f, 42f, -150f), new Vector3(-190f, 22f, -60f),
+                new Vector3(-128f, 7f, -6f), new Vector3(-96f, hover.y + 0.6f, 0f), hover, hover + Vector3.right * 4f
+            };
+            int segs = p.Length - 3;
+            float f = Mathf.Clamp01(s) * segs;
+            int i = Mathf.Min(segs - 1, (int)f);
+            float t = f - i;
+            Vector3 a = p[i], b = p[i + 1], c = p[i + 2], d = p[i + 3];
+            return 0.5f * (2f * b + (-a + c) * t + (2f * a - 5f * b + 4f * c - d) * t * t + (-a + 3f * b - 3f * c + d) * t * t * t);
+        }
+
+        bool LandingPose(out Vector3 camPos, out Quaternion camRot)
+        {
+            camPos = default; camRot = Quaternion.identity;
+            if (landingShip == null) return false;
+            float u = TransitionProgress;
+            const float flyEnd = 0.8f;
+            Vector3 pos; Quaternion rot;
+            if (u < flyEnd)
+            {
+                float k = u / flyEnd;
+                float s = 1f - Mathf.Pow(1f - k, 1.6f);       // fast from space, slowing down as it reaches the bay
+                pos = LandingPoint(s);
+                Vector3 ahead = LandingPoint(Mathf.Min(1f, s + 0.01f)) - pos;
+                Vector3 tangent = ahead.sqrMagnitude > 1e-6f ? ahead.normalized : Vector3.right;
+                Vector3 ahead2 = LandingPoint(Mathf.Min(1f, s + 0.04f)) - LandingPoint(Mathf.Min(1f, s + 0.03f));
+                float turn = Vector3.SignedAngle(Vector3.ProjectOnPlane(tangent, Vector3.up), Vector3.ProjectOnPlane(ahead2, Vector3.up), Vector3.up);
+                float bank = Mathf.Clamp(-turn * 9f, -28f, 28f) * (1f - k);
+                // the ship's transform faces backwards (nose on -z), so it looks against its direction of travel
+                Quaternion along = Quaternion.LookRotation(-tangent, Vector3.up);
+                rot = Quaternion.Slerp(along * Quaternion.Euler(0f, 0f, bank), shipRestRot, Mathf.SmoothStep(0f, 1f, (k - 0.85f) / 0.15f));
+            }
+            else
+            {
+                float k = Mathf.SmoothStep(0f, 1f, (u - flyEnd) / (1f - flyEnd));
+                Vector3 hover = shipRestPos + Vector3.up * 1.8f;
+                pos = Vector3.Lerp(hover, shipRestPos, k) + Vector3.up * Mathf.Sin(Time.time * 3f) * 0.05f * (1f - k);
+                rot = shipRestRot;
+                if (k >= 0.995f && !landed) { landed = true; Sfx.Play(SfxId.Impact, 0.6f, 0.6f); }
+            }
+            landingShip.transform.SetPositionAndRotation(pos, rot);
+            if (shipGlow != null) shipGlow.intensity = Mathf.Lerp(7f, 1.5f, u) * (0.85f + 0.15f * Mathf.PerlinNoise(Time.time * 12f, 0f));
+
+            if (u < CutAt)
+            {
+                // shot 1: chase camera behind and beside the ship, the station growing ahead
+                float s = 1f - Mathf.Pow(1f - u / flyEnd, 1.6f);
+                Vector3 dir = (LandingPoint(Mathf.Min(1f, s + 0.02f)) - pos).normalized;
+                Vector3 side = Vector3.Cross(Vector3.up, dir).normalized;
+                camPos = pos - dir * 30f + Vector3.up * 7f - side * 9f;
+                camRot = Quaternion.LookRotation(pos + dir * 18f - camPos, Vector3.up);
+            }
+            else
+            {
+                // shot 2: from the side of the hangar mouth, watching it glide in and set down
+                float k = Mathf.InverseLerp(CutAt, 1f, u);
+                camPos = Vector3.Lerp(new Vector3(-108f, 8f, -22f), new Vector3(-93f, 5.5f, -15f), Mathf.SmoothStep(0f, 1f, k));
+                Vector3 focus = Vector3.Lerp(pos, shipRestPos, 0.3f) + Vector3.up * 1.2f;
+                camRot = Quaternion.LookRotation(focus - camPos, Vector3.up);
+            }
+            return true;
+        }
+
+        const float CutAt = 0.4f;
+
+        void DrawStory(float w, float h)
+        {
+            UIKit.Fill(new Rect(0f, 0f, w, h), Color.black);
+            // a quiet star field
+            if (Event.current.type == EventType.Repaint)
+            {
+                var rng = new System.Random(7);
+                for (int i = 0; i < 140; i++)
+                {
+                    float x = (float)rng.NextDouble() * w, y = (float)rng.NextDouble() * h, size = 1f + (float)rng.NextDouble() * 1.6f;
+                    float tw = 0.35f + 0.65f * Mathf.PerlinNoise(i * 1.7f, Time.unscaledTime * 0.6f);
+                    UIKit.Fill(new Rect(x, y, size, size), new Color(0.8f, 0.85f, 1f, tw * 0.7f));
+                }
+            }
+            float age = Time.unscaledTime - phaseStart;
+            int current = Mathf.Min(StoryLines.Length - 1, (int)(age / StoryLineTime));
+            float lineAge = age - current * StoryLineTime;
+            bool done = age >= StoryLines.Length * StoryLineTime - 0.8f;
+            int size2 = Mathf.RoundToInt(Mathf.Clamp(w / 38f, 18f, 26f));
+            float boxW = Mathf.Min(w * 0.62f, 760f), lineH = size2 * 3.4f;
+            float x0 = Mathf.Max(28f, w * 0.06f), y0 = h * 0.16f;
+            // the line before stays for a moment, dimmed, above the new one, then fades away
+            if (current > 0)
+            {
+                float fade = Mathf.Clamp01(1f - (lineAge - 1.6f) / 1.2f);
+                StoryText(new Rect(x0, y0, boxW, lineH), StoryLines[current - 1], size2, 0.3f * fade);
+            }
+            float a = Mathf.Clamp01(lineAge / 0.8f);
+            StoryText(new Rect(x0, y0 + (current > 0 ? lineH : 0f), boxW, lineH), StoryLines[current], size2, a);
+
+            bool touch = ControlWords.Touch;
+            var button = new Rect(w - 210f, h - 78f, 180f, 48f);
+            if (done)
+            {
+                if (MenuStyle.Button(button, touch ? "Start" : "Start · Enter", primary: true)) FinishTransition();
+            }
+            else
+            {
+                var skip = new Rect(w - 190f, h - 64f, 160f, 30f);
+                MenuStyle.Text(skip, touch ? "Skip Intro" : "Skip Intro · Space", UIKit.Face.Heavy, 14, new Color(0.85f, 0.88f, 0.95f, 0.8f), 0.04f, TextAnchor.MiddleRight);
+                if (Event.current.type == EventType.MouseDown && skip.Contains(Event.current.mousePosition)) { Event.current.Use(); FinishTransition(); }
+            }
+        }
+
+        static void StoryText(Rect r, string line, int size, float alpha)
+        {
+            if (alpha <= 0.01f) return;
+            string hex = ColorUtility.ToHtmlStringRGBA(new Color(1f, 0.62f, 0.24f, alpha));
+            string text = line.Replace("{", "<color=#" + hex + ">").Replace("}", "</color>");
+            var style = UIKit.Style(UIKit.Face.Body, size, new Color(0.93f, 0.95f, 1f, alpha), TextAnchor.UpperLeft, true);
+            UIKit.Text(r, text, style);
         }
 
         float TransitionProgress => Mathf.InverseLerp(phaseStart, phaseUntil, Time.unscaledTime);
@@ -165,6 +339,8 @@ namespace BorrowGravity.Chapter2
                 return true;
             }
 
+            if (phase == Phase.Story) return false;
+            if (phase == Phase.Docking && landingShip != null) return LandingPose(out position, out rotation);
             bool docking = phase == Phase.Docking;
             if ((!docking && phase != Phase.Departure) || rocketVisual == null || !rocketVisual.gameObject.activeSelf)
                 return false;
@@ -423,7 +599,7 @@ namespace BorrowGravity.Chapter2
                     float lift = Mathf.SmoothStep(0f, 1.55f, TransitionProgress * 1.8f);
                     foreach (var (panel, start) in revealPanels) panel.position = start + Vector3.up * lift;
                 }
-                if (Time.unscaledTime >= phaseUntil || PlayerKeys.Pressed(Key.Space) || PlayerKeys.Pressed(Key.Enter)) FinishTransition();
+                if (Time.unscaledTime >= phaseUntil || PlayerKeys.Pressed(Key.Space) || PlayerKeys.Pressed(Key.Enter) || PlayerKeys.Pressed(Key.NumpadEnter)) FinishTransition();
                 return;
             }
             if (phase == Phase.Keypad) { ReadKeypad(); return; }
@@ -564,8 +740,8 @@ namespace BorrowGravity.Chapter2
         public void OnPowerRestored(Vector3 at)
         {
             if (mood != null) mood.RestorePower(at);
-            ShowTitle("POWER RESTORED", "DOCKING BAY · SYSTEMS ONLINE");
-            if (Remaining == 0) Notify("Power is back. Enter the collected code at the door terminal.");
+            ShowTitle("POWER RESTORED", "AIRLOCK OPEN · DESTROY THE ROBOTS");
+            Notify("The lights are on and the airlock is open. Destroy the robots and collect their code numbers.");
         }
 
         void DrawTitleCard(float w, float h)
@@ -589,7 +765,7 @@ namespace BorrowGravity.Chapter2
         {
             foreach (var door in doors)
             {
-                bool open = door.id <= level * 2 + (level < ExitDoorX.Length ? 1 : 0);
+                bool open = door.id <= level * 2 + (level < ExitDoorX.Length ? 1 : 0) && (door.id != 0 || PowerOn);
                 door.transform.position = Vector3.MoveTowards(door.transform.position, open ? door.open : door.closed, Time.deltaTime * 5f);
                 foreach (var collider in door.colliders) collider.enabled = !open || (door.transform.position - door.open).sqrMagnitude > 0.05f;
             }
@@ -804,8 +980,14 @@ namespace BorrowGravity.Chapter2
                 player.InputEnabled = true;
                 return;
             }
+            if (phase == Phase.Story)
+            {
+                BeginTransition(Phase.Docking, LandingTime);
+                return;
+            }
             if (phase == Phase.Docking)
             {
+                EndLanding();
                 phase = Phase.Fight;
                 player.InputEnabled = false;
                 showControls = true;   // controls card first; the fight starts when it is closed
@@ -821,8 +1003,9 @@ namespace BorrowGravity.Chapter2
             showControls = false;
             player.InputEnabled = true;
             Sfx.Play(SfxId.Success, 0.5f, 1.3f);
-            Notify("Airlock open. Defeat the robots and collect their locker digits.");
-            ShowTitle("DOCKING BAY", "POWER OFFLINE · RESTART THE GENERATOR");
+            Notify(ControlWords.Touch ? "The power is off. Walk to the generator and hold the button to turn it on."
+                                      : "The power is off. Walk to the generator and hold E to turn it on.");
+            ShowTitle("DOCKING BAY", "POWER OFFLINE · TURN ON THE GENERATOR");
         }
 
         /// <summary>Start-of-chapter controls card, in the menu panel style.</summary>
@@ -921,8 +1104,8 @@ namespace BorrowGravity.Chapter2
                 Phase.Extract => "RETURN TO THE ROCKET",
                 Phase.Locker => level == 5 ? "TAKE THE MISSILE"
                     : NearCode(InteractionRange) || Near(Current.locker, InteractionRange) ? "COLLECT LOCKER CONTENTS" : "LASERS DOWN · MOVE ON",
-                _ => CanEnterCode ? (Current.gate != null ? "ENTER THE CODE AT THE DOOR TERMINAL" : "FIND THE LOCKER KEYPAD")
-                    : !PowerOn && Remaining == 0 ? "RESTART THE GENERATOR"
+                _ => !PowerOn ? (generator != null && generator.PlayerNear ? "HOLD E TO TURN ON THE GENERATOR" : "TURN ON THE GENERATOR")
+                    : CanEnterCode ? (Current.gate != null ? "ENTER THE CODE AT THE DOOR TERMINAL" : "FIND THE LOCKER KEYPAD")
                     : level == 0 ? "LEFT CLICK / F TO FIRE · R TO RELOAD" : "DEFEAT THE CONTESTANTS"
             };
             if (ControlWords.Touch && phase == Phase.Fight && level == 0 && !CanEnterCode) label = "TAP FIRE TO SHOOT · TAP R TO RELOAD";
@@ -1066,6 +1249,8 @@ namespace BorrowGravity.Chapter2
 
         void DrawTransition(float w, float h)
         {
+            if (phase == Phase.Story) { DrawStory(w, h); return; }
+            if (phase == Phase.Docking && landingShip != null) { DrawLanding(w, h); return; }
             bool hasShot = phase == Phase.LockerReveal ? lockerCamera != null
                 : rocketVisual != null && rocketVisual.gameObject.activeSelf;
             var scrim = new Rect(0f, 0f, w, h);
@@ -1097,6 +1282,25 @@ namespace BorrowGravity.Chapter2
                 if (phase == Phase.Complete) GameFlow.LoadMenu();
                 else FinishTransition();
             }
+        }
+
+        void DrawLanding(float w, float h)
+        {
+            float u = TransitionProgress;
+            float bar = Mathf.Round(h * 0.11f);
+            UIKit.Fill(new Rect(0f, 0f, w, bar), Color.black);
+            UIKit.Fill(new Rect(0f, h - bar, w, bar), Color.black);
+            // fade in from the story's black, a dip to black on the cut, and out at the end
+            float black = Mathf.Max(Mathf.Clamp01(1f - u / 0.06f), Mathf.Clamp01(1f - Mathf.Abs(u - CutAt) / 0.025f));
+            if (black > 0f) UIKit.Fill(new Rect(0f, 0f, w, h), new Color(0f, 0f, 0f, black));
+            string line = u < 0.22f ? "Station in sight. Starting the approach."
+                : u < CutAt ? "Docking bay doors are open. Lining up."
+                : u < 0.9f ? "Slowing down... hovering into the hangar."
+                : "Touchdown. The station is quiet. Too quiet.";
+            MenuStyle.Text(new Rect(0f, h - bar + (bar - 24f) * 0.5f, w, 24f), line, UIKit.Face.Body, 18, new Color(0.92f, 0.94f, 1f, 0.95f));
+            var skip = new Rect(w - 190f, h - bar + (bar - 30f) * 0.5f, 160f, 30f);
+            MenuStyle.Text(skip, ControlWords.Touch ? "Skip" : "Skip · Space", UIKit.Face.Heavy, 13, new Color(0.85f, 0.88f, 0.95f, 0.7f), 0.04f, TextAnchor.MiddleRight);
+            if (Event.current.type == EventType.MouseDown && skip.Contains(Event.current.mousePosition)) { Event.current.Use(); FinishTransition(); }
         }
 
         void DrawWorldLabel(Vector3 point, string label, float range)

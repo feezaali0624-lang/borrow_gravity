@@ -28,6 +28,10 @@ namespace BorrowGravity.Chapter2
         public float Yaw => yaw;
         public float Pitch => pitch;
 
+        Camera cam;
+        Transform viewRoot;
+        Vector3 viewScale;
+        float hipFov;
         float recoilYaw, landOffset, landVel, bobPhase, shake;
 
         /// <summary>Weapons kick the view up (and a little sideways); it settles back by itself.</summary>
@@ -71,10 +75,12 @@ namespace BorrowGravity.Chapter2
 
             Vector2 drag = VirtualInput.ConsumeLook(player != null ? player.playerIndex : 0); // phone drag-to-look (degrees)
             if (!playing) return;
+            float aimSlow = Mathf.Lerp(1f, 0.45f, Ch2LaserGun.Aim);   // finer aim through the sight
+            drag *= aimSlow;
             if (touch) { yaw += drag.x; pitch -= drag.y; }
             else if (Mouse.current != null)
             {
-                Vector2 d = Mouse.current.delta.ReadValue() * mouseSensitivity * ControlSettings.LookSensitivity;
+                Vector2 d = Mouse.current.delta.ReadValue() * mouseSensitivity * ControlSettings.LookSensitivity * aimSlow;
                 yaw += d.x;
                 pitch -= d.y;
             }
@@ -90,11 +96,16 @@ namespace BorrowGravity.Chapter2
             bool cinematic = station != null && station.CinematicActive;
             if (viewmodel != null && viewmodel.gameObject.activeSelf == cinematic)
                 viewmodel.gameObject.SetActive(!cinematic);
+            // gloves and sleeves sit beside the gun mesh: shrink the whole viewmodel away during cutscenes
+            if (viewRoot == null) { var g = GetComponentInChildren<Ch2LaserGun>(true); if (g != null) { viewRoot = g.transform; viewScale = viewRoot.localScale; } }
+            if (viewRoot != null) viewRoot.localScale = cinematic ? Vector3.zero : viewScale;
             if (cinematic && station.TryGetCinematicPose(out var cameraPosition, out var cameraRotation))
             {
                 transform.SetPositionAndRotation(cameraPosition, cameraRotation);
                 return;
             }
+            if (cam == null) { cam = GetComponent<Camera>(); hipFov = cam != null ? cam.fieldOfView : 60f; }
+            if (cam != null) cam.fieldOfView = Mathf.Lerp(hipFov, hipFov * 0.45f, Mathf.SmoothStep(0f, 1f, Ch2LaserGun.Aim));
             smoothUp = Vector3.Slerp(smoothUp, player.Up, Time.deltaTime * 8f);
             float dt = Time.deltaTime;
             recoilPitch = Mathf.Lerp(recoilPitch, 0f, 1f - Mathf.Exp(-9f * dt));

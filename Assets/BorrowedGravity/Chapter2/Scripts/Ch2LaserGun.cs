@@ -152,6 +152,9 @@ namespace BorrowGravity.Chapter2
                 }
             }
 
+            bool aiming = Playing && !Reloading && ((Mouse.current != null && Mouse.current.rightButton.isPressed) || touchAim);
+            Aim = Mathf.MoveTowards(Aim, aiming ? 1f : 0f, Time.deltaTime * 6f);
+
             // beams and sparks fade
             for (int i = beams.Count - 1; i >= 0; i--)
             {
@@ -178,7 +181,7 @@ namespace BorrowGravity.Chapter2
             Ammo--;
             Vector3 origin = view.transform.position;
             // sustained fire opens the spread a little; the first shot is dead on
-            float spread = Mathf.Lerp(0f, 0.9f, heat) * Mathf.Deg2Rad;
+            float spread = Mathf.Lerp(0f, 0.9f, heat) * (1f - Aim * 0.85f) * Mathf.Deg2Rad;
             Vector3 dir = (view.transform.forward
                            + view.transform.right * Random.Range(-spread, spread)
                            + view.transform.up * Random.Range(-spread, spread)).normalized;
@@ -335,10 +338,59 @@ namespace BorrowGravity.Chapter2
                 if (k > 0.25f && k < 0.6f) reloadPos += new Vector3(0f, -0.03f, 0f) * Mathf.Sin((k - 0.25f) / 0.35f * Mathf.PI);
             }
 
-            Vector3 pos = hipPosition + bob + air + Vector3.up * (breathe + landDip) + recoilPos * 0.01f + reloadPos
+            // aiming: the gun slides in and down out of the way of the sight
+            Vector3 aimShift = new Vector3(-hipPosition.x, -0.1f, -0.06f) * Mathf.SmoothStep(0f, 1f, Aim);
+            Vector3 pos = hipPosition + aimShift + bob * (1f - Aim * 0.8f) + air + Vector3.up * (breathe + landDip) + recoilPos * 0.01f + reloadPos
                           + new Vector3(-swayRot.y * 0.0012f, swayRot.x * 0.0012f, 0f);
             transform.localPosition = pos;
             transform.localRotation = Quaternion.Euler(bobRot + swayRot + recoilRot * 0.1f + reloadRot + new Vector3(landDip * -40f, 0f, 0f));
+        }
+
+        /// <summary>0 = hip, 1 = fully aimed (hold right mouse, or AIM on phones).</summary>
+        public static float Aim { get; private set; }
+        bool touchAim;
+        static Texture2D scopeMask, dotTex;
+
+        /// <summary>Aim-down-sights view: a round sight with a dark rim and a glowing red dot.</summary>
+        void DrawSight(float s, Vector2 c)
+        {
+            if (scopeMask == null)
+            {
+                const int N = 256;
+                scopeMask = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+                dotTex = new Texture2D(64, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+                for (int y = 0; y < N; y++)
+                    for (int x = 0; x < N; x++)
+                    {
+                        float d = new Vector2(x - N / 2f + 0.5f, y - N / 2f + 0.5f).magnitude / (N / 2f);
+                        float dark = Mathf.SmoothStep(0.86f, 0.96f, d);                 // clear lens, dark outside
+                        float ring = Mathf.Clamp01(1f - Mathf.Abs(d - 0.875f) / 0.012f); // thin metal ring
+                        scopeMask.SetPixel(x, y, Color.Lerp(new Color(0.01f, 0.02f, 0.03f, dark * 0.92f), new Color(0.55f, 0.6f, 0.65f, 0.8f), ring * 0.6f));
+                    }
+                for (int y = 0; y < 64; y++)
+                    for (int x = 0; x < 64; x++)
+                    {
+                        float d = new Vector2(x - 31.5f, y - 31.5f).magnitude / 32f;
+                        float core = Mathf.Clamp01((0.22f - d) / 0.06f), halo = Mathf.Pow(Mathf.Clamp01(1f - d), 3f) * 0.55f;
+                        dotTex.SetPixel(x, y, new Color(1f, Mathf.Lerp(0.1f, 0.75f, core), Mathf.Lerp(0.06f, 0.6f, core), Mathf.Max(core, halo)));
+                    }
+                scopeMask.Apply();
+                dotTex.Apply();
+            }
+            var old = GUI.color;
+            float a = Mathf.SmoothStep(0f, 1f, Aim);
+            float size = Screen.height * Mathf.Lerp(1.6f, 0.94f, a);
+            var lens = new Rect(c.x - size / 2f, c.y - size / 2f, size, size);
+            GUI.color = new Color(1f, 1f, 1f, a);
+            GUI.DrawTexture(lens, scopeMask);
+            var side = new Color(0.01f, 0.02f, 0.03f, 0.92f * a);
+            GUI.color = side;
+            if (lens.x > 0f) { GUI.DrawTexture(new Rect(0, 0, lens.x + 1f, Screen.height), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(lens.xMax - 1f, 0, Screen.width - lens.xMax + 1f, Screen.height), Texture2D.whiteTexture); }
+            if (lens.y > 0f) { GUI.DrawTexture(new Rect(0, 0, Screen.width, lens.y + 1f), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(0, lens.yMax - 1f, Screen.width, Screen.height - lens.yMax + 1f), Texture2D.whiteTexture); }
+            float dot = 26f * s;
+            GUI.color = new Color(1f, 1f, 1f, a);
+            GUI.DrawTexture(new Rect(c.x - dot / 2f, c.y - dot / 2f, dot, dot), dotTex);
+            GUI.color = old;
         }
 
         // ---------- HUD: crosshair, ammo, phone FIRE / RELOAD buttons ----------
@@ -348,7 +400,8 @@ namespace BorrowGravity.Chapter2
             float s = Screen.height / 720f;
             var c = new Vector2(Screen.width / 2f, Screen.height / 2f);
             var old = GUI.color;
-            GUI.color = laserColor;
+            if (Aim > 0.02f) DrawSight(s, c);
+            GUI.color = new Color(laserColor.r, laserColor.g, laserColor.b, laserColor.a * (1f - Aim));
             float g = (4f + heat * 9f + recoilPos.magnitude * 0f) * s, len = 9f * s, th = Mathf.Max(1f, 2f * s);
             GUI.DrawTexture(new Rect(c.x - g - len, c.y - th / 2, len, th), Texture2D.whiteTexture);
             GUI.DrawTexture(new Rect(c.x + g, c.y - th / 2, len, th), Texture2D.whiteTexture);
@@ -377,6 +430,7 @@ namespace BorrowGravity.Chapter2
                 float r = 70f * s;
                 var fireRect = new Rect(Screen.width - 2.6f * r - 20 * s, Screen.height - 5.2f * r, r * 1.6f, r * 1.6f);
                 var relRect = new Rect(Screen.width - 1.0f * r - 20 * s, Screen.height - 5.0f * r, r, r);
+                var aimRect = new Rect(Screen.width - 1.0f * r - 20 * s, Screen.height - 6.2f * r, r, r);
                 touchFire = false;
                 var ts = Touchscreen.current;
                 if (ts != null)
@@ -386,9 +440,11 @@ namespace BorrowGravity.Chapter2
                         var p = tch.position.ReadValue(); p.y = Screen.height - p.y;
                         if (fireRect.Contains(p)) touchFire = true;
                         if (relRect.Contains(p) && tch.press.wasPressedThisFrame) StartReload();
+                        if (aimRect.Contains(p) && tch.press.wasPressedThisFrame) touchAim = !touchAim;
                     }
                 GUI.Box(fireRect, "FIRE");
                 GUI.Box(relRect, "R");
+                GUI.Box(aimRect, touchAim ? "HIP" : "AIM");
             }
         }
 

@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 namespace BorrowGravity.Chapter2
 {
     /// <summary>
-    /// "Restart the generator" at the far end of the Docking Bay. The bay starts on red emergency light; hold E
+    /// "Turn on the generator" in the hangar where the chapter starts. The bay starts on red emergency light; hold E
     /// (or the on-screen button) at the console to spin the generator back up. When it is done the lights come
     /// back bank by bank from the console outwards and the station shows POWER RESTORED. The bay's locker can only
     /// be opened once the power is back.
@@ -126,7 +126,7 @@ namespace BorrowGravity.Chapter2
             if (!PlayerNear) { touchHold = false; return; }
             var bar = new Rect((w - 360f) * 0.5f, h * 0.62f, 360f, 54f);
             MenuStyle.Glass(bar);
-            string label = (ControlWords.Touch ? "HOLD" : "HOLD E") + " · RESTART THE GENERATOR";
+            string label = (ControlWords.Touch ? "HOLD" : "HOLD E") + " · TURN ON THE GENERATOR";
             MenuStyle.Text(new Rect(bar.x, bar.y + 8f, bar.width, 20f), label, UIKit.Face.Heavy, 14, MenuStyle.Ink, 0.06f);
             MenuStyle.Progress(new Rect(bar.x + 24f, bar.y + 36f, bar.width - 48f, 6f), Progress);
             // phones: the bar itself is the hold button
