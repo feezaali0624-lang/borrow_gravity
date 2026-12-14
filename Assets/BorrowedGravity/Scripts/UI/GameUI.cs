@@ -371,6 +371,7 @@ namespace BorrowGravity
             if (player == null) return;
             float width = Mathf.Min(w - 80f, w < 1150f ? 274f : 320f);
             var card = new Rect(18f, 18f, width, 104f);
+            leftPanel = card;
             MenuStyle.Glass(card);
             var badge = new Rect(card.x + 16f, card.y + 18f, 38f, 38f);
             MenuStyle.Badge(badge);
@@ -407,8 +408,12 @@ namespace BorrowGravity
             MenuStyle.Progress(new Rect(row.x, row.yMax + 2f, row.width, 4f), fraction);
         }
 
+        /// <summary>The player panel at the top left this frame (the mission card sits under it); zero when none.</summary>
+        Rect leftPanel;
+
         void DrawPanels(float w)
         {
+            leftPanel = Rect.zero;
             if (GameFlow.Solo && !NetSession.Online)
             {
                 DrawSoloPowers(w);
@@ -424,6 +429,7 @@ namespace BorrowGravity
                 if (string.IsNullOrEmpty(info.role)) continue;
                 bool right = n == 1;
                 var rect = new Rect(right ? w - 18f - width : 18f, 14f, width, 92f);
+                if (!right) leftPanel = rect;
                 PowerPanel(rect, GameFlow.Letter(i), info.role, info.fill, info.active,
                     ControlWords.PanelLine(info.line1), ControlWords.PanelLine(info.line2), right);
                 n++;
@@ -443,7 +449,9 @@ namespace BorrowGravity
             if (string.IsNullOrEmpty(text)) return;
             bool sectionOn = Time.time < sectionUntil && !string.IsNullOrEmpty(sectionTitle);
             float maxWidth = w < 1150f ? 360f : 460f;
-            var r = Banner(w, maxWidth, 64f, sectionOn ? 24f : 0f);
+            // the mission card hangs under the player panel on the left, same width; the centre column stays for alerts
+            var r = leftPanel.width > 0f ? new Rect(leftPanel.x, leftPanel.yMax + 8f, leftPanel.width, 64f)
+                                         : Banner(w, maxWidth, 64f, sectionOn ? 24f : 0f);
             MenuStyle.Glass(r);
             MenuStyle.Text(new Rect(r.x, r.y + 11f, r.width, 14f), StageShortTitle(sm.stageTitle).ToUpperInvariant(),
                 UIKit.Face.Heavy, r.width > 300f ? 12 : 10, MenuStyle.Kicker, 0.08f);

@@ -29,6 +29,19 @@ namespace BorrowGravity.EditorTools
             foreach (var r in new[] { s1, s2 }) if (r != null) SolidBodies(r, log);
             if (s1 != null) GravityLesson001(s1, log);
             if (s2 != null) GravityLesson002(s2, log);
+            if (s2 != null) AirlockGate002(s2, log);
+            var s4 = Root(scene, "Level_Stage4");
+            if (s4 != null) { DebrisFall004(s4, log); HideZoneBoxes(s4, log); }
+            var s3 = Root(scene, "Level_Stage3");
+            if (s3 != null) HideZoneBoxes(s3, log);
+            var sm3 = s3 != null ? s3.GetComponentInChildren<StageManager>(true) : null;
+            if (sm3 != null && sm3.completeTitle != "FIX YOUR ENGINE")
+            {
+                sm3.completeTitle = "FIX YOUR ENGINE";
+                sm3.completeText = "You made it back to the ship with both engine halves. Now fit them together and get the engine running.";
+                EditorUtility.SetDirty(sm3);
+                log.AppendLine("level 3 end screen: FIX YOUR ENGINE");
+            }
             foreach (var r in new[] { s1, s2 }) if (r != null) HideZoneBoxes(r, log);
             EditorSceneManager.MarkSceneDirty(scene);
             return log.ToString();
@@ -362,6 +375,101 @@ namespace BorrowGravity.EditorTools
             tut.kicker = "GRAVITY"; tut.thing = "floor"; tut.showFromX = 104f;
             tut.doneText = "Floor's down. Keep moving!";
             EditorUtility.SetDirty(tut);
+        }
+
+        /// <summary>Level 2 airlock: the exit bulkhead keeps rising and slamming down; time the run under it.
+        /// The cell/console/countdown puzzle that used to open it is switched off (kept in the scene, inactive).</summary>
+        static void AirlockGate002(Transform s, System.Text.StringBuilder log)
+        {
+            var play = s.Find("Gameplay");
+            var air = play.Find("6.4 Airlock");
+            if (air == null) return;
+            Door exit = null;
+            foreach (var d in air.GetComponentsInChildren<Door>(true))
+                if (d.parts != null && d.parts.Length > 0 && d.parts[0].position.x > 64f) exit = d;
+            if (exit == null) { log.AppendLine("airlock exit door missing"); return; }
+            exit.enabled = false;
+            EditorUtility.SetDirty(exit);
+
+            var gate = exit.GetComponent<CyclingGate>();
+            if (gate == null) { gate = exit.gameObject.AddComponent<CyclingGate>(); log.AppendLine("airlock exit now a cycling gate"); }
+            gate.parts = exit.parts;
+            gate.lift = exit.openOffsets != null && exit.openOffsets.Length > 0 ? exit.openOffsets[0].y : 4.2f;
+            gate.openTime = 2.4f; gate.closedTime = 1.8f; gate.riseSpeed = 4f; gate.dropSpeed = 9f; gate.warnTime = 0.7f;
+
+            // a thin trigger along the gate's bottom edge shoves anyone under it back out while it drops
+            var host = exit.parts[0];
+            var cr = host.Find("Crusher");
+            if (cr == null) { cr = new GameObject("Crusher").transform; cr.SetParent(host, false); }
+            float minY = float.MaxValue, minZ = float.MaxValue, maxZ = float.MinValue;
+            foreach (var part in exit.parts)
+            {
+                var r = part.GetComponent<Renderer>();
+                if (r == null) continue;
+                minY = Mathf.Min(minY, r.bounds.min.y); minZ = Mathf.Min(minZ, r.bounds.min.z); maxZ = Mathf.Max(maxZ, r.bounds.max.z);
+            }
+            cr.position = new Vector3(host.position.x, minY + 0.35f, (minZ + maxZ) * 0.5f);
+            cr.rotation = Quaternion.identity;
+            var ls = host.lossyScale;
+            cr.localScale = new Vector3(1.1f / ls.x, 0.7f / ls.y, (maxZ - minZ) / ls.z);
+            var box = cr.GetComponent<BoxCollider>(); if (box == null) box = cr.gameObject.AddComponent<BoxCollider>();
+            box.isTrigger = true; box.size = Vector3.one; box.center = Vector3.zero;
+            var hz = cr.GetComponent<Hazard>(); if (hz == null) hz = cr.gameObject.AddComponent<Hazard>();
+            hz.effect = HazardEffect.Knockback; hz.knockSpeed = 9f; hz.knockUp = 3f; hz.knockDirection = Vector3.zero; hz.armed = false;
+            gate.crusher = hz;
+            EditorUtility.SetDirty(gate);
+
+            foreach (var name in new[] { "CountdownTrigger", "Pad", "PadTrigger", "PowerCell", "SocketRing", "Socket_aircell", "AirlockSuccess" })
+                foreach (var c in Children(air))
+                    if (c.name == name && c.gameObject.activeSelf) { c.gameObject.SetActive(false); log.AppendLine("airlock puzzle off: " + name); }
+
+            // the 2 m pit under the gate (x 64-66) gets a threshold plate so the run is about timing, not a blind jump
+            var host0 = exit.parts[0];
+            var envAir = s.Find("Environment");
+            Transform tile = null;
+            foreach (var mf in s.GetComponentsInChildren<MeshFilter>(true))
+                if (mf.name.StartsWith("Station_Floor_4x4") && Mathf.Abs(mf.transform.position.x - 68f) < 0.6f && Mathf.Abs(mf.transform.position.y - 5f) < 0.2f) { tile = mf.transform; break; }
+            if (tile != null && tile.parent.Find("GateThreshold") == null)
+            {
+                var th = Object.Instantiate(tile.gameObject, tile.parent);
+                th.name = "GateThreshold";
+                th.transform.localScale = new Vector3(tile.localScale.x * 0.52f, tile.localScale.y, tile.localScale.z);
+                th.transform.position = new Vector3(65f, tile.position.y, tile.position.z);
+                log.AppendLine("airlock gate threshold plate added");
+            }
+
+            SetHint(play, "Hint_6.4  Airlock Timer", "Airlock", "The exit door keeps slamming up and down. Wait for it to rise, then run under before it drops.");
+        }
+
+        /// <summary>Level 4, 7.6 Final Debris Fall: the jump blocks you see were 2-4 m off the invisible decks you land on.
+        /// The invisible decks go; the visible blocks become the route, evenly spaced on the walking line.</summary>
+        static void DebrisFall004(Transform s, System.Text.StringBuilder log)
+        {
+            var deb = s.Find("Gameplay/7.6 Debris");
+            if (deb != null)
+                foreach (var c in Children(deb))
+                    if (c.name.StartsWith("Deck") && c.gameObject.activeSelf) { c.gameObject.SetActive(false); log.AppendLine("L4 invisible deck off: " + c.name); }
+            var env = s.Find("Environment/7.6 Final Debris Fall");
+            if (env == null) return;
+            // checkpoint deck ends at x 114.1 (top 1.7), docking starts at 137.9 (top -0.2): five blocks, ~1.5 m gaps
+            bool wasActive = s.gameObject.activeSelf;
+            s.gameObject.SetActive(true); // renderer bounds are empty while the level root is off
+            float[] xs = { 117.1f, 121.55f, 126.0f, 130.45f, 134.9f };
+            float[] tops = { 1.9f, 1.4f, 1.9f, 0.9f, 0.3f };
+            for (int i = 0; i < xs.Length; i++)
+            {
+                var b = env.Find("Platform_Metal_2x2[" + i + "]");
+                if (b == null) continue;
+                var r = b.GetComponent<Renderer>();
+                if (b.localScale.x < 1.2f) b.localScale = new Vector3(b.localScale.x * 1.25f, b.localScale.y, b.localScale.z);
+                b.position = new Vector3(xs[i], b.position.y, 0f);
+                Physics.SyncTransforms();
+                float top = r != null ? r.bounds.max.y : b.position.y;
+                float zc = r != null ? r.bounds.center.z : 0f;
+                b.position += new Vector3(0f, tops[i] - top, -zc);
+            }
+            s.gameObject.SetActive(wasActive);
+            log.AppendLine("L4 debris-fall blocks lined up");
         }
 
         static Transform Root(UnityEngine.SceneManagement.Scene scene, string name)
