@@ -202,8 +202,15 @@ namespace BorrowGravity
 
         void DrawSideHint(float w, StageManager sm)
         {
-            if (string.IsNullOrEmpty(sideText) || sm == null || sm.State != StageState.Playing) return;
-            if (sideStage != sm) { sideText = null; return; }   // a new level: the old hurdle's hint is gone
+            if (sm == null || sm.State != StageState.Playing) return;
+            if (string.IsNullOrEmpty(sideText) && sideStage == sm) return;
+            if (sideStage != sm)
+            {
+                // a new level: the old hurdle's hint is gone, and the level's own first tip takes its place
+                int n = Mathf.Clamp(sm.stageNumber, 1, StartTips.Length);
+                sideTitle = "How to play"; sideText = ControlWords.Instruction(StartTips[n - 1]);
+                sideStage = sm; sideSince = Time.time;
+            }
             float a = Mathf.Clamp01((Time.time - sideSince) / 0.3f);
             float width = leftPanel.width > 0f ? leftPanel.width : (w < 1150f ? 260f : 300f);
             var pause = PauseButtonRect(w);
@@ -763,6 +770,18 @@ namespace BorrowGravity
             }
         }
 
+        // the first tip of each level, in the hint box until the first hurdle replaces it
+        static readonly string[] StartTips =
+        {
+            "Move and jump to the right. Press E to change gravity. Look at a loose thing and press Q to freeze it.",
+            "Reach the vault at the end. Press E to change gravity, Q to freeze things. Hold Q and move to push them.",
+            "Carry the core back to the ship. The station is falling apart, so keep moving!",
+            "Reach the ship. Press E to change gravity, Q to freeze things.",
+            "Reach the repair bay at the end. Watch your timing on every jump.",
+            "Cross the cranes. Look at a swinging seat and press Q to freeze it. Press E to flip gravity.",
+            "The Warden guards this arena.\n1. Look at it.\n2. Press Q to freeze it.\n3. Quickly press E to hit it.\n3 hits open the way.",
+        };
+
         static readonly string[] StageHints =
         {
             "Our engine is dead. Reach the station.",
@@ -771,7 +790,7 @@ namespace BorrowGravity
             "Reach the ship before the light goes out.",
             "Fix the engine's wiring in the repair bay.",   // Stage 5
             "Cross the graveyard to the reactor parts.",
-            "Fit the reactor parts. Get the engine online."
+            "Beat the Warden. Fit the reactor parts."
         };
 
         void DrawIntro(float w, float h, StageManager sm)
@@ -841,7 +860,7 @@ namespace BorrowGravity
             ("REACH THE SHIP", "The ship drifted into a dead star's shadow. Cross it before the light goes out."),
             ("FIX THE WIRING", "We need new wiring to fix our engine. Reach the repair bay and stay in the circle until it's done."),   // Stage 5
             ("CROSS THE SHIP GRAVEYARD", "We need reactor parts to fix our engine. They're past this graveyard of dead ships."),
-            ("ENGINE ONLINE", "Find the 3 reactor parts, fit them into the hub, then reach the launch pad before the reactor overloads."),
+            ("ENGINE ONLINE", "Beat the Warden (Q to freeze it, E to hit it). Find 3 reactor parts, put them in the hub, then get to the launch pad."),
         };
 
         void DrawMission(float w, float h, StageManager sm)

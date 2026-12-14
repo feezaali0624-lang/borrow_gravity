@@ -773,25 +773,25 @@ namespace BorrowGravity.EditorTools
             };
             var intro = new[]
             {
-                "Our ship's engine burned out near a ruined orbital station. Everything we need to fix it is on the far side of a field of floating wreckage.\n\nGet to the station airlock.",
-                "The station's gravity is broken. Floors float, doors slam and whole rooms drift.\n\nWe need the station's engine core to fix our engine. It's locked in the vault at the far end.",
-                "We have the engine core, and the station is tearing itself apart.\n\nCarry the core back across the collapsing bridge, past the swinging cables and over the turning ring. Don't stop.",
-                "The ship drifted into a dead star's shadow while we were inside. Its pull is bending the debris and pulling the bridges apart.\n\nCross the shadow and reach the ship before the light goes out.",
-                "The core is in, but the engine's wiring burned out. We need the repair bay to fix it.\n\nFight through to the bay, then step into the repair circle and stay inside it until the repair is done.",
-                "The wiring holds, but the engine has no reactor. The only reactor parts left are on the far side of a graveyard of dead ships.\n\nRide the old salvage cranes across. Freeze a swinging seat to steady it, and flip gravity where the floor runs out.",
-                "Three reactor parts are waiting in the old reactor hall. They're the last thing we need to fix our engine.\n\nFind all three, fit them into the hub, then run for the launch pad before the reactor overloads.",
+                "Our ship's engine is broken. There is a station on the other side of this wreckage. It has the parts we need.\n\nGet to the station door.",
+                "Gravity in this station is broken. Floors float and doors slam.\n\nThe engine core we need is in the vault at the far end. Go and get it.",
+                "We have the engine core, but the station is falling apart.\n\nCarry the core back to the ship. Don't stop!",
+                "Our ship drifted near a dead star. Its pull is breaking the bridges.\n\nReach the ship before the light goes out.",
+                "The core is in, but the engine's wires are burned.\n\nGet to the repair bay. Stand in the repair circle until the repair is done.",
+                "The engine still needs reactor parts. They are on the other side of this ship graveyard.\n\nRide the cranes across. Press Q to freeze a swinging seat. Press E to flip gravity where the floor ends.",
+                "The last 3 reactor parts are here. A big robot, the Warden, guards them.\n\nBeat the Warden: press Q to freeze it, then E to hit it. Find the 3 parts, put them in the hub, then run to the launch pad.",
             };
-            var objective = new[] { "Reach the Station", "Find the Engine Core", "Get the Core to the Ship", "Reach the Ship", "Fix the Wiring", "Cross the Graveyard", "Collect the 3 Reactor Parts" };
+            var objective = new[] { "Reach the Station", "Find the Engine Core", "Get the Core to the Ship", "Reach the Ship", "Fix the Wiring", "Cross the Graveyard", "Beat the Warden" };
             var doneTitle = new[] { "STATION REACHED", "CORE FOUND", "OUT OF THE STATION", "ABOARD THE SHIP", "WIRING FIXED", "THROUGH THE GRAVEYARD", "ENGINE ONLINE" };
             var doneText = new[]
             {
-                "The airlock seals behind you. Somewhere inside this broken station is an engine core. We need it to fix our engine.",
-                "The engine core is free, and the whole station shudders. Alarms everywhere: it's coming apart.\nGet the core back to the ship before it falls to pieces!",
-                "The core made it out. But the ship has drifted into a dead star's shadow, and we have to cross it to reach her.",
-                "We're aboard and the core is fitted. The engine still won't start: its wiring burned out.",
-                "The wiring holds. One thing left: the engine needs a reactor, and the last reactor parts are in the ship graveyard.",
-                "We're through the graveyard. The reactor parts are in the hall ahead, and something is guarding them.",
-                "The reactor roars to life. The engine is finally ONLINE, and the ship is away.\n\nThe way home is open... for now.",
+                "You made it to the station. The engine core is somewhere inside.",
+                "You have the engine core! But the station is starting to fall apart.\nGet the core back to the ship, fast!",
+                "The core is out. But the ship drifted near a dead star. We have to cross to reach it.",
+                "We're on the ship and the core is in. But the engine still won't start: its wires are burned.",
+                "The wires are fixed. Last thing: the engine needs reactor parts. They are in the ship graveyard.",
+                "We're through the graveyard. The reactor parts are just ahead, and something is guarding them.",
+                "The reactor is working. The engine is ONLINE, and the ship is flying again.\n\nWe're going home... for now.",
             };
             for (int i = 0; i < 7; i++)
             {
@@ -808,21 +808,58 @@ namespace BorrowGravity.EditorTools
                     if (b.gameObject.activeSelf) { b.gameObject.SetActive(false); EditorUtility.SetDirty(b.gameObject); }
             }
 
-            // the opening cutscene: lines that only made sense for two players with one power each
+            // cutscenes, written for one pilot and the ship's computer (the game is solo now)
             foreach (var cs in Resources.FindObjectsOfTypeAll<Cutscene>())
             {
-                if (!cs.gameObject.scene.IsValid() || cs.transform.root.name != "Level_Intro") continue;
-                foreach (var line in cs.lines)
+                if (!cs.gameObject.scene.IsValid()) continue;
+                string[] script = cs.transform.root.name == "Level_Intro" ? IntroScript
+                                : cs.transform.root.name == "Level_Outro" ? OutroScript : null;
+                if (script == null || cs.lines.Count != script.Length) { log.AppendLine("cutscene skipped: " + cs.transform.root.name + " lines " + cs.lines.Count); continue; }
+                var ordered = new List<CutsceneLine>(cs.lines);
+                ordered.Sort((a, b) => a.time.CompareTo(b.time));
+                for (int i = 0; i < script.Length; i++)
                 {
-                    if (line.text.StartsWith("The core is fried")) line.text = "The core is fried. Pull it out before it blows!";
-                    else if (line.text.StartsWith("It split in two")) line.text = "It cracked in two! Grab it, we're not leaving it behind.";
-                    else if (line.text.StartsWith("You bend the gravity")) line.text = "Your suit can bend gravity and freeze anything loose. You'll need both.";
-                    else if (line.text.StartsWith("Hold on to your half")) line.text = "Hold on to that engine. Let's go.";
+                    int bar = script[i].IndexOf('|');
+                    string who = script[i].Substring(0, bar), text = script[i].Substring(bar + 1);
+                    ordered[i].speaker = who;
+                    ordered[i].text = text;
                 }
                 EditorUtility.SetDirty(cs);
             }
             log.AppendLine("text pass done");
         }
+
+        // "speaker|line". Empty speaker = narration. PILOT is you, SHIP is the ship's computer on the radio.
+        static readonly string[] IntroScript =
+        {
+            "|Somewhere in the Shattered Orbit, a small cargo ship limps home...",
+            "PILOT|Six more hours and I'm home.",
+            "SHIP|Warning. The engine is getting hot.",
+            "PILOT|What was that?!",
+            "SHIP|The engine core is burning out. We are losing power!",
+            "PILOT|There's a platform below. I'm taking us down!",
+            "SHIP|Hold on!",
+            "PILOT|Still in one piece... Good.",
+            "SHIP|The engine core is dead. Pull it out before it blows!",
+            "PILOT|Pulling it out... now!",
+            "SHIP|It broke. We need new parts to fix our engine.",
+            "PILOT|There's a station out there. Over all that wreckage?",
+            "SHIP|Your suit can help. Press E to change gravity. Press Q to freeze things.",
+            "PILOT|Okay. Let's go and fix our engine.",
+        };
+
+        static readonly string[] OutroScript =
+        {
+            "|The Warden is scrap. The last reactor part is in...",
+            "PILOT|Core, wiring, reactor parts. That's everything. Will it work?",
+            "SHIP|Checking... Core fixed. Wiring fixed. Reactor ready.",
+            "PILOT|Then start it up... now!",
+            "SHIP|ENGINE ONLINE! Full power!",
+            "PILOT|Listen to that sound. Let's go home.",
+            "SHIP|The star won't wait for us. Launching!",
+            "|One pilot, one borrowed gravity, and a ship that flies again.",
+            "PILOT|Next time, I'm bringing a spare engine.",
+        };
 
         /// <summary>Level 6 crusher gate: the wall waits above, slams down behind you at the checkpoint (solid, no way
         /// back), then follows a little slower once you jump for the next crane.</summary>
@@ -850,62 +887,63 @@ namespace BorrowGravity.EditorTools
         // hurdle hints for the box on the right, matched on the hint trigger's section title
         static readonly (string key, string hint)[] SideHints =
         {
-            ("Broken Launch Platform", "The bridge is floating. Press E to turn gravity back on and drop it into place."),
-            ("Floating Debris Field", "Dash through the laser fence while its lights are off, and jump the spinning rod."),
-            ("The Cable Drop", "Keep moving to the bridge."),
-            ("Shaking Bridge", "The panels crack under you. Keep running and don't stop."),
-            ("Scrap Sky", "Optional salvage up top. Press E on the Drift Lift to float up, then press Q to freeze the slab and cross it."),
-            ("Broken Gap", "Hop down the two steps to reach the island."),
-            ("Spinning Rod", "Time your jump over the rod as it swings past."),
-            ("Falling Wreck", "The island fell out of reach. Press E so it floats up, then face it and press Q to freeze it level with the path. Hold Q and move to steer it."),
-            ("Timed Platform Run", "The platforms power down one by one once you step on. Set up the key platform first: E to float it, Q to freeze it in the gap. Then run."),
-            ("Station Airlock", "Jump the broken walkway and step into the beacon."),
-            ("Rotating Entry Hall", "The floor flips every few seconds. Wait on the green pad, then dash across when it settles."),
-            ("Upside-Down Field", "A handrail is stuck to the ceiling. Press E to flip the field and drop it, then hold Q to steer it against the ledge as a step."),
-            ("Cargo Lift Failure", "The lift is overloaded. Hold Q to steer the crate off the lift and the counterweight over the tray, then press E to bring gravity back."),
-            ("Cargo Lane", "Follow the lane to the airlock."),
-            ("Airlock", "The door slams up and down. Wait for it to rise, then run under."),
-            ("Broken Wall Walk", "No floor ahead. Press E to turn gravity toward the wall and walk on it. Hold Q to steer the floating panel into the hole."),
-            ("Power Relay Puzzle", "Watch the lights above the bulkhead, then stand on the relay pads in the same colour order."),
-            ("Broken Hall", "Jump the gaps to reach the vault."),
-            ("Vault Lockdown", "Press E to make the hall weightless, hold Q to steer the crate over the ledge, then press E again to drop it on the plate."),
-            ("Engine Vault", "Grab the engine, then step into the exit beacon."),
-            ("Engine Handling", "Carry the engine back to the ship. Don't let it fall."),
-            ("The Sill", "Jump the sill and the gap behind it. The engine stays in your hands."),
-            ("Collapsing Cargo Bridge", "The bridge is collapsing from behind. Run!"),
-            ("Last Gap", "Press E so the bridge plate floats up, then press Q to freeze it level with the deck and cross on it."),
-            ("Swinging Cable Trap", "Cables swing across the path. Wait for one to swing away, then run under it."),
-            ("Falling Cable Trap", "Cables slam down through the passage. Sparks warn you first: wait between them, then move."),
-            ("Rotating Ring Walkway", "The ring pulls you onto it. Walk over the top and dodge the red charged strips."),
-            ("Long Zero-Gravity Gap", "Step onto the ferry. Hold Q to steer it across, then press E to lift it into the dock."),
-            ("Final Debris Fall", "Red markers show where debris will land. Run between the impacts."),
-            ("Ship Docking Platform", "Hold Q to steer the cable plug onto the socket, then press E to lift the walkway into line."),
-            ("The Ship", "Step into the finish beacon."),
-            ("PHASE STEPS", "Cross while the steps glow. Wait on a rest when they blink."),
-            ("ORBIT GATE", "Slip between the spinning shards."),
-            ("SWEEPER", "Jump the beam as it sweeps past."),
-            ("LIFTS", "Hop across as the lifts rise."),
-            ("The Cranes", "Jump onto the swinging seats. Face a seat and press Q to freeze it near the ledge, then walk across."),
-            ("Hull Flip", "No way across down here. Press E to flip gravity and walk on the ceiling."),
-            ("Breaker Yard", "Faster cranes. Time your jumps, or press Q to freeze one."),
-            ("Crusher Gate", "The wall has sealed the way back, and it follows you. Keep moving across the cranes!"),
-            ("The Warden", "A reactor part is in this arena, and the Warden guards the way out. Get close, face it and press Q to freeze it, then press E to flip gravity while it's frozen. Three hits open the exit."),
-            ("Reactor Part", "Grab the glowing reactor part on the high deck, then ride the shuttle on."),
-            ("Last Stand", "Grab the last reactor part here, then walk into the hub's 3 pillars by the ship to fit them all. The Warden blocks the launch pad: freeze it with Q and flip gravity with E. Two more hits."),
-            ("Reactor Hub", "Walk into the hub (the 3 pillars by the ship) to fit the reactor parts. All 3 start the engine, then the launch pad opens past the Warden."),
+            // simple words, one job per hint: what to do, then which key
+            ("Broken Launch Platform", "The bridge is floating. Press E to turn gravity on. The bridge drops into place."),
+            ("Floating Debris Field", "Wait for the laser lights to go off, then run through. Jump over the spinning rod."),
+            ("The Cable Drop", "Keep going to the bridge."),
+            ("Shaking Bridge", "The bridge breaks under you. Don't stop. Keep running!"),
+            ("Scrap Sky", "Bonus path up top. Stand on the lift and press E to float up. Press Q to freeze the slab, then walk on it."),
+            ("Broken Gap", "Jump down the two steps to the island."),
+            ("Spinning Rod", "Wait for the rod to pass, then jump."),
+            ("Falling Wreck", "The island fell. Press E to make it float up. Look at it and press Q to freeze it. Hold Q and move to push it."),
+            ("Timed Platform Run", "These platforms fall after you step on them. First press E to float the key platform, then Q to freeze it in the gap. Then run!"),
+            ("Station Airlock", "Jump over the broken walkway and step into the light beam."),
+            ("Rotating Entry Hall", "The floor turns over. Wait on the green pad. Run when the floor stops."),
+            ("Upside-Down Field", "The rail is stuck on the ceiling. Press E to drop it. Hold Q and move to push it to the ledge. Use it as a step."),
+            ("Cargo Lift Failure", "The lift is too heavy. Hold Q and move to push the crate off. Then press E to turn gravity back on."),
+            ("Cargo Lane", "Keep going to the airlock."),
+            ("Airlock", "The door goes up and down. Wait for it to go up, then run under."),
+            ("Broken Wall Walk", "No floor here. Press E to walk on the wall. Hold Q and move to push the panel into the hole."),
+            ("Power Relay Puzzle", "Watch the lights above the door. Stand on the pads in the same colour order."),
+            ("Broken Hall", "Jump over the gaps to reach the vault."),
+            ("Vault Lockdown", "Press E so things float. Hold Q and move to push the crate over the ledge. Press E again to drop it on the button."),
+            ("Engine Vault", "Grab the engine core. Then step into the light beam."),
+            ("Engine Handling", "Take the core back to the ship. Don't drop it!"),
+            ("The Sill", "Jump the ledge and the gap. You keep the core."),
+            ("Collapsing Cargo Bridge", "The bridge is falling behind you. Run!"),
+            ("Last Gap", "Press E to float the bridge plate up. Press Q to freeze it, then walk across on it."),
+            ("Swinging Cable Trap", "Wait for the cable to swing away, then run under it."),
+            ("Falling Cable Trap", "Cables fall from above. Sparks show where. Wait, then run between them."),
+            ("Rotating Ring Walkway", "Walk over the top of the ring. Stay off the red strips."),
+            ("Long Zero-Gravity Gap", "Step on the ferry. Hold Q and move to push it across. Press E to lift it into the dock."),
+            ("Final Debris Fall", "Red marks show where rocks will land. Run between them."),
+            ("Ship Docking Platform", "Hold Q and move to push the plug into the socket. Press E to lift the walkway."),
+            ("The Ship", "Step into the light beam to finish."),
+            ("PHASE STEPS", "Cross while the steps glow. Wait when they blink."),
+            ("ORBIT GATE", "Go between the spinning blades."),
+            ("SWEEPER", "Jump over the beam when it comes."),
+            ("LIFTS", "Jump on the lifts when they go up."),
+            ("The Cranes", "Jump on the swinging seats. Look at a seat and press Q to freeze it. Then walk across."),
+            ("Hull Flip", "No way across down here. Press E to walk on the ceiling."),
+            ("Breaker Yard", "The cranes swing faster. Press Q to freeze one, then jump on."),
+            ("Crusher Gate", "A wall closed behind you and it is coming. Keep moving!"),
+            ("The Warden", "Beat the Warden to open the way.\n1. Get close and look at it.\n2. Press Q to freeze it.\n3. Quickly press E to hit it.\nDo this 3 times. A reactor part is in this arena too."),
+            ("Reactor Part", "Grab the glowing reactor part. Then ride the shuttle."),
+            ("Last Stand", "The Warden is back!\n1. Look at it.\n2. Press Q to freeze it.\n3. Quickly press E to hit it.\n2 more hits. Grab the last reactor part here."),
+            ("Reactor Hub", "Walk into the 3 pillars by the ship to put the reactor parts in."),
         };
 
         // Level 5 was rebuilt, so its old hint triggers sit in the wrong places: new ones in front of each hurdle
         static readonly (float x, float y, string title, string hint)[] Level5Hints =
         {
-            (2f, 1.5f, "Jump Run", "Jump across the stepping stones. They blink out in a wave, so don't wait on one."),
-            (44.5f, 1.5f, "Phase Run", "Cross the steps while they glow. Wait on the rest when they blink."),
-            (74.5f, 1.5f, "Orbit Deck", "Slip between the spinning blades."),
-            (89.7f, 1.5f, "Sweeper", "The beam is a cross: jump it each time it sweeps past."),
+            (2f, 1.5f, "Jump Run", "Jump across the stones. They vanish, so don't stop on one."),
+            (44.5f, 1.5f, "Phase Run", "Cross while the steps glow. Wait when they blink."),
+            (74.5f, 1.5f, "Orbit Deck", "Go between the spinning blades."),
+            (89.7f, 1.5f, "Sweeper", "Jump over the beam each time it comes."),
             (109.9f, 1.5f, "Lifts", "Hop across as the lifts rise."),
-            (125.5f, 1.8f, "Slam Gate", "The door slams down. Run under while it's up."),
-            (139.5f, 1.5f, "The Ring", "Walk over the turning ring and dodge the red charged strips."),
-            (179.5f, 1.5f, "Repair Bay", "Step into the circle and stay inside it until the repair is done. Keep moving to dodge the strikes."),
+            (125.5f, 1.8f, "Slam Gate", "The door goes up and down. Run under when it is up."),
+            (139.5f, 1.5f, "The Ring", "Walk over the top of the ring. Stay off the red strips."),
+            (179.5f, 1.5f, "Repair Bay", "Stand in the circle until the repair is done. Move inside it to dodge the hits."),
         };
 
         static void HintPass(UnityEngine.SceneManagement.Scene scene, System.Text.StringBuilder log)
@@ -922,6 +960,7 @@ namespace BorrowGravity.EditorTools
                     h.showMessage = false;
                     if (root.name == "Level_Stage5" && h.gameObject.activeSelf) h.gameObject.SetActive(false);
                     EditorUtility.SetDirty(h); if (hint != null) n++;
+                    else if (h.gameObject.activeInHierarchy || h.gameObject.activeSelf) log.AppendLine("no side hint: " + root.name + " / " + h.sectionTitle);
                 }
 
             var s5 = Root(scene, "Level_Stage5");

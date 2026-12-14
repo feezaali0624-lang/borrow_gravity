@@ -18554,8 +18554,7 @@ MonoBehaviour:
   sectionTitle: Jump Run
   once: 1
   showMessage: 0
-  sideHint: Jump across the stepping stones. They blink out in a wave, so don't wait
-    on one.
+  sideHint: Jump across the stones. They vanish, so don't stop on one.
 --- !u!65 &245591040
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -19192,7 +19191,7 @@ MonoBehaviour:
   sectionTitle: Orbit Deck
   once: 1
   showMessage: 0
-  sideHint: Slip between the spinning blades.
+  sideHint: Go between the spinning blades.
 --- !u!65 &253499679
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -19739,7 +19738,7 @@ MonoBehaviour:
   sectionTitle: Sweeper
   once: 1
   showMessage: 0
-  sideHint: 'The beam is a cross: jump it each time it sweeps past.'
+  sideHint: Jump over the beam each time it comes.
 --- !u!65 &262703845
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -21732,7 +21731,7 @@ MonoBehaviour:
   sectionTitle: 7.1  Engine Handling
   once: 1
   showMessage: 0
-  sideHint: Carry the engine back to the ship. Don't let it fall.
+  sideHint: Take the core back to the ship. Don't drop it!
 --- !u!65 &300077176
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -22020,7 +22019,7 @@ MonoBehaviour:
   sectionTitle: 7.2  Collapsing Cargo Bridge
   once: 1
   showMessage: 0
-  sideHint: The bridge is collapsing from behind. Run!
+  sideHint: The bridge is falling behind you. Run!
 --- !u!65 &306506164
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -25824,8 +25823,8 @@ MonoBehaviour:
   sectionTitle: 6.5  Broken Wall Walk
   once: 1
   showMessage: 0
-  sideHint: No floor ahead. Press E to turn gravity toward the wall and walk on it.
-    Hold Q to steer the floating panel into the hole.
+  sideHint: No floor here. Press E to walk on the wall. Hold Q and move to push the
+    panel into the hole.
 --- !u!65 &359416948
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -28218,8 +28217,8 @@ MonoBehaviour:
   sectionTitle: Upside-Down Field
   once: 1
   showMessage: 0
-  sideHint: A handrail is stuck to the ceiling. Press E to flip the field and drop
-    it, then hold Q to steer it against the ledge as a step.
+  sideHint: The rail is stuck on the ceiling. Press E to drop it. Hold Q and move
+    to push it to the ledge. Use it as a step.
 --- !u!65 &399408909
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -31270,7 +31269,7 @@ MonoBehaviour:
   sectionTitle: Broken Gap
   once: 1
   showMessage: 0
-  sideHint: Hop down the two steps to reach the island.
+  sideHint: Jump down the two steps to the island.
 --- !u!65 &447128297
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -32725,8 +32724,8 @@ MonoBehaviour:
   sectionTitle: Repair Bay
   once: 1
   showMessage: 0
-  sideHint: Step into the circle and stay inside it until the repair is done. Keep
-    moving to dodge the strikes.
+  sideHint: Stand in the circle until the repair is done. Move inside it to dodge
+    the hits.
 --- !u!65 &468318442
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -34371,8 +34370,8 @@ MonoBehaviour:
   sectionTitle: Broken Launch Platform
   once: 1
   showMessage: 0
-  sideHint: The bridge is floating. Press E to turn gravity back on and drop it into
-    place.
+  sideHint: The bridge is floating. Press E to turn gravity on. The bridge drops
+    into place.
 --- !u!65 &485696524
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -44716,8 +44715,8 @@ MonoBehaviour:
   sectionTitle: 5.6  Falling Wreck
   once: 1
   showMessage: 0
-  sideHint: The island fell out of reach. Press E so it floats up, then face it and
-    press Q to freeze it level with the path. Hold Q and move to steer it.
+  sideHint: The island fell. Press E to make it float up. Look at it and press Q
+    to freeze it. Hold Q and move to push it.
 --- !u!65 &556224106
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -49808,7 +49807,7 @@ MonoBehaviour:
   sectionTitle: Cargo Lane
   once: 1
   showMessage: 0
-  sideHint: Follow the lane to the airlock.
+  sideHint: Keep going to the airlock.
 --- !u!65 &624419981
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -49881,7 +49880,7 @@ MonoBehaviour:
   sectionTitle: Airlock
   once: 1
   showMessage: 0
-  sideHint: The door slams up and down. Wait for it to rise, then run under.
+  sideHint: The door goes up and down. Wait for it to go up, then run under.
 --- !u!65 &624442754
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -59687,15 +59686,14 @@ MonoBehaviour:
   stageTitle: "STAGE 3 \u2014 THE COLLAPSE"
   objective: 2
   objectiveText: Get the Core to the Ship
-  introText: 'We have the engine core, and the station is tearing itself apart.
+  introText: 'We have the engine core, but the station is falling apart.
 
 
     Carry
-    the core back across the collapsing bridge, past the swinging cables and over
-    the turning ring. Don''t stop.'
+    the core back to the ship. Don''t stop!'
   completeTitle: OUT OF THE STATION
-  completeText: The core made it out. But the ship has drifted into a dead star's
-    shadow, and we have to cross it to reach her.
+  completeText: The core is out. But the ship drifted near a dead star. We have to
+    cross to reach it.
   isFinalStage: 0
   holdToResetSeconds: 1
   playAmbience: 1
@@ -59768,8 +59766,7 @@ MonoBehaviour:
   sectionTitle: Reactor Part
   once: 1
   showMessage: 0
-  sideHint: Grab the glowing reactor part on the high deck, then ride the shuttle
-    on.
+  sideHint: Grab the glowing reactor part. Then ride the shuttle.
 --- !u!65 &698505881
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -64329,7 +64326,7 @@ MonoBehaviour:
   sectionTitle: The Ring
   once: 1
   showMessage: 0
-  sideHint: Walk over the turning ring and dodge the red charged strips.
+  sideHint: Walk over the top of the ring. Stay off the red strips.
 --- !u!65 &776330816
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -69186,8 +69183,8 @@ MonoBehaviour:
   sectionTitle: Floating Debris Field
   once: 1
   showMessage: 0
-  sideHint: Dash through the laser fence while its lights are off, and jump the spinning
-    rod.
+  sideHint: Wait for the laser lights to go off, then run through. Jump over the
+    spinning rod.
 --- !u!65 &871174403
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -71786,8 +71783,7 @@ MonoBehaviour:
   sectionTitle: 7.3  Swinging Cable Trap
   once: 1
   showMessage: 0
-  sideHint: Cables swing across the path. Wait for one to swing away, then run under
-    it.
+  sideHint: Wait for the cable to swing away, then run under it.
 --- !u!65 &909760083
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -80737,8 +80733,8 @@ MonoBehaviour:
   sectionTitle: Scrap Sky
   once: 1
   showMessage: 0
-  sideHint: Optional salvage up top. Press E on the Drift Lift to float up, then
-    press Q to freeze the slab and cross it.
+  sideHint: Bonus path up top. Stand on the lift and press E to float up. Press Q
+    to freeze the slab, then walk on it.
 --- !u!65 &979435754
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -84156,8 +84152,8 @@ MonoBehaviour:
   sectionTitle: 5.7  Timed Platform Run
   once: 1
   showMessage: 0
-  sideHint: 'The platforms power down one by one once you step on. Set up the key
-    platform first: E to float it, Q to freeze it in the gap. Then run.'
+  sideHint: These platforms fall after you step on them. First press E to float the
+    key platform, then Q to freeze it in the gap. Then run!
 --- !u!65 &1047265784
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -86594,7 +86590,7 @@ MonoBehaviour:
   sectionTitle: 7.5  Long Zero-Gravity Gap
   once: 1
   showMessage: 0
-  sideHint: Step onto the ferry. Hold Q to steer it across, then press E to lift
+  sideHint: Step on the ferry. Hold Q and move to push it across. Press E to lift
     it into the dock.
 --- !u!65 &1076178048
 BoxCollider:
@@ -87639,8 +87635,7 @@ MonoBehaviour:
   sectionTitle: Reactor Hub
   once: 1
   showMessage: 0
-  sideHint: Walk into the hub (the 3 pillars by the ship) to fit the reactor parts.
-    All 3 start the engine, then the launch pad opens past the Warden.
+  sideHint: Walk into the 3 pillars by the ship to put the reactor parts in.
 --- !u!65 &1086615858
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -90824,7 +90819,7 @@ MonoBehaviour:
   sectionTitle: 5.4  The Shaking Bridge
   once: 1
   showMessage: 0
-  sideHint: The panels crack under you. Keep running and don't stop.
+  sideHint: The bridge breaks under you. Don't stop. Keep running!
 --- !u!65 &1142651889
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -92563,7 +92558,7 @@ MonoBehaviour:
   sectionTitle: 7.6  Final Debris Fall
   once: 1
   showMessage: 0
-  sideHint: Red markers show where debris will land. Run between the impacts.
+  sideHint: Red marks show where rocks will land. Run between them.
 --- !u!65 &1174500300
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -92931,7 +92926,7 @@ MonoBehaviour:
   sectionTitle: Phase Run
   once: 1
   showMessage: 0
-  sideHint: Cross the steps while they glow. Wait on the rest when they blink.
+  sideHint: Cross while the steps glow. Wait when they blink.
 --- !u!65 &1178885008
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -95323,8 +95318,8 @@ MonoBehaviour:
   sectionTitle: 7.7  Ship Docking Platform
   once: 1
   showMessage: 0
-  sideHint: Hold Q to steer the cable plug onto the socket, then press E to lift
-    the walkway into line.
+  sideHint: Hold Q and move to push the plug into the socket. Press E to lift the
+    walkway.
 --- !u!65 &1213271339
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -103593,47 +103588,47 @@ MonoBehaviour:
     duration: 2.9
     speaker: 
     color: {r: 0.8, g: 0.75, b: 0.9, a: 1}
-    text: Ten parts found, the Warden is scrap. All that's left is the ship...
+    text: The Warden is scrap. The last reactor part is in...
   - time: 4.7
     duration: 2.1
-    speaker: A
+    speaker: PILOT
     color: {r: 1, g: 0.62, b: 0.36, a: 1}
-    text: Ten parts, one engine. Got your half?
+    text: Core, wiring, reactor parts. That's everything. Will it work?
   - time: 7
     duration: 2.4
-    speaker: B
+    speaker: SHIP
     color: {r: 0.36, g: 0.88, b: 1, a: 1}
-    text: "Wouldn't dream of it. Bay's open \u2014 both halves in!"
+    text: Checking... Core fixed. Wiring fixed. Reactor ready.
   - time: 9.6
     duration: 1.5
-    speaker: A
+    speaker: PILOT
     color: {r: 1, g: 0.62, b: 0.36, a: 1}
-    text: Locking mine in... now!
+    text: Then start it up... now!
   - time: 11.3
     duration: 2.1
-    speaker: B
+    speaker: SHIP
     color: {r: 0.36, g: 0.88, b: 1, a: 1}
-    text: Engine's online! Listen to that hum.
+    text: ENGINE ONLINE! Full power!
   - time: 13.6
     duration: 2.2
-    speaker: A
+    speaker: PILOT
     color: {r: 1, g: 0.62, b: 0.36, a: 1}
-    text: Then let's go home. Together.
+    text: Listen to that sound. Let's go home.
   - time: 16.3
     duration: 2
-    speaker: B
+    speaker: SHIP
     color: {r: 0.36, g: 0.88, b: 1, a: 1}
-    text: That star won't wait for us. Punch it!
+    text: The star won't wait for us. Launching!
   - time: 20.5
     duration: 3.8
     speaker: 
     color: {r: 0.8, g: 0.75, b: 0.9, a: 1}
-    text: "Two travellers, one borrowed gravity \u2014 and a ship that flies again."
+    text: One pilot, one borrowed gravity, and a ship that flies again.
   - time: 24.6
     duration: 2
-    speaker: A
+    speaker: PILOT
     color: {r: 1, g: 0.62, b: 0.36, a: 1}
-    text: Next time, we bring a spare.
+    text: Next time, I'm bringing a spare engine.
   moves:
   - actor: {fileID: 1870062490}
     time: 0
@@ -113827,9 +113822,16 @@ MonoBehaviour:
   sectionTitle: Last Stand
   once: 1
   showMessage: 0
-  sideHint: 'Grab the last reactor part here, then walk into the hub''s 3 pillars
-    by the ship to fit them all. The Warden blocks the launch pad: freeze it with
-    Q and flip gravity with E. Two more hits.'
+  sideHint: 'The Warden is back!
+
+    1. Look at it.
+
+    2. Press Q to freeze it.
+
+    3.
+    Quickly press E to hit it.
+
+    2 more hits. Grab the last reactor part here.'
 --- !u!65 &1325156702
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -133049,7 +133051,7 @@ MonoBehaviour:
   sectionTitle: 7.8  The Ship
   once: 1
   showMessage: 0
-  sideHint: Step into the finish beacon.
+  sideHint: Step into the light beam to finish.
 --- !u!65 &1464611794
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -133364,9 +133366,16 @@ MonoBehaviour:
   sectionTitle: Last Stand
   once: 1
   showMessage: 0
-  sideHint: 'Grab the last reactor part here, then walk into the hub''s 3 pillars
-    by the ship to fit them all. The Warden blocks the launch pad: freeze it with
-    Q and flip gravity with E. Two more hits.'
+  sideHint: 'The Warden is back!
+
+    1. Look at it.
+
+    2. Press Q to freeze it.
+
+    3.
+    Quickly press E to hit it.
+
+    2 more hits. Grab the last reactor part here.'
 --- !u!65 &1468160347
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -150301,7 +150310,7 @@ MonoBehaviour:
   sectionTitle: The Cable Drop
   once: 1
   showMessage: 0
-  sideHint: Keep moving to the bridge.
+  sideHint: Keep going to the bridge.
 --- !u!65 &1599361407
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -152732,8 +152741,8 @@ MonoBehaviour:
   sectionTitle: 6.2  Cargo Lift Failure
   once: 1
   showMessage: 0
-  sideHint: The lift is overloaded. Hold Q to steer the crate off the lift and the
-    counterweight over the tray, then press E to bring gravity back.
+  sideHint: The lift is too heavy. Hold Q and move to push the crate off. Then press
+    E to turn gravity back on.
 --- !u!65 &1626792108
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -158688,8 +158697,8 @@ MonoBehaviour:
   sectionTitle: 6.6  Power Relay Puzzle
   once: 1
   showMessage: 0
-  sideHint: Watch the lights above the bulkhead, then stand on the relay pads in
-    the same colour order.
+  sideHint: Watch the lights above the door. Stand on the pads in the same colour
+    order.
 --- !u!65 &1701059604
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -160144,15 +160153,13 @@ MonoBehaviour:
   stageTitle: "STAGE 1 \u2014 THE WRECK FIELD"
   objective: 0
   objectiveText: Reach the Station
-  introText: 'Our ship''s engine burned out near a ruined orbital station. Everything
-    we need to fix it is on the far side of a field of floating wreckage.
+  introText: 'Our ship''s engine is broken. There is a station on the other side
+    of this wreckage. It has the parts we need.
 
 
-    Get
-    to the station airlock.'
+    Get to the station door.'
   completeTitle: STATION REACHED
-  completeText: The airlock seals behind you. Somewhere inside this broken station
-    is an engine core. We need it to fix our engine.
+  completeText: You made it to the station. The engine core is somewhere inside.
   isFinalStage: 0
   holdToResetSeconds: 1
   playAmbience: 1
@@ -160550,7 +160557,7 @@ MonoBehaviour:
   sectionTitle: Spinning Rod
   once: 1
   showMessage: 0
-  sideHint: Time your jump over the rod as it swings past.
+  sideHint: Wait for the rod to pass, then jump.
 --- !u!65 &1721851531
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -163327,7 +163334,7 @@ MonoBehaviour:
   sectionTitle: 5.8  Station Airlock
   once: 1
   showMessage: 0
-  sideHint: Jump the broken walkway and step into the beacon.
+  sideHint: Jump over the broken walkway and step into the light beam.
 --- !u!65 &1759679268
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -163593,7 +163600,7 @@ MonoBehaviour:
   sectionTitle: The Sill
   once: 1
   showMessage: 0
-  sideHint: Jump the sill and the gap behind it. The engine stays in your hands.
+  sideHint: Jump the ledge and the gap. You keep the core.
 --- !u!65 &1762725972
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -170147,7 +170154,7 @@ MonoBehaviour:
   sectionTitle: Slam Gate
   once: 1
   showMessage: 0
-  sideHint: The door slams down. Run under while it's up.
+  sideHint: The door goes up and down. Run under when it is up.
 --- !u!65 &1803829939
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -185442,8 +185449,7 @@ MonoBehaviour:
   sectionTitle: 6.1  Rotating Entry Hall
   once: 1
   showMessage: 0
-  sideHint: The floor flips every few seconds. Wait on the green pad, then dash across
-    when it settles.
+  sideHint: The floor turns over. Wait on the green pad. Run when the floor stops.
 --- !u!65 &1945729868
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -186213,18 +186219,16 @@ MonoBehaviour:
   stageTitle: "STAGE 2 \u2014 THE BROKEN STATION"
   objective: 1
   objectiveText: Find the Engine Core
-  introText: 'The station''s gravity is broken. Floors float, doors slam and whole
-    rooms drift.
+  introText: 'Gravity in this station is broken. Floors float and doors slam.
 
 
-    We need the station''s engine core to fix our engine. It''s
-    locked in the vault at the far end.'
+    The
+    engine core we need is in the vault at the far end. Go and get it.'
   completeTitle: CORE FOUND
-  completeText: 'The engine core is free, and the whole station shudders. Alarms
-    everywhere: it''s coming apart.
+  completeText: 'You have the engine core! But the station is starting to fall apart.
 
-    Get the core back to the ship before it
-    falls to pieces!'
+    Get
+    the core back to the ship, fast!'
   isFinalStage: 0
   holdToResetSeconds: 1
   playAmbience: 1
@@ -187862,8 +187866,7 @@ MonoBehaviour:
   sectionTitle: 7.4  Rotating Ring Walkway
   once: 1
   showMessage: 0
-  sideHint: The ring pulls you onto it. Walk over the top and dodge the red charged
-    strips.
+  sideHint: Walk over the top of the ring. Stay off the red strips.
 --- !u!65 &1984019968
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -188518,69 +188521,69 @@ MonoBehaviour:
     text: Somewhere in the Shattered Orbit, a small cargo ship limps home...
   - time: 5
     duration: 2
-    speaker: A
+    speaker: PILOT
     color: {r: 1, g: 0.62, b: 0.36, a: 1}
-    text: Six more hours and we're home.
+    text: Six more hours and I'm home.
   - time: 7.1
     duration: 1.2
-    speaker: B
+    speaker: SHIP
     color: {r: 0.36, g: 0.88, b: 1, a: 1}
-    text: "Don't jinx it\u2014"
+    text: Warning. The engine is getting hot.
   - time: 8.6
     duration: 1.9
-    speaker: A
+    speaker: PILOT
     color: {r: 1, g: 0.62, b: 0.36, a: 1}
     text: What was that?!
   - time: 10.7
     duration: 2.4
-    speaker: B
+    speaker: SHIP
     color: {r: 0.36, g: 0.88, b: 1, a: 1}
-    text: "Engine core's overheating \u2014 we're losing thrust!"
+    text: The engine core is burning out. We are losing power!
   - time: 13.2
     duration: 2.6
-    speaker: A
+    speaker: PILOT
     color: {r: 1, g: 0.62, b: 0.36, a: 1}
-    text: There's a platform below. I'm bringing us down!
+    text: There's a platform below. I'm taking us down!
   - time: 16.1
     duration: 1.6
-    speaker: B
+    speaker: SHIP
     color: {r: 0.36, g: 0.88, b: 1, a: 1}
-    text: Brace! Brace!
+    text: Hold on!
   - time: 20.2
     duration: 2.4
-    speaker: A
+    speaker: PILOT
     color: {r: 1, g: 0.62, b: 0.36, a: 1}
-    text: Everyone in one piece? ...Good.
+    text: Still in one piece... Good.
   - time: 22.8
     duration: 2.8
-    speaker: B
+    speaker: SHIP
     color: {r: 0.36, g: 0.88, b: 1, a: 1}
-    text: The core is fried. Pull it out before it blows!
+    text: The engine core is dead. Pull it out before it blows!
   - time: 25.7
     duration: 1.6
-    speaker: A
+    speaker: PILOT
     color: {r: 1, g: 0.62, b: 0.36, a: 1}
-    text: "On three \u2014 pull!"
+    text: Pulling it out... now!
   - time: 27.4
     duration: 2.6
-    speaker: B
+    speaker: SHIP
     color: {r: 0.36, g: 0.88, b: 1, a: 1}
-    text: It cracked in two! Grab it, we're not leaving it behind.
+    text: It broke. We need new parts to fix our engine.
   - time: 30.2
     duration: 2.6
-    speaker: A
+    speaker: PILOT
     color: {r: 1, g: 0.62, b: 0.36, a: 1}
-    text: The scanner says that station can fix it. Across all that wreckage?
+    text: There's a station out there. Over all that wreckage?
   - time: 32.9
     duration: 2
-    speaker: B
+    speaker: SHIP
     color: {r: 0.36, g: 0.88, b: 1, a: 1}
-    text: Your suit can bend gravity and freeze anything loose. You'll need both.
+    text: Your suit can help. Press E to change gravity. Press Q to freeze things.
   - time: 35
     duration: 1.6
-    speaker: A
+    speaker: PILOT
     color: {r: 1, g: 0.62, b: 0.36, a: 1}
-    text: Hold on to that engine. Let's go.
+    text: Okay. Let's go and fix our engine.
   moves:
   - actor: {fileID: 1501567063}
     time: 0
@@ -198256,7 +198259,7 @@ MonoBehaviour:
   sectionTitle: Broken Hall
   once: 1
   showMessage: 0
-  sideHint: Jump the gaps to reach the vault.
+  sideHint: Jump over the gaps to reach the vault.
 --- !u!65 &2048872963
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -200015,8 +200018,8 @@ MonoBehaviour:
   sectionTitle: Last Gap
   once: 1
   showMessage: 0
-  sideHint: Press E so the bridge plate floats up, then press Q to freeze it level
-    with the deck and cross on it.
+  sideHint: Press E to float the bridge plate up. Press Q to freeze it, then walk
+    across on it.
 --- !u!65 &2070635624
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -200358,7 +200361,7 @@ MonoBehaviour:
   sectionTitle: 7.8  The Ship
   once: 1
   showMessage: 0
-  sideHint: Step into the finish beacon.
+  sideHint: Step into the light beam to finish.
 --- !u!65 &2074846784
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -201186,8 +201189,8 @@ MonoBehaviour:
   sectionTitle: Vault Lockdown
   once: 1
   showMessage: 0
-  sideHint: Press E to make the hall weightless, hold Q to steer the crate over the
-    ledge, then press E again to drop it on the plate.
+  sideHint: Press E so things float. Hold Q and move to push the crate over the ledge.
+    Press E again to drop it on the button.
 --- !u!65 &2082388569
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -205043,7 +205046,7 @@ MonoBehaviour:
   sectionTitle: Engine Vault
   once: 1
   showMessage: 0
-  sideHint: Grab the engine, then step into the exit beacon.
+  sideHint: Grab the engine core. Then step into the light beam.
 --- !u!65 &2140798911
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -205404,6 +205407,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   socketIndex: 2
+  partHeight: 1.6
 --- !u!136 &1021460010787849859
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -205580,6 +205584,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   socketIndex: 1
+  partHeight: 1.6
 --- !u!23 &2329490078964717889
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -206139,6 +206144,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   socketIndex: 0
+  partHeight: 1.6
 --- !u!1001 &5045888647426833157
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -206165,7 +206171,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 352959372923202294, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: sideHint
-      value: Cross while the steps glow. Wait on a rest when they blink.
+      value: Cross while the steps glow. Wait when they blink.
       objectReference: {fileID: 0}
     - target: {fileID: 374803796976447002, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: swing
@@ -206221,11 +206227,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 833170490008014628, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: sideHint
-      value: Jump the sill and the gap behind it. The engine stays in your hands.
+      value: Jump the ledge and the gap. You keep the core.
       objectReference: {fileID: 0}
     - target: {fileID: 973772446182858620, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: sideHint
-      value: Slip between the spinning shards.
+      value: Go between the spinning blades.
       objectReference: {fileID: 0}
     - target: {fileID: 1064535793360219393, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: m_IsActive
@@ -206273,7 +206279,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1950326113329802978, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: sideHint
-      value: Step onto the ferry. Hold Q to steer it across, then press E to lift
+      value: Step on the ferry. Hold Q and move to push it across. Press E to lift
         it into the dock.
       objectReference: {fileID: 0}
     - target: {fileID: 2027219865592352573, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
@@ -206306,11 +206312,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2341350116298022559, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: sideHint
-      value: Red markers show where debris will land. Run between the impacts.
+      value: Red marks show where rocks will land. Run between them.
       objectReference: {fileID: 0}
     - target: {fileID: 2563408992079467933, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: sideHint
-      value: Red markers show where debris will land. Run between the impacts.
+      value: Red marks show where rocks will land. Run between them.
       objectReference: {fileID: 0}
     - target: {fileID: 2566365098336846413, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: m_LocalScale.x
@@ -206330,7 +206336,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2687471488223223526, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: sideHint
-      value: The bridge is collapsing from behind. Run!
+      value: The bridge is falling behind you. Run!
       objectReference: {fileID: 0}
     - target: {fileID: 2746969871386849092, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: drawOutline
@@ -206390,8 +206396,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3899471084395845270, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: sideHint
-      value: Cables swing across the path. Wait for one to swing away, then run under
-        it.
+      value: Wait for the cable to swing away, then run under it.
       objectReference: {fileID: 0}
     - target: {fileID: 3899471084395845270, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: sectionTitle
@@ -206427,11 +206432,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4601109011564061138, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: sideHint
-      value: Carry the engine back to the ship. Don't let it fall.
+      value: Take the core back to the ship. Don't drop it!
       objectReference: {fileID: 0}
     - target: {fileID: 4604254853245352402, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: sideHint
-      value: Step into the finish beacon.
+      value: Step into the light beam to finish.
       objectReference: {fileID: 0}
     - target: {fileID: 4626519503665889634, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: m_IsActive
@@ -206463,7 +206468,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5633178715924581392, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: sideHint
-      value: Step into the finish beacon.
+      value: Step into the light beam to finish.
       objectReference: {fileID: 0}
     - target: {fileID: 5887697490874105750, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: m_IsActive
@@ -206471,8 +206476,8 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5889514005370276885, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: sideHint
-      value: Press E so the bridge plate floats up, then press Q to freeze it level
-        with the deck and cross on it.
+      value: Press E to float the bridge plate up. Press Q to freeze it, then walk
+        across on it.
       objectReference: {fileID: 0}
     - target: {fileID: 6588725532473286205, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: fallTime
@@ -206484,17 +206489,16 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6654163624908162809, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: introText
-      value: 'The ship drifted into a dead star''s shadow while we were inside. Its
-        pull is bending the debris and pulling the bridges apart.
+      value: 'Our ship drifted near a dead star. Its pull is breaking the bridges.
 
 
-        Cross
-        the shadow and reach the ship before the light goes out.'
+        Reach
+        the ship before the light goes out.'
       objectReference: {fileID: 0}
     - target: {fileID: 6654163624908162809, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: completeText
-      value: 'We''re aboard and the core is fitted. The engine still won''t start:
-        its wiring burned out.'
+      value: 'We''re on the ship and the core is in. But the engine still won''t
+        start: its wires are burned.'
       objectReference: {fileID: 0}
     - target: {fileID: 6654163624908162809, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: isFinalStage
@@ -206510,8 +206514,8 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6749251198240116088, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: sideHint
-      value: Hold Q to steer the cable plug onto the socket, then press E to lift
-        the walkway into line.
+      value: Hold Q and move to push the plug into the socket. Press E to lift the
+        walkway.
       objectReference: {fileID: 0}
     - target: {fileID: 6907514831729350948, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: swing
@@ -206587,7 +206591,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7652200188473288302, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: sideHint
-      value: Hop across as the lifts rise.
+      value: Jump on the lifts when they go up.
       objectReference: {fileID: 0}
     - target: {fileID: 7668229091210137618, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: m_Size.y
@@ -206631,8 +206635,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8247116307432270247, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: sideHint
-      value: The ring pulls you onto it. Walk over the top and dodge the red charged
-        strips.
+      value: Walk over the top of the ring. Stay off the red strips.
       objectReference: {fileID: 0}
     - target: {fileID: 8361462699059209449, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: m_LocalPosition.y
@@ -206692,7 +206695,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9129025670086027142, guid: 582c169183c8d5c79b3b32dd146b7ac6, type: 3}
       propertyPath: sideHint
-      value: Jump the beam as it sweeps past.
+      value: Jump over the beam when it comes.
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
@@ -206783,8 +206786,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 983508593245348152, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
       propertyPath: sideHint
-      value: The wall has sealed the way back, and it follows you. Keep moving across
-        the cranes!
+      value: A wall closed behind you and it is coming. Keep moving!
       objectReference: {fileID: 0}
     - target: {fileID: 1428898563036415041, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
       propertyPath: m_IsActive
@@ -206796,18 +206798,17 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2903280919541866743, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
       propertyPath: introText
-      value: 'The wiring holds, but the engine has no reactor. The only reactor parts
-        left are on the far side of a graveyard of dead ships.
+      value: 'The engine still needs reactor parts. They are on the other side of
+        this ship graveyard.
 
 
-        Ride the
-        old salvage cranes across. Freeze a swinging seat to steady it, and flip
-        gravity where the floor runs out.'
+        Ride the cranes across. Press Q to freeze
+        a swinging seat. Press E to flip gravity where the floor ends.'
       objectReference: {fileID: 0}
     - target: {fileID: 2903280919541866743, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
       propertyPath: completeText
-      value: We're through the graveyard. The reactor parts are in the hall ahead,
-        and something is guarding them.
+      value: We're through the graveyard. The reactor parts are just ahead, and something
+        is guarding them.
       objectReference: {fileID: 0}
     - target: {fileID: 2903280919541866743, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
       propertyPath: objectiveText
@@ -206895,11 +206896,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6976141127003505151, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
       propertyPath: sideHint
-      value: Faster cranes. Time your jumps, or press Q to freeze one.
+      value: The cranes swing faster. Press Q to freeze one, then jump on.
       objectReference: {fileID: 0}
     - target: {fileID: 7208445293408122210, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
       propertyPath: sideHint
-      value: No way across down here. Press E to flip gravity and walk on the ceiling.
+      value: No way across down here. Press E to walk on the ceiling.
       objectReference: {fileID: 0}
     - target: {fileID: 7379052467808335580, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
       propertyPath: fieldOfView
@@ -206919,8 +206920,8 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9036451731048777841, guid: fac3314c8f8bdcf5e93d07e881241459, type: 3}
       propertyPath: sideHint
-      value: Jump onto the swinging seats. Face a seat and press Q to freeze it near
-        the ledge, then walk across.
+      value: Jump on the swinging seats. Look at a seat and press Q to freeze it.
+        Then walk across.
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -207306,7 +207307,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 152305095041115532, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: sideHint
-      value: Step into the finish beacon.
+      value: Step into the light beam to finish.
       objectReference: {fileID: 0}
     - target: {fileID: 240083339060023508, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_IsActive
@@ -207334,7 +207335,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 620304070263012016, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: sideHint
-      value: Jump the beam as it sweeps past.
+      value: Jump over the beam when it comes.
       objectReference: {fileID: 0}
     - target: {fileID: 684967229280226115, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_IsActive
@@ -207378,7 +207379,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1246038756657078107, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: sideHint
-      value: Hop across as the lifts rise.
+      value: Jump on the lifts when they go up.
       objectReference: {fileID: 0}
     - target: {fileID: 1272766186880167186, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_Enabled
@@ -207422,16 +207423,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2097855659837473177, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: sideHint
-      value: Cross while the steps glow. Wait on a rest when they blink.
+      value: Cross while the steps glow. Wait when they blink.
       objectReference: {fileID: 0}
     - target: {fileID: 2168083249857564303, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: sideHint
-      value: The bridge is collapsing from behind. Run!
+      value: The bridge is falling behind you. Run!
       objectReference: {fileID: 0}
     - target: {fileID: 2186614931115293725, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: sideHint
-      value: The ring pulls you onto it. Walk over the top and dodge the red charged
-        strips.
+      value: Walk over the top of the ring. Stay off the red strips.
       objectReference: {fileID: 0}
     - target: {fileID: 2278277157878247902, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: offset
@@ -207459,12 +207459,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2581202242398161771, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: introText
-      value: 'The core is in, but the engine''s wiring burned out. We need the repair
-        bay to fix it.
+      value: 'The core is in, but the engine''s wires are burned.
 
 
-        Fight through to the bay, then step into the repair
-        circle and stay inside it until the repair is done.'
+        Get to
+        the repair bay. Stand in the repair circle until the repair is done.'
       objectReference: {fileID: 0}
     - target: {fileID: 2581202242398161771, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: stageTitle
@@ -207472,8 +207471,8 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2581202242398161771, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: completeText
-      value: 'The wiring holds. One thing left: the engine needs a reactor, and the
-        last reactor parts are in the ship graveyard.'
+      value: 'The wires are fixed. Last thing: the engine needs reactor parts. They
+        are in the ship graveyard.'
       objectReference: {fileID: 0}
     - target: {fileID: 2581202242398161771, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: isFinalStage
@@ -207605,8 +207604,8 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3491329004758415851, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: sideHint
-      value: Hold Q to steer the cable plug onto the socket, then press E to lift
-        the walkway into line.
+      value: Hold Q and move to push the plug into the socket. Press E to lift the
+        walkway.
       objectReference: {fileID: 0}
     - target: {fileID: 3938662732465954630, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_Enabled
@@ -207670,8 +207669,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4414456686315464600, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: sideHint
-      value: 'Cables slam down through the passage. Sparks warn you first: wait between
-        them, then move.'
+      value: Cables fall from above. Sparks show where. Wait, then run between them.
       objectReference: {fileID: 0}
     - target: {fileID: 4504029537328236496, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_IsActive
@@ -207747,7 +207745,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5041615670549399958, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: sideHint
-      value: Red markers show where debris will land. Run between the impacts.
+      value: Red marks show where rocks will land. Run between them.
       objectReference: {fileID: 0}
     - target: {fileID: 5065182939150779895, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_IsActive
@@ -207763,8 +207761,8 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5330555150488080756, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: sideHint
-      value: Press E so the bridge plate floats up, then press Q to freeze it level
-        with the deck and cross on it.
+      value: Press E to float the bridge plate up. Press Q to freeze it, then walk
+        across on it.
       objectReference: {fileID: 0}
     - target: {fileID: 5333834629734136773, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_IsActive
@@ -207772,7 +207770,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5463998310869103801, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: sideHint
-      value: Step into the finish beacon.
+      value: Step into the light beam to finish.
       objectReference: {fileID: 0}
     - target: {fileID: 5498324276967176729, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_LocalPosition.x
@@ -207780,7 +207778,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5609265330922422209, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: sideHint
-      value: Jump the sill and the gap behind it. The engine stays in your hands.
+      value: Jump the ledge and the gap. You keep the core.
       objectReference: {fileID: 0}
     - target: {fileID: 5669705568211293510, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_IsActive
@@ -207872,11 +207870,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6088319591238255391, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: sideHint
-      value: Red markers show where debris will land. Run between the impacts.
+      value: Red marks show where rocks will land. Run between them.
       objectReference: {fileID: 0}
     - target: {fileID: 6263975928579511040, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: sideHint
-      value: Slip between the spinning shards.
+      value: Go between the spinning blades.
       objectReference: {fileID: 0}
     - target: {fileID: 6424011701218175368, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_IsActive
@@ -208064,11 +208062,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8061757314314616415, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: sideHint
-      value: Carry the engine back to the ship. Don't let it fall.
+      value: Take the core back to the ship. Don't drop it!
       objectReference: {fileID: 0}
     - target: {fileID: 8227795328629011400, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: sideHint
-      value: Step onto the ferry. Hold Q to steer it across, then press E to lift
+      value: Step on the ferry. Hold Q and move to push it across. Press E to lift
         it into the dock.
       objectReference: {fileID: 0}
     - target: {fileID: 8492148745535877026, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
@@ -208527,9 +208525,17 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3808788441892814619, guid: 4eb8c0aa3eb5ecd2182f9e93ae2bbc30, type: 3}
       propertyPath: sideHint
-      value: A reactor part is in this arena, and the Warden guards the way out.
-        Get close, face it and press Q to freeze it, then press E to flip gravity
-        while it's frozen. Three hits open the exit.
+      value: 'Beat the Warden to open the way.
+
+        1. Get close and look at
+        it.
+
+        2. Press Q to freeze it.
+
+        3. Quickly press E to hit
+        it.
+
+        Do this 3 times. A reactor part is in this arena too.'
       objectReference: {fileID: 0}
     - target: {fileID: 4363779535836769296, guid: 4eb8c0aa3eb5ecd2182f9e93ae2bbc30, type: 3}
       propertyPath: m_IsActive
@@ -208541,12 +208547,12 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5213116253278135233, guid: 4eb8c0aa3eb5ecd2182f9e93ae2bbc30, type: 3}
       propertyPath: introText
-      value: 'Three reactor parts are waiting in the old reactor hall. They''re the
-        last thing we need to fix our engine.
+      value: 'The last 3 reactor parts are here. A big robot, the Warden, guards
+        them.
 
 
-        Find all three, fit them
-        into the hub, then run for the launch pad before the reactor overloads.'
+        Beat the Warden: press Q to freeze it, then E to hit it.
+        Find the 3 parts, put them in the hub, then run to the launch pad.'
       objectReference: {fileID: 0}
     - target: {fileID: 5213116253278135233, guid: 4eb8c0aa3eb5ecd2182f9e93ae2bbc30, type: 3}
       propertyPath: m_Enabled
@@ -208558,11 +208564,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5213116253278135233, guid: 4eb8c0aa3eb5ecd2182f9e93ae2bbc30, type: 3}
       propertyPath: completeText
-      value: 'The reactor roars to life. The engine is finally ONLINE, and the ship
-        is away.
+      value: 'The reactor is working. The engine is ONLINE, and the ship is flying
+        again.
 
 
-        The way home is open... for now.'
+        We''re going home... for now.'
       objectReference: {fileID: 0}
     - target: {fileID: 5213116253278135233, guid: 4eb8c0aa3eb5ecd2182f9e93ae2bbc30, type: 3}
       propertyPath: isFinalStage
@@ -208574,7 +208580,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5213116253278135233, guid: 4eb8c0aa3eb5ecd2182f9e93ae2bbc30, type: 3}
       propertyPath: objectiveText
-      value: Collect the 3 Reactor Parts
+      value: Beat the Warden
       objectReference: {fileID: 0}
     - target: {fileID: 5265092571853234850, guid: 4eb8c0aa3eb5ecd2182f9e93ae2bbc30, type: 3}
       propertyPath: field of view

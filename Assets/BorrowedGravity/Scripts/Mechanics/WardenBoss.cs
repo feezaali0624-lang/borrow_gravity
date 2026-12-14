@@ -88,6 +88,8 @@ namespace BorrowGravity
 
         int Tier => Mathf.Clamp(Hits, 0, StrikeInterval.Length - 1);
 
+        const string HowTo = "1. Get close and look at the Warden.\n2. Press Q to freeze it.\n3. Quickly press E to hit it.\n3 hits open the way.";
+
         void Update()
         {
             var sm = StageManager.Instance;
@@ -108,7 +110,8 @@ namespace BorrowGravity
                         phase = Phase.Fighting;
                         nextStrike = Time.time + 2f;
                         GameUI.ShowWarning(HudHazard.General, "THE WARDEN HAS WOKEN", 0f, 3f);
-                        // (no instruction pop-up: controls are taught once in Level 1)
+                        GameUI.ShowMessage("Look at the Warden and press Q to freeze it!", 4f);
+                        GameUI.SetSideHint("The Warden", HowTo);
                         Sfx.Play(SfxId.Boom, 0.9f);
                         CoopCamera.Shake(0.5f, 0.8f);
                         break;
@@ -118,7 +121,7 @@ namespace BorrowGravity
                 case Phase.Fighting:
                     if (shell.IsActive)
                     {
-                        if (!wasFrozen) GameUI.ShowMessage("It's frozen! A — change gravity now!", 3f);
+                        if (!wasFrozen) GameUI.ShowMessage("It's frozen! Press E now to hit it!", 3f);
                         wasFrozen = true;
                         break; // a frozen Warden doesn't attack
                     }
@@ -134,6 +137,7 @@ namespace BorrowGravity
                         shell.enabled = true;
                         nextStrike = Time.time + 1f;
                         nextTile = Time.time + TileInterval;
+                        GameUI.ShowMessage("It's moving again. Press Q to freeze it!", 3f);
                     }
                     break;
 
@@ -251,9 +255,9 @@ namespace BorrowGravity
             else if (Hits == 1)
             {
                 if (sweepArm != null) sweepArm.SetActive(true);
-                GameUI.ShowWarning(HudHazard.Electric, "HIT! Now jump its sweeping beam", 0f, 3f);
+                GameUI.ShowWarning(HudHazard.Electric, "HIT! 2 more. Jump over its beam!", 0f, 3f);
             }
-            else GameUI.ShowWarning(HudHazard.BridgeCrack, "ONE MORE! The floor is failing", 0f, 3f);
+            else GameUI.ShowWarning(HudHazard.BridgeCrack, "ONE MORE HIT! The floor is breaking!", 0f, 3f);
         }
 
         /// <summary>Knocked out of the arena, but still flying: the exit opens and it hunts the team along the route.</summary>
@@ -288,7 +292,8 @@ namespace BorrowGravity
             wasFrozen = false;
             nextStrike = Time.time + 2.5f;
             GameUI.ShowWarning(HudHazard.General, "LAST STAND — TWO MORE HITS", 0f, 4f);
-            // (no instruction pop-up: controls are taught once in Level 1)
+            GameUI.ShowMessage("Freeze it with Q, then hit it with E!", 4f);
+            GameUI.SetSideHint("Last Stand", "The Warden is back!\n1. Look at it.\n2. Press Q to freeze it.\n3. Quickly press E to hit it.\n2 more hits.");
             Sfx.Play(SfxId.Boom, 0.9f);
             CoopCamera.Shake(0.6f, 0.8f);
         }
