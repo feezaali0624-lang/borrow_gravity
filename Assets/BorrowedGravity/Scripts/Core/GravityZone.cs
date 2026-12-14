@@ -232,14 +232,14 @@ namespace BorrowGravity
         {
             switch (m)
             {
-                case GravityMode.Down: return new Color(0.42f, 0.62f, 0.86f);
-                case GravityMode.Up: return new Color(0.9f, 0.6f, 0.34f);
-                case GravityMode.Zero: return new Color(0.78f, 0.5f, 0.82f);
+                case GravityMode.Down: return new Color(0.3f, 0.65f, 1f);
+                case GravityMode.Up: return new Color(1f, 0.55f, 0.2f);
+                case GravityMode.Zero: return new Color(1f, 0.3f, 0.85f);
                 case GravityMode.Forward:
-                case GravityMode.Back: return new Color(0.45f, 0.82f, 0.6f);
+                case GravityMode.Back: return new Color(0.35f, 1f, 0.55f);
                 case GravityMode.Left:
-                case GravityMode.Right: return new Color(0.9f, 0.82f, 0.45f);
-                default: return new Color(0.45f, 0.82f, 0.85f);
+                case GravityMode.Right: return new Color(1f, 0.9f, 0.3f);
+                default: return new Color(0.3f, 1f, 1f);
             }
         }
 
@@ -262,7 +262,7 @@ namespace BorrowGravity
         void ApplyFeedback()
         {
             Color c = ColorFor(mode);
-            float intensity = IsHighlighted ? 2.2f : 1.1f;
+            float intensity = IsHighlighted ? 4f : 2.2f;
             if (indicatorMats != null)
                 foreach (var m in indicatorMats)
                 {
@@ -272,9 +272,9 @@ namespace BorrowGravity
             if (outline != null)
             {
                 var oc = c;
-                oc.a = IsHighlighted ? 0.8f : (controllable ? 0.3f : 0.18f);
+                oc.a = IsHighlighted ? 0.95f : (controllable ? 0.45f : 0.3f);
                 outline.startColor = outline.endColor = oc;
-                outline.widthMultiplier = IsHighlighted ? 0.09f : 0.04f;
+                outline.widthMultiplier = IsHighlighted ? 0.12f : 0.06f;
             }
         }
 
