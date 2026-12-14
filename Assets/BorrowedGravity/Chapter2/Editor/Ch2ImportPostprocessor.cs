@@ -42,7 +42,9 @@ namespace BorrowGravity.Chapter2.EditorTools
             {
                 mi.animationType = ModelImporterAnimationType.None;
                 mi.importAnimation = false;
-                mi.isReadable = assetPath.EndsWith("/Ch2_Gameplay_Markers.fbx", System.StringComparison.Ordinal);
+                // markers are read at build time; robot meshes are read at run time (outline shell and break-apart on death)
+                mi.isReadable = assetPath.EndsWith("/Ch2_Gameplay_Markers.fbx", System.StringComparison.Ordinal)
+                    || assetPath.EndsWith("/Ch2_Enemies_Pickups.fbx", System.StringComparison.Ordinal);
                 mi.meshCompression = ModelImporterMeshCompression.Off;
                 mi.importNormals = ModelImporterNormals.Import; // keep the flat-shaded low-poly look
             }

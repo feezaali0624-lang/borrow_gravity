@@ -9,7 +9,7 @@ namespace BorrowGravity.Chapter2
     /// </summary>
     public static class Ch2Fx
     {
-        static Texture2D soft, streak;
+        static Texture2D soft, streak, sharp;
         static Material additive;
 
         /// <summary>Round soft dot, used for flashes, glows and sparks.</summary>
@@ -30,6 +30,28 @@ namespace BorrowGravity.Chapter2
                 }
                 soft.Apply();
                 return soft;
+            }
+        }
+
+        /// <summary>Hard-edged bar for the bright core of a bolt: crisp sides, short tapered ends.</summary>
+        public static Texture2D Sharp
+        {
+            get
+            {
+                if (sharp != null) return sharp;
+                const int w = 64, h = 32;
+                sharp = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+                for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float v = Mathf.Abs((y + 0.5f) / h * 2f - 1f);
+                    float u = Mathf.Abs((x + 0.5f) / w * 2f - 1f);
+                    float body = 1f - Mathf.SmoothStep(0.55f, 0.75f, v);
+                    float ends = Mathf.Clamp01((1f - u) / 0.15f);
+                    sharp.SetPixel(x, y, new Color(1f, 1f, 1f, body * ends));
+                }
+                sharp.Apply();
+                return sharp;
             }
         }
 
@@ -321,8 +343,9 @@ namespace BorrowGravity.Chapter2
             this.onArrive = onArrive; this.ignore = ignore;
             dir = (to - from).normalized;
             total = Vector3.Distance(from, to);
-            core = Line("Core", Ch2Fx.Glow(Ch2Fx.Streak, Color.Lerp(color, Color.white, 0.55f), 4f), width);
-            halo = Line("Halo", Ch2Fx.Glow(Ch2Fx.Streak, color, 1.6f), width * 4.5f);
+            // crisp: a hard-edged white-hot core and a thin, faint halo (a wide soft one read as blurry)
+            core = Line("Core", Ch2Fx.Glow(Ch2Fx.Sharp, Color.Lerp(color, Color.white, 0.7f), 5f), width);
+            halo = Line("Halo", Ch2Fx.Glow(Ch2Fx.Streak, color, 1.1f), width * 2.4f);
             glow = gameObject.AddComponent<Light>();
             glow.type = LightType.Point;
             glow.color = color;
@@ -366,7 +389,7 @@ namespace BorrowGravity.Chapter2
                 travelled += speed * Time.deltaTime;
                 float left = Mathf.Clamp01((total - (travelled - length)) / length);
                 core.widthMultiplier = width * left;
-                halo.widthMultiplier = width * 4.5f * left;
+                halo.widthMultiplier = width * 2.4f * left;
                 glow.intensity = 2.2f * left;
                 Place();
                 if (left <= 0f) Destroy(gameObject);

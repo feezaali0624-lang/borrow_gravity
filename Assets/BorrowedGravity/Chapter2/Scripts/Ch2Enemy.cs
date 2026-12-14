@@ -126,7 +126,117 @@ namespace BorrowGravity.Chapter2
                 renderer.SetPropertyBlock(color);
                 beacon = light.transform;
             }
+            MakeReadable();
         }
+
+        // ---- readability: robots must pop out of the station, never blend into it ----
+        static readonly System.Collections.Generic.Dictionary<Material, Material> readable = new System.Collections.Generic.Dictionary<Material, Material>();
+        static Material outline, outlineCool;
+
+        static Material OutlineMaterial(string name, Color color)
+        {
+            var m = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = name, hideFlags = HideFlags.HideAndDontSave };
+            m.SetColor("_BaseColor", color);
+            m.SetFloat("_Cull", 1f); // front faces culled: only the shell's rim shows around the body
+            return m;
+        }
+
+        /// <summary>
+        /// The rusty brown bodies vanished against the dark station. Every robot gets a brighter, slightly
+        /// self-lit body, hot red eyes and a thin glowing red outline, so it reads as an enemy at any distance.
+        /// </summary>
+        void MakeReadable()
+        {
+            if (outline == null)
+            {
+                outline = OutlineMaterial("Robot outline", new Color(1f, 0.22f, 0.12f));
+                outlineCool = OutlineMaterial("Robot outline (cyan)", new Color(0.35f, 1f, 1f));
+            }
+            // the Engine Core is lit red, so a red rim would vanish there: its robots get a cyan one
+            var rim = Encounter == 5 ? outlineCool : outline;
+            foreach (var r in rends)
+            {
+                if (!(r is MeshRenderer) || !r.enabled || r.transform == beacon) continue;
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var m = mats[i];
+                    if (m == null || !m.HasProperty("_BaseColor")) continue;
+                    if (!readable.TryGetValue(m, out var copy))
+                    {
+                        copy = new Material(m) { name = m.name + " (readable)", hideFlags = HideFlags.HideAndDontSave };
+                        Color c = m.GetColor("_BaseColor");
+                        bool eye = m.name.Contains("Eye") || m.name.Contains("Optic");
+                        Color body = eye ? c : m.name.Contains("Rust") ? Color.Lerp(c, new Color(1f, 0.42f, 0.12f), 0.65f) : Color.Lerp(c, Color.white, 0.15f);
+                        copy.SetColor("_BaseColor", body);
+                        copy.EnableKeyword("_EMISSION");
+                        copy.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                        copy.SetColor("_EmissionColor", eye ? new Color(1f, 0.15f, 0.06f) * 4f : body * 0.28f);
+                        readable[m] = copy;
+                    }
+                    mats[i] = copy;
+                }
+                r.sharedMaterials = mats;
+
+                var filter = r.GetComponent<MeshFilter>();
+                if (filter == null || filter.sharedMesh == null) continue;
+                var shell = new GameObject("__Outline");
+                shell.transform.SetParent(r.transform, false);
+                Mesh shellMesh = filter.sharedMesh;
+                if (filter.sharedMesh.isReadable)
+                {
+                    if (!hulls.TryGetValue(filter.sharedMesh, out shellMesh)) hulls[filter.sharedMesh] = shellMesh = Hull(filter.sharedMesh, r.transform.lossyScale);
+                }
+                else
+                {
+                    // fallback shell: the same mesh grown ~2.5 cm on every side around its own centre
+                    var mb = filter.sharedMesh.bounds;
+                    var lossy = r.transform.lossyScale;
+                    Vector3 k = new Vector3(Grow(mb.size.x * Mathf.Abs(lossy.x)), Grow(mb.size.y * Mathf.Abs(lossy.y)), Grow(mb.size.z * Mathf.Abs(lossy.z)));
+                    shell.transform.localScale = k;
+                    shell.transform.localPosition = mb.center - Vector3.Scale(mb.center, k);
+                }
+                shell.AddComponent<MeshFilter>().sharedMesh = shellMesh;
+                var sr = shell.AddComponent<MeshRenderer>();
+                var shellMats = new Material[filter.sharedMesh.subMeshCount];
+                for (int i = 0; i < shellMats.Length; i++) shellMats[i] = rim;
+                sr.sharedMaterials = shellMats;
+                sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                sr.receiveShadows = false;
+                outlines.Add(sr);
+            }
+        }
+
+        readonly System.Collections.Generic.List<MeshRenderer> outlines = new System.Collections.Generic.List<MeshRenderer>();
+
+        static readonly System.Collections.Generic.Dictionary<Mesh, Mesh> hulls = new System.Collections.Generic.Dictionary<Mesh, Mesh>();
+
+        /// <summary>The mesh pushed out along its welded normals by ~3 cm in world terms.</summary>
+        static Mesh Hull(Mesh source, Vector3 lossy)
+        {
+            var v = source.vertices;
+            var n = source.normals;
+            var smooth = new System.Collections.Generic.Dictionary<Vector3Int, Vector3>();
+            Vector3Int Key(Vector3 p) => new Vector3Int(Mathf.RoundToInt(p.x * 1000f), Mathf.RoundToInt(p.y * 1000f), Mathf.RoundToInt(p.z * 1000f));
+            for (int i = 0; i < v.Length; i++)
+            {
+                var key = Key(v[i]);
+                smooth.TryGetValue(key, out var acc);
+                smooth[key] = acc + (i < n.Length ? n[i] : Vector3.zero);
+            }
+            float scale = Mathf.Max(0.0001f, (Mathf.Abs(lossy.x) + Mathf.Abs(lossy.y) + Mathf.Abs(lossy.z)) / 3f);
+            float push = 0.03f / scale;
+            var outV = new Vector3[v.Length];
+            for (int i = 0; i < v.Length; i++) outV[i] = v[i] + smooth[Key(v[i])].normalized * push;
+            var mesh = new Mesh { name = source.name + " hull", indexFormat = source.indexFormat, hideFlags = HideFlags.HideAndDontSave };
+            mesh.vertices = outV;
+            mesh.subMeshCount = source.subMeshCount;
+            for (int s = 0; s < source.subMeshCount; s++) mesh.SetTriangles(source.GetTriangles(s), s);
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        static float Grow(float worldSize) => Mathf.Min(1.35f, 1f + 0.05f / Mathf.Max(worldSize, 0.05f));
 
         void Awake()
         {
@@ -190,6 +300,7 @@ namespace BorrowGravity.Chapter2
                 exploded = true;
                 Vector3 c = BodyCenter;
                 float size = IsCaptain ? 2.2f : boss ? 1.6f : drone ? 0.8f : 1.1f;
+                foreach (var o in outlines) if (o != null) o.enabled = false;
                 Ch2Shatter.Break(rends, c, IsCaptain ? 9f : 6.5f);
                 foreach (var r in rends) if (r != null) r.enabled = false;
                 if (beacon != null) beacon.gameObject.SetActive(false);
@@ -399,7 +510,7 @@ namespace BorrowGravity.Chapter2
             var me = transform;
             var who = target;
             var owner = station;
-            Ch2Fx.Bolt(muzzlePos, aimPoint, BoltColor, IsCaptain ? 34f : 40f, IsCaptain ? 1.6f : 1.1f, IsCaptain ? 0.11f : 0.075f,
+            Ch2Fx.Bolt(muzzlePos, aimPoint, BoltColor, IsCaptain ? 52f : 60f, IsCaptain ? 1.6f : 1.1f, IsCaptain ? 0.11f : 0.075f,
                 (hit, at) =>
                 {
                     if (hit == null) return;

@@ -43,13 +43,13 @@ namespace BorrowGravity.Chapter2
         {
             foreach (var light in FindObjectsByType<Light>(FindObjectsSortMode.None))
             {
-                if (light.type == LightType.Directional) { sun = light; sun.intensity = 0.36f; continue; }
+                if (light.type == LightType.Directional) { sun = light; sun.intensity = 1.05f; continue; }
                 if (!light.name.StartsWith("RouteLight")) continue;
                 int zone = ZoneAt(light.transform.position.x);
                 bool accent = Mathf.RoundToInt(light.transform.position.x / 9f) % 2 != 0;
                 light.color = accent ? Color.Lerp(Key[zone], Accent[zone], 0.6f) : Key[zone];
-                light.intensity = 4.3f;
-                light.range = 13f;
+                light.intensity = 6f;
+                light.range = 16f;
                 light.shadows = LightShadows.None;
                 light.shadowStrength = 0.85f;
                 routeLights.Add(light);
@@ -75,13 +75,13 @@ namespace BorrowGravity.Chapter2
                 vignette.smoothness.Override(0.45f);
                 if (!profile.TryGet(out grade)) grade = profile.Add<ColorAdjustments>(true);
                 grade.active = true;
-                grade.postExposure.Override(0.32f);
-                grade.contrast.Override(24f);
-                grade.saturation.Override(18f);
+                grade.postExposure.Override(0.55f);
+                grade.contrast.Override(12f);
+                grade.saturation.Override(20f);
                 grade.colorFilter.overrideState = true;
             }
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientGroundColor = new Color(0.02f, 0.02f, 0.035f);
+            RenderSettings.ambientGroundColor = new Color(0.16f, 0.16f, 0.2f);
             Apply(1f);
         }
 
@@ -130,7 +130,7 @@ namespace BorrowGravity.Chapter2
                     {
                         dim = new Material(m) { name = m.name + " (dimmed)" };
                         Color c = m.GetColor("_BaseColor");
-                        float k = 0.5f / Luma(c);
+                        float k = 0.7f / Luma(c);
                         dim.SetColor("_BaseColor", new Color(c.r * k, c.g * k, c.b * k, c.a));
                         if (dim.HasProperty("_Smoothness")) dim.SetFloat("_Smoothness", Mathf.Max(dim.GetFloat("_Smoothness"), 0.45f));
                         if (dim.HasProperty("_Metallic")) dim.SetFloat("_Metallic", Mathf.Max(dim.GetFloat("_Metallic"), 0.25f));
@@ -180,7 +180,7 @@ namespace BorrowGravity.Chapter2
                     allOn = false;
                     // slow emergency pulse
                     light.color = Emergency;
-                    light.intensity = intensity * (0.32f + 0.12f * Mathf.Sin(t * 2.4f + light.transform.position.x * 0.3f));
+                    light.intensity = intensity * (0.45f + 0.12f * Mathf.Sin(t * 2.4f + light.transform.position.x * 0.3f));
                     continue;
                 }
                 // a few flickers, then steady
@@ -220,10 +220,10 @@ namespace BorrowGravity.Chapter2
                 float p = BayPower;
                 key = Color.Lerp(Emergency, Key[0], p);
                 accent = Color.Lerp(Emergency * 0.6f, Accent[0], p);
-                level = Mathf.Lerp(0.45f, 1f, p);
+                level = Mathf.Lerp(0.55f, 1f, p);
             }
-            ambientSky = Color.Lerp(ambientSky, key * 0.38f * level, blend);
-            ambientEquator = Color.Lerp(ambientEquator, Color.Lerp(key, accent, 0.4f) * 0.2f * level, blend);
+            ambientSky = Color.Lerp(ambientSky, (key * 0.62f + new Color(0.18f, 0.18f, 0.2f)) * level, blend);
+            ambientEquator = Color.Lerp(ambientEquator, (Color.Lerp(key, accent, 0.4f) * 0.42f + new Color(0.12f, 0.12f, 0.14f)) * level, blend);
             RenderSettings.ambientSkyColor = ambientSky;
             RenderSettings.ambientEquatorColor = ambientEquator;
             if (grade != null)

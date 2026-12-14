@@ -29,6 +29,9 @@ namespace BorrowGravity
         HudObjective objective = HudObjective.ReachStation;
         string objectiveText = "";
         string sectionTitle = "";
+        string sideTitle, sideText;
+        float sideSince;
+        StageManager sideStage;
         float sectionUntil;
         bool showHelp = false;
 
@@ -87,6 +90,28 @@ namespace BorrowGravity
             if (instance == null) return;
             instance.objective = o;
             instance.objectiveText = ControlWords.Instruction(text);
+        }
+
+        /// <summary>The hint for the hurdle the player is at: a small box on the right (under the pause button) that stays
+        /// until the next hurdle replaces it or the level changes. Pop-ups that come and go use the top centre.</summary>
+        public static void SetSideHint(string title, string text)
+        {
+            if (instance == null) return;
+            instance.sideTitle = CleanTitle(title);
+            instance.sideText = ControlWords.Instruction(text);
+            instance.sideSince = Time.time;
+            instance.sideStage = StageManager.Instance;
+        }
+
+        public static void ClearSideHint() { if (instance != null) instance.sideText = null; }
+
+        static string CleanTitle(string t)
+        {
+            if (string.IsNullOrEmpty(t)) return "";
+            t = System.Text.RegularExpressions.Regex.Replace(t, @"^\s*\d+(\.\d+)?\s*", "");
+            int dash = t.IndexOf('—');
+            if (dash > 0) t = t.Substring(0, dash);
+            return t.Trim();
         }
 
         public static void SetSection(string title)
@@ -165,13 +190,38 @@ namespace BorrowGravity
             DrawObjective(w, sm);
             int parts = NetSession.IsClient ? NetHud.partsMask : PartsMask();
             if ((parts & HuntFlag) != 0) DrawParts(w, parts & 15);
+            if (ReactorHub.Instance != null && sm != null && sm.State == StageState.Playing) DrawReactorParts(w);
             DrawEngine(w, h);
             DrawMessages(w, h);
             DrawWarning(w);
             DrawAutoZoneWarning(w);
             DrawCheckpoint(w);
             DrawCountdown(w);
+            DrawSideHint(w, sm);
             DrawHelp(w, h, sm);
+        }
+
+        void DrawSideHint(float w, StageManager sm)
+        {
+            if (sm == null || sm.State != StageState.Playing) return;
+            if (string.IsNullOrEmpty(sideText) && sideStage == sm) return;
+            if (sideStage != sm)
+            {
+                // a new level: the old hurdle's hint is gone, and the level's own first tip takes its place
+                int n = Mathf.Clamp(sm.stageNumber, 1, StartTips.Length);
+                sideTitle = "How to play"; sideText = ControlWords.Instruction(StartTips[n - 1]);
+                sideStage = sm; sideSince = Time.time;
+            }
+            float a = Mathf.Clamp01((Time.time - sideSince) / 0.3f);
+            float width = leftPanel.width > 0f ? leftPanel.width : (w < 1150f ? 260f : 300f);
+            var pause = PauseButtonRect(w);
+            var body = UIKit.Style(UIKit.Face.Body, width > 280f ? 14 : 12, MenuStyle.White(a), TextAnchor.UpperLeft, true);
+            float textH = body.CalcHeight(new GUIContent(sideText), width - 28f);
+            var r = new Rect(w - 18f - width, pause.yMax + 10f, width, textH + 44f);
+            MenuStyle.Glass(r, alpha: a);
+            MenuStyle.Text(new Rect(r.x + 14f, r.y + 10f, r.width - 28f, 14f), string.IsNullOrEmpty(sideTitle) ? "HINT" : "HINT  ·  " + sideTitle.ToUpperInvariant(),
+                UIKit.Face.Heavy, 10, MenuStyle.Kicker, 0.08f, TextAnchor.UpperLeft);
+            UIKit.Text(new Rect(r.x + 14f, r.y + 30f, r.width - 28f, textH + 4f), sideText, body);
         }
 
         float slot;
@@ -371,6 +421,7 @@ namespace BorrowGravity
             if (player == null) return;
             float width = Mathf.Min(w - 80f, w < 1150f ? 274f : 320f);
             var card = new Rect(18f, 18f, width, 104f);
+            leftPanel = card;
             MenuStyle.Glass(card);
             var badge = new Rect(card.x + 16f, card.y + 18f, 38f, 38f);
             MenuStyle.Badge(badge);
@@ -407,8 +458,12 @@ namespace BorrowGravity
             MenuStyle.Progress(new Rect(row.x, row.yMax + 2f, row.width, 4f), fraction);
         }
 
+        /// <summary>The player panel at the top left this frame (the mission card sits under it); zero when none.</summary>
+        Rect leftPanel;
+
         void DrawPanels(float w)
         {
+            leftPanel = Rect.zero;
             if (GameFlow.Solo && !NetSession.Online)
             {
                 DrawSoloPowers(w);
@@ -424,6 +479,7 @@ namespace BorrowGravity
                 if (string.IsNullOrEmpty(info.role)) continue;
                 bool right = n == 1;
                 var rect = new Rect(right ? w - 18f - width : 18f, 14f, width, 92f);
+                if (!right) leftPanel = rect;
                 PowerPanel(rect, GameFlow.Letter(i), info.role, info.fill, info.active,
                     ControlWords.PanelLine(info.line1), ControlWords.PanelLine(info.line2), right);
                 n++;
@@ -443,7 +499,9 @@ namespace BorrowGravity
             if (string.IsNullOrEmpty(text)) return;
             bool sectionOn = Time.time < sectionUntil && !string.IsNullOrEmpty(sectionTitle);
             float maxWidth = w < 1150f ? 360f : 460f;
-            var r = Banner(w, maxWidth, 64f, sectionOn ? 24f : 0f);
+            // the mission card hangs under the player panel on the left, same width; the centre column stays for alerts
+            var r = leftPanel.width > 0f ? new Rect(leftPanel.x, leftPanel.yMax + 8f, leftPanel.width, 64f)
+                                         : Banner(w, maxWidth, 64f, sectionOn ? 24f : 0f);
             MenuStyle.Glass(r);
             MenuStyle.Text(new Rect(r.x, r.y + 11f, r.width, 14f), StageShortTitle(sm.stageTitle).ToUpperInvariant(),
                 UIKit.Face.Heavy, r.width > 300f ? 12 : 10, MenuStyle.Kicker, 0.08f);
@@ -554,6 +612,24 @@ namespace BorrowGravity
             }
         }
 
+        /// <summary>Level 7 tracker, always on screen: how many reactor parts you have and how many are in the hub.</summary>
+        void DrawReactorParts(float w)
+        {
+            var hub = ReactorHub.Instance;
+            int fitted = hub.Count, held = ReactorPart.CarriedParts.Count, found = fitted + held;
+            var r = Banner(w, 380f, 40f);
+            MenuStyle.Glass(r);
+            string label = found < 3 ? "REACTOR PARTS  " + found + " / 3" : fitted < 3 ? "ALL 3 FOUND · GO TO THE HUB" : "ENGINE ONLINE";
+            MenuStyle.Text(new Rect(r.x + 19f, r.y, r.width - 150f, r.height), label, UIKit.Face.Heavy, 11, 1f, 0.065f, TextAnchor.MiddleLeft);
+            for (int i = 0; i < 3; i++)
+            {
+                var pip = new Rect(r.xMax - 130f + i * 38f, r.center.y - 5f, 28f, 10f);
+                if (i < fitted) UIKit.Fill(pip, MenuStyle.Teal);
+                else if (i < found) UIKit.Fill(pip, new Color(1f, 0.84f, 0.62f));
+                else MenuStyle.Box(pip, MenuStyle.W50, 1f, 2f);
+            }
+        }
+
         const int HuntFlag = 128;
 
         /// <summary>Two bits per half (A low, B high): 0 none, 1 waiting, 2 held, 3 installed. In a parts hunt: the flag + the count.</summary>
@@ -575,8 +651,7 @@ namespace BorrowGravity
             float a = Fade(message);
             if (a > 0f)
             {
-                float width = Mathf.Min(w - 36f, 610f);
-                var status = new Rect((w - width) * 0.5f, h * 0.83f, width, 49f);
+                var status = Banner(w, 610f, 49f);   // short pop-ups sit at the top centre
                 MenuStyle.Glass(status, alpha: a);
                 UIKit.Text(status, message.text, UIKit.Style(UIKit.Face.Heavy, 17, MenuStyle.White(a), TextAnchor.MiddleCenter, true));
             }
@@ -714,15 +789,27 @@ namespace BorrowGravity
             }
         }
 
+        // the first tip of each level, in the hint box until the first hurdle replaces it
+        static readonly string[] StartTips =
+        {
+            "Move and jump to the right. Press E to change gravity. Look at a loose thing and press Q to freeze it.",
+            "Reach the vault at the end. Press E to change gravity, Q to freeze things. Hold Q and move to push them.",
+            "Carry the core back to the ship. The station is falling apart, so keep moving!",
+            "The ship is at the far end. Carry the core and keep moving. Press E to change gravity, Q to freeze things. Hints show up here as you go.",
+            "Reach the repair bay at the end. Watch your timing on every jump.",
+            "Cross the cranes. Look at a swinging seat and press Q to freeze it. Press E to flip gravity.",
+            "Find the 3 glowing reactor parts (look for the light beams). Walk into one to pick it up. The first one is in this arena.\nThe Warden guards it. To beat it: look at it, press Q to freeze it, then quickly press E to hit it.",
+        };
+
         static readonly string[] StageHints =
         {
-            "Learn to bend gravity and freeze objects.",
-            "Flip the station, find the engine.",
-            "Carry the engine home — fast.",
-            "Cross the eclipse before the light goes out.",
-            "Use both powers to repair the ship.",   // Stage 5
-            "Swing through the wrecks. Freeze a seat to steady your landing.",
-            "Freeze it. Flip gravity. Then run."
+            "Our engine is dead. Reach the station.",
+            "Find the engine core.",
+            "Get the core back to the ship — fast.",
+            "Reach the ship before the light goes out.",
+            "Fix the engine's wiring in the repair bay.",   // Stage 5
+            "Cross the graveyard to the reactor parts.",
+            "Beat the Warden. Fit the reactor parts."
         };
 
         void DrawIntro(float w, float h, StageManager sm)
@@ -751,7 +838,7 @@ namespace BorrowGravity
 
         static string IntroText(StageManager sm)
         {
-            if (!GameFlow.Solo) return sm.introText;
+            if (!GameFlow.Solo || sm.stageNumber <= 7) return ControlWords.Instruction(sm.introText);
             string text;
             switch (sm.stageNumber)
             {
@@ -786,13 +873,13 @@ namespace BorrowGravity
         // the mission banner when a stage starts: what to do, in one line
         static readonly (string title, string line)[] Missions =
         {
-            ("REACH THE STATION", "Cross the shattered orbit and step into the beacon at the station airlock."),
-            ("FIND THE ENGINE VAULT", "Make it through the upside-down station — the vault waits at the far end."),
-            ("GET BACK TO THE SHIP", "The station is falling apart. Carry the engine home before it's gone."),
-            ("CROSS THE EVENT HORIZON", "The eclipse is bending gravity. Cross the wreckage before the light goes out."),
-            ("REPAIR THE SHIP", "Bend gravity and freeze machinery to finish the repair."),   // Stage 5
-            ("CROSS THE SHIP GRAVEYARD", "Ride the wreck cranes to the far dock. Something in here is awake."),
-            ("DESTROY THE WARDEN", "Freeze the Warden and flip gravity while it's frozen. Three hits, then run for the ship."),
+            ("REACH THE STATION", "Our engine is dead. The station ahead has what we need to fix it. Cross the wreckage to its airlock."),
+            ("FIND THE ENGINE CORE", "We need the station's engine core to fix our engine. It's locked in the vault at the far end."),
+            ("GET THE CORE TO THE SHIP", "The station is collapsing. Carry the core back before it's gone."),
+            ("REACH THE SHIP", "The ship drifted into a dead star's shadow. Cross it before the light goes out."),
+            ("FIX THE WIRING", "We need new wiring to fix our engine. Reach the repair bay and stay in the circle until it's done."),   // Stage 5
+            ("CROSS THE SHIP GRAVEYARD", "We need reactor parts to fix our engine. They're past this graveyard of dead ships."),
+            ("ENGINE ONLINE", "Pick up 3 reactor parts, put them in the hub by the ship, then run to the launch pad. Beat the Warden with Q, then E."),
         };
 
         void DrawMission(float w, float h, StageManager sm)

@@ -12,7 +12,7 @@ namespace BorrowGravity
     public class VirtualControls : MonoBehaviour
     {
         /// <summary>On-screen controls: shown on phones and in the editor, hidden in PC builds (keyboard play); J toggles.</summary>
-        const string VisibilityKey = "bg_touch_controls";
+        const string VisibilityKey = "bg_touch_controls_v2"; // v2: off by default on PC/editor (old saved "on" ignored)
         static bool visible = true;
         public static bool Visible
         {
@@ -26,7 +26,7 @@ namespace BorrowGravity
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => visible = PlayerPrefs.GetInt(VisibilityKey, Application.isMobilePlatform || Application.isEditor ? 1 : 0) != 0;
+        static void ResetStatics() => visible = PlayerPrefs.GetInt(VisibilityKey, Application.isMobilePlatform ? 1 : 0) != 0;
 
         public HudIcons icons;
         public float stickRadius = 70f;

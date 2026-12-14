@@ -20,13 +20,13 @@ namespace BorrowGravity
 
         static readonly (string name, string hint, int diff)[] Stages =
         {
-            ("1 · Shattered Orbit", "Learn to bend gravity and freeze objects.", 1),
-            ("2 · Upside-Down Station", "Flip the station, find the engine.", 2),
-            ("3 · Collapsing Return", "Carry the engine home — fast.", 3),
-            ("4 · Event Horizon", "Cross the eclipse before the light goes out.", 4),
-            ("5 · Final Repair", "Combine both powers to repair the ship.", 5),
-            ("6 · Ship Graveyard", "Ride the salvage cranes past the dead fleet.", 6),
-            ("7 · The Warden", "Find the 10 engine parts. It will hunt you.", 7),
+            ("1 · The Wreck Field", "Our engine is dead. Reach the station.", 1),
+            ("2 · The Broken Station", "Find the engine core.", 2),
+            ("3 · The Collapse", "Get the core back to the ship — fast.", 3),
+            ("4 · Event Horizon", "Reach the ship before the light goes out.", 4),
+            ("5 · The Repair Bay", "Fix the engine's wiring.", 5),
+            ("6 · Ship Graveyard", "Cross the graveyard to the reactor parts.", 6),
+            ("7 · Engine Online", "Beat the Warden. Fit the reactor parts. Start the engine.", 7),
         };
         int row, chapter;
         bool quitSelected;
@@ -113,7 +113,6 @@ namespace BorrowGravity
 
         // ---------- splash: the title on black once per launch, before the menu ----------
 
-        const float SplashSeconds = 3.2f;
         static bool splashDone;
         float splashStart = -1f;
 
@@ -131,19 +130,50 @@ namespace BorrowGravity
             bool skip = t > 0.4f && ((Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame)
                         || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
                         || (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame));
-            if (t >= SplashSeconds || skip) { splashDone = true; introFade = 1f; return false; }
+            // a key or tap during the studio card jumps to the title; during the title it opens the menu
+            if (skip && t < LogoSeconds) { splashStart = Time.unscaledTime - LogoSeconds; return true; }
+            if (t >= LogoSeconds + TitleSeconds || skip) { splashDone = true; introFade = 1f; return false; }
             return true;
         }
+
+        // the opening: studio card (as supplied, on black), then the game's title over the orbit art, then the menu
+        const float LogoSeconds = 3.4f, TitleSeconds = 3.2f;
+        static Texture2D studioLogo;
 
         void DrawSplash(float w, float h)
         {
             float t = Time.unscaledTime - splashStart;
-            float a = Mathf.Clamp01(t / 0.8f) * Mathf.Clamp01((SplashSeconds - t) / 0.6f);
-            UIKit.Fill(new Rect(0, 0, w, h), new Color(0.03f, 0.08f, 0.14f));
-            int size = Mathf.RoundToInt(Mathf.Min(w * 0.12f, 96f));
+            if (t < LogoSeconds)
+            {
+                float a = Mathf.Clamp01(t / 0.8f) * Mathf.Clamp01((LogoSeconds - t) / 0.7f);
+                UIKit.Fill(new Rect(0, 0, w, h), Color.black);
+                if (studioLogo == null) studioLogo = Resources.Load<Texture2D>("Splash/StudioLogo");
+                if (studioLogo != null && Event.current.type == EventType.Repaint)
+                {
+                    var keep = GUI.color; GUI.color = new Color(1f, 1f, 1f, a);
+                    GUI.DrawTexture(new Rect(0, 0, w, h), studioLogo, ScaleMode.ScaleToFit);
+                    GUI.color = keep;
+                }
+                return;
+            }
+            float tt = t - LogoSeconds;
+            float b = Mathf.Clamp01(tt / 0.8f) * Mathf.Clamp01((TitleSeconds - tt) / 0.6f);
+            var screen = new Rect(0, 0, w, h);
+            UIKit.Fill(screen, new Color(0.03f, 0.08f, 0.14f));
+            if (MenuStyle.HasOrbitalArt && Event.current.type == EventType.Repaint)
+            {
+                var keep = GUI.color; GUI.color = new Color(1f, 1f, 1f, b);
+                MenuStyle.OrbitBackdrop(screen);
+                GUI.color = keep;
+            }
+            int size = Mathf.RoundToInt(Mathf.Min(w * 0.12f, 110f));
             float y = h * 0.5f - size;
-            MenuStyle.Text(new Rect(0, y, w, size), "BORROW", UIKit.Face.Display, size, a);
-            MenuStyle.Text(new Rect(0, y + size * 0.86f, w, size), "GRAVITY", UIKit.Face.Display, size, a);
+            var shadow = new Color(0.03f, 0.086f, 0.157f, 0.63f * b);
+            MenuStyle.Text(new Rect(0, y + size * 0.06f, w, size), "BORROW", UIKit.Face.Display, size, shadow);
+            MenuStyle.Text(new Rect(0, y + size * 0.92f, w, size), "GRAVITY", UIKit.Face.Display, size, shadow);
+            MenuStyle.Text(new Rect(0, y, w, size), "BORROW", UIKit.Face.Display, size, b);
+            MenuStyle.Text(new Rect(0, y + size * 0.86f, w, size), "GRAVITY", UIKit.Face.Display, size, b);
+            MenuStyle.Text(new Rect(0, y + size * 1.9f, w, 18f), "A GRAVITY ADVENTURE", UIKit.Face.Heavy, 14, new Color(0.61f, 0.92f, 0.95f, b), 0.16f);
         }
 
         void Update()
@@ -180,8 +210,8 @@ namespace BorrowGravity
                 {
                     if (PlayerKeys.Pressed(Key.A) || PlayerKeys.Pressed(Key.LeftArrow)) ChangeStage(-1);
                     if (PlayerKeys.Pressed(Key.D) || PlayerKeys.Pressed(Key.RightArrow)) ChangeStage(1);
-                    if (PlayerKeys.Pressed(Key.W) || PlayerKeys.Pressed(Key.UpArrow)) ChangeStage(-2);
-                    if (PlayerKeys.Pressed(Key.S) || PlayerKeys.Pressed(Key.DownArrow)) ChangeStage(2);
+                    if (PlayerKeys.Pressed(Key.W) || PlayerKeys.Pressed(Key.UpArrow)) ChangeStage(-1);
+                    if (PlayerKeys.Pressed(Key.S) || PlayerKeys.Pressed(Key.DownArrow)) ChangeStage(1);
                 }
                 if (Confirm() && CanStart) StartGame();
                 return;
@@ -310,7 +340,7 @@ namespace BorrowGravity
             }
             MenuStyle.ShadowAlpha = keep;
             float tagY = line2 + size * 0.83f + 18f;
-            MenuStyle.Text(new Rect(x, tagY, panelW, 14f), "A 2-PLAYER CO-OP GRAVITY ADVENTURE", UIKit.Face.Heavy, 13, MenuStyle.Muted, 0.12f);
+            MenuStyle.Text(new Rect(x, tagY, panelW, 14f), "A GRAVITY ADVENTURE", UIKit.Face.Heavy, 13, MenuStyle.Muted, 0.12f);
 
             float by = tagY + 14f + 51f;
             for (int i = 0; i < Rows.Length; i++)
@@ -338,7 +368,68 @@ namespace BorrowGravity
 
         static readonly Color LevelNumber = new Color(1f, 0.84f, 0.62f), StateText = new Color(0.82f, 0.89f, 0.92f), CurrentOutline = new Color(0.55f, 0.91f, 0.93f);
 
+        /// <summary>The level select as a game screen, not a web dialog: the level list on the left over the dimmed
+        /// world, the chosen level large on the right with its Start button. Small screens keep the old card.</summary>
         void DrawChapterMap(float w, float h)
+        {
+            if (w < 900f || h < 520f) { DrawChapterMapCard(w, h); return; }
+            float left = Mathf.Clamp(w * 0.079f, 20f, 173f), top = Mathf.Max(30f, h * 0.09f);
+            float listW = Mathf.Clamp(w * 0.3f, 330f, 430f);
+            var ink = new Color(0.89f, 0.94f, 0.96f);
+
+            MenuStyle.Text(new Rect(left, top, listW + 200f, 56f), chapter == 0 ? "CHAPTER 1" : "CHAPTER 2", UIKit.Face.Display, 50, MenuStyle.Ink, -0.04f, TextAnchor.MiddleLeft);
+            MenuStyle.Text(new Rect(left + 2f, top + 58f, listW, 18f), chapter == 0 ? "THE SHATTERED ORBIT" : "THE STATION", UIKit.Face.Heavy, 13,
+                new Color(0.61f, 0.92f, 0.95f), 0.14f, TextAnchor.MiddleLeft);
+            // chapter switch: small arrows beside the title instead of two big tabs
+            var other = new Rect(left + listW - 120f, top + 8f, 120f, 40f);
+            if (MenuStyle.Button(other, chapter == 0 ? "Chapter 2 ›" : "‹ Chapter 1", cut: chapter == 0 ? 1 : 3, size: 14)) chapter = 1 - chapter;
+
+            float y = top + 100f;
+            if (chapter == 0)
+            {
+                float rowH = Mathf.Clamp((h - y - 120f) / Stages.Length - 8f, 38f, 52f);
+                for (int i = 0; i < Stages.Length; i++)
+                {
+                    bool unlocked = i < GameFlow.Unlocked, current = stage == i;
+                    var tile = new Rect(left + (current ? 18f : 0f), y + i * (rowH + 8f), listW, rowH);
+                    bool hover = tile.Contains(Event.current.mousePosition);
+                    MenuStyle.Tile(tile, 1, primary: current && unlocked, lit: hover, muted: !unlocked, shapeOverride: current ? 4 : 1);
+                    var label = new Rect(tile.x + 16f, tile.y - 2f, tile.width - 32f, tile.height - 5f);
+                    MenuStyle.Text(label, (i + 1).ToString("00"), UIKit.Face.Display, 14, LevelNumber, 0f, TextAnchor.MiddleLeft);
+                    MenuStyle.Text(new Rect(label.x + 36f, label.y, label.width - 36f, label.height), StageTitle(i).ToUpperInvariant(), UIKit.Face.Display, 16, MenuStyle.Ink, 0.01f, TextAnchor.MiddleLeft);
+                    if (!unlocked) MenuStyle.Text(label, "LOCKED", UIKit.Face.Heavy, 11, StateText, 0.03f, TextAnchor.MiddleRight);
+                    if (MenuStyle.Click(tile)) { stage = i; Sfx.PlayMenu(SfxId.Tick, 0.5f); }
+                }
+            }
+            else
+            {
+                var tile = new Rect(left + 18f, y, listW, 50f);
+                MenuStyle.Tile(tile, 1, primary: GameFlow.HasChapterTwo, muted: !GameFlow.HasChapterTwo, shapeOverride: 4);
+                var label = new Rect(tile.x + 16f, tile.y - 2f, tile.width - 32f, tile.height - 5f);
+                MenuStyle.Text(label, "01", UIKit.Face.Display, 14, LevelNumber, 0f, TextAnchor.MiddleLeft);
+                MenuStyle.Text(new Rect(label.x + 36f, label.y, label.width - 36f, label.height), "THE STATION", UIKit.Face.Display, 16, MenuStyle.Ink, 0.01f, TextAnchor.MiddleLeft);
+                if (!GameFlow.HasChapterTwo) MenuStyle.Text(label, "LOCKED", UIKit.Face.Heavy, 11, StateText, 0.03f, TextAnchor.MiddleRight);
+            }
+
+            // the chosen level, big, on the right
+            float rx = left + listW + Mathf.Max(60f, w * 0.06f), rw = Mathf.Min(w - rx - left, 560f);
+            float ry = h * 0.42f;
+            string number = chapter == 0 ? "STAGE " + (stage + 1).ToString("00") : "STAGE 01";
+            string name = chapter == 0 ? StageTitle(stage).ToUpperInvariant() : "THE STATION";
+            string line = chapter == 0 ? Stages[stage].hint : "Fight through six station zones and recover the missile.";
+            MenuStyle.Text(new Rect(rx, ry, rw, 18f), number, UIKit.Face.Heavy, 14, MenuStyle.Kicker, 0.16f, TextAnchor.MiddleLeft);
+            int size = Mathf.RoundToInt(Mathf.Clamp(w * 0.034f, 34f, 60f));
+            MenuStyle.Text(new Rect(rx, ry + 24f, rw, size + 10f), name, UIKit.Face.Display, size, MenuStyle.Ink, -0.03f, TextAnchor.MiddleLeft);
+            MenuStyle.Text(new Rect(rx, ry + 34f + size, rw, 24f), line, UIKit.Face.Body, 19, ink, 0f, TextAnchor.MiddleLeft);
+            if (!CanStart)
+                MenuStyle.Text(new Rect(rx, ry + 66f + size, rw, 20f), chapter == 0 ? "Finish the stage before it to unlock this one." : "Chapter 2 is not in this build yet.",
+                    UIKit.Face.Body, 16, StateText, 0f, TextAnchor.MiddleLeft);
+            if (MenuStyle.Button(new Rect(rx, ry + 104f + size, 220f, 58f), "Play", primary: true, enabled: CanStart, size: 24)) StartGame();
+
+            if (MenuStyle.Button(new Rect(left, h - 30f - 44f, 130f, 44f), "Back", cut: 3, size: 17)) CloseOverlay();
+        }
+
+        void DrawChapterMapCard(float w, float h)
         {
             bool narrow = w < 590f;
             int columns = narrow ? 1 : 2;

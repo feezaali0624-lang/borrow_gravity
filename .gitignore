@@ -76,3 +76,18 @@ desktop.ini
 
 # Root documents
 /*.pdf
+
+# Editor AI tooling (local only: the MCP bridge package lives outside the game)
+/LocalPackages/
+/MCPForUnity.*.csproj
+
+# Reference material, design docs and videos (kept on disk, not in the repo)
+/ref/
+/[Rr]eference/
+/[Rr]eferences/
+*.mp4
+*.mov
+
+# Stray capture folders inside Assets
+/[Aa]ssets/[Ss]creenshots/
+/[Aa]ssets/[Ss]creenshots.meta

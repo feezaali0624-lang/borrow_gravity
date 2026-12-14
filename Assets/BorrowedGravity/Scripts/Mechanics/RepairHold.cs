@@ -22,6 +22,13 @@ namespace BorrowGravity
         public string label = "HOLD THE REPAIR";
         [TextArea(1, 3)] public string startMessage;
         [TextArea(1, 3)] public string doneMessage;
+        [Tooltip("Shown when a player comes near the ring before the repair has started.")]
+        public string approachMessage = "Step into the circle and stay inside it to repair the ship";
+        [Tooltip("Shown while the repair is running but someone is outside the ring.")]
+        public string outsideMessage = "Get back in the circle! The repair is slipping";
+        [Tooltip("How close (beyond the ring's edge) counts as near for the approach message.")]
+        public float approachRange = 14f;
+        float nextNag;
 
         float progress, nextStrike, finishedAt = -1f, discY;
         bool started;
@@ -54,7 +61,21 @@ namespace BorrowGravity
 
             if (!started)
             {
-                if (inside == 0) return;
+                if (inside == 0)
+                {
+                    // nobody in yet: tell whoever is close what the circle is for
+                    if (!string.IsNullOrEmpty(approachMessage) && Time.time >= nextNag)
+                        foreach (var p in Players.All)
+                        {
+                            if (p == null) continue;
+                            Vector3 d = p.transform.position - transform.position; d.y = 0f;
+                            if (d.sqrMagnitude > (radius + approachRange) * (radius + approachRange)) continue;
+                            GameUI.ShowMessage(approachMessage, 4f);
+                            nextNag = Time.time + 6f;
+                            break;
+                        }
+                    return;
+                }
                 started = true;
                 nextStrike = Time.time + 1.5f;
                 if (!string.IsNullOrEmpty(startMessage)) GameUI.ShowMessage(startMessage, 4f);
@@ -64,6 +85,11 @@ namespace BorrowGravity
             }
 
             bool everyone = inside > 0 && inside >= Players.All.Count;
+            if (!everyone && !string.IsNullOrEmpty(outsideMessage) && Time.time >= nextNag)
+            {
+                GameUI.ShowMessage(outsideMessage, 2.5f);
+                nextNag = Time.time + 3.5f;
+            }
             progress = Mathf.Clamp01(progress + (everyone ? 1f : -drain) * Time.deltaTime / Mathf.Max(0.1f, seconds));
             Refresh();
 
@@ -117,6 +143,7 @@ namespace BorrowGravity
             progress = 0f;
             started = false;
             finishedAt = -1f;
+            nextNag = 0f;
             foreach (var s in strikes) if (s != null) s.Clear();
             GameUI.StopCountdown();
             Refresh();

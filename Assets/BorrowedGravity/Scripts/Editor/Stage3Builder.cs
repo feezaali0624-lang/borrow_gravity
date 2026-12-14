@@ -295,8 +295,8 @@ namespace BorrowGravity.EditorTools
             CoreObjects(ctx, 3, "STAGE 3 — ENGINE RUN: THE COLLAPSING RETURN", HudObjective.ReturnToShip, "Return to the Ship",
                 "The station is tearing itself apart. The new engine comes in two halves — each of you carries one in your hands, " +
                 "all the way back to your ship: across collapsing bridges, falling cables and a gravity ring.\n\nBoth halves must be installed to fly home.",
-                "ENGINE ONLINE",
-                "The new engine roars to life. With the station collapsing behind you, the ship breaks free and turns for home.\n\nThanks for playing BORROWED GRAVITY!",
+                "FIX YOUR ENGINE",
+                "You made it back to the ship with both engine halves. Now fit them together and get the engine running.",
                 -25f, final: false,
                 times: new[] { TimeOfDay.At(TimeOfDay.Night(), 0f), TimeOfDay.At(TimeOfDay.Night(), 0.7f), TimeOfDay.At(TimeOfDay.Dawn(), 1f) },
                 routeStartX: 0f, routeEndX: 165f);

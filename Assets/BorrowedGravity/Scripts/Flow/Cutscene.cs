@@ -128,7 +128,7 @@ namespace BorrowGravity
             // a radio chirp whenever one of the astronauts starts talking
             while (nextLine < lines.Count && lines[nextLine].time <= t)
             {
-                if (!string.IsNullOrEmpty(lines[nextLine].speaker)) Sfx.Play(SfxId.Comms, 0.45f, lines[nextLine].speaker == "A" ? 1f : 1.12f);
+                if (!string.IsNullOrEmpty(lines[nextLine].speaker)) Sfx.Play(SfxId.Comms, 0.45f, (lines[nextLine].speaker == "A" || lines[nextLine].speaker == "PILOT") ? 1f : 1.12f);
                 nextLine++;
             }
             Apply(t);
