@@ -745,7 +745,7 @@ namespace BorrowGravity.EditorTools
                 ("CheckpointTrigger_Event_Horizon", 90.7f, 0f, "Sweeper"),
                 ("CheckpointTrigger_Orbit_Gate", 110.9f, 0f, "Lifts"),
                 ("CheckpointTrigger_Sweeper", 126.5f, 0.5f, "Slam Gate"),
-                ("CheckpointTrigger_Lifts", 140.7f, 0.3f, "The Ring"),
+                ("CheckpointTrigger_Lifts", 137.0f, 0.5f, "The Ring"),
                 ("CheckpointTrigger_Ship", 170.5f, -0.9f, "Ring Crossed"),
             };
             foreach (var cp in play.GetComponentsInChildren<Checkpoint>(true))
@@ -754,8 +754,14 @@ namespace BorrowGravity.EditorTools
                     {
                         cp.transform.position = new Vector3(m.x, m.y, 0f);
                         cp.label = m.label;
+                        // spawn right on the checkpoint: the old offsets dropped players off narrow ledges (respawn loop)
+                        cp.spawnOffsets = new[] { new Vector3(0f, 1.1f, 0f), new Vector3(0.8f, 1.1f, 0f) };
                         EditorUtility.SetDirty(cp); EditorUtility.SetDirty(cp.transform);
                     }
+            // old checkpoints that now sit over blinking platforms (respawn loop) or out of order: off
+            foreach (var cp in play.GetComponentsInChildren<Checkpoint>(true))
+                if (cp.name == "CheckpointTrigger_Ring_Walkway" || cp.name == "CheckpointTrigger_Debris_Fall" || cp.name == "CheckpointTrigger_Docking_Platform")
+                    if (cp.gameObject.activeSelf) { cp.gameObject.SetActive(false); EditorUtility.SetDirty(cp.gameObject); }
             log.AppendLine("L5 hurdles rebuilt (" + k + " blinking slabs)");
         }
 

@@ -205051,6 +205051,34 @@ PrefabInstance:
       propertyPath: label
       value: Ring Crossed
       objectReference: {fileID: 0}
+    - target: {fileID: 3123063731501614579, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3123063731501614579, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[0].x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3123063731501614579, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[0].y
+      value: 1.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3123063731501614579, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[0].z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3123063731501614579, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[1].x
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 3123063731501614579, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[1].y
+      value: 1.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3123063731501614579, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[1].z
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3169193616232144548, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: drawOutline
       value: 0
@@ -205095,6 +205123,18 @@ PrefabInstance:
       propertyPath: label
       value: The Ring
       objectReference: {fileID: 0}
+    - target: {fileID: 4142433394978285771, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[0].x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4142433394978285771, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[0].y
+      value: 1.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4142433394978285771, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[1].y
+      value: 1.1
+      objectReference: {fileID: 0}
     - target: {fileID: 4155946284552832949, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_LocalPosition.x
       value: 198.36
@@ -205138,6 +205178,18 @@ PrefabInstance:
     - target: {fileID: 4535006632161219081, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: label
       value: Slam Gate
+      objectReference: {fileID: 0}
+    - target: {fileID: 4535006632161219081, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[0].x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4535006632161219081, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[0].y
+      value: 1.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4535006632161219081, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[1].y
+      value: 1.1
       objectReference: {fileID: 0}
     - target: {fileID: 4680170156400135084, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_LocalPosition.x
@@ -205265,11 +205317,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5908152798500858694, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 140.7
+      value: 137
       objectReference: {fileID: 0}
     - target: {fileID: 5908152798500858694, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.3
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 5954525787669981303, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_LocalPosition.x
@@ -205359,9 +205411,33 @@ PrefabInstance:
       propertyPath: label
       value: Sweeper
       objectReference: {fileID: 0}
+    - target: {fileID: 7362338700654343926, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[0].x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7362338700654343926, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[0].y
+      value: 1.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7362338700654343926, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[1].y
+      value: 1.1
+      objectReference: {fileID: 0}
     - target: {fileID: 7450307690590495016, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: label
       value: Lifts
+      objectReference: {fileID: 0}
+    - target: {fileID: 7450307690590495016, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[0].x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7450307690590495016, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[0].y
+      value: 1.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7450307690590495016, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[1].y
+      value: 1.1
       objectReference: {fileID: 0}
     - target: {fileID: 7536387440589217468, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_IsActive
@@ -205378,6 +205454,34 @@ PrefabInstance:
     - target: {fileID: 7665649664641112415, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: label
       value: Phase Run
+      objectReference: {fileID: 0}
+    - target: {fileID: 7665649664641112415, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7665649664641112415, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[0].x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7665649664641112415, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[0].y
+      value: 1.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7665649664641112415, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[0].z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7665649664641112415, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[1].x
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 7665649664641112415, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[1].y
+      value: 1.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7665649664641112415, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[1].z
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7688976438224356958, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: offset
@@ -205430,6 +205534,34 @@ PrefabInstance:
     - target: {fileID: 8535495741626865240, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: label
       value: Orbit Deck
+      objectReference: {fileID: 0}
+    - target: {fileID: 8535495741626865240, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8535495741626865240, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[0].x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8535495741626865240, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[0].y
+      value: 1.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8535495741626865240, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[0].z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8535495741626865240, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[1].x
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 8535495741626865240, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[1].y
+      value: 1.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8535495741626865240, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
+      propertyPath: spawnOffsets.Array.data[1].z
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8580632468972412894, guid: 4ab3e2707219ddd4d8c731be8c713f3c, type: 3}
       propertyPath: m_IsActive
