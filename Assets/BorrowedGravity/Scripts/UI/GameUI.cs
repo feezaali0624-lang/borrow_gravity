@@ -724,11 +724,11 @@ namespace BorrowGravity
 
         static readonly string[] StageHints =
         {
-            "Learn to bend gravity and freeze objects.",
-            "Flip the station, find the engine.",
-            "Carry the engine home — fast.",
-            "Cross the eclipse before the light goes out.",
-            "Use both powers to repair the ship.",   // Stage 5
+            "Learn to move, jump, bend gravity and freeze.",
+            "Get through the broken station and find the engine.",
+            "Carry the engine back to the ship — fast.",
+            "Cross the dead star's shadow before the light goes out.",
+            "Reach the repair bay and hold the repair circle.",   // Stage 5
             "Swing through the wrecks. Freeze a seat to steady your landing.",
             "Freeze it. Flip gravity. Then run."
         };
@@ -759,7 +759,7 @@ namespace BorrowGravity
 
         static string IntroText(StageManager sm)
         {
-            if (!GameFlow.Solo) return sm.introText;
+            if (!GameFlow.Solo || sm.stageNumber <= 5) return ControlWords.Instruction(sm.introText);
             string text;
             switch (sm.stageNumber)
             {
@@ -794,11 +794,11 @@ namespace BorrowGravity
         // the mission banner when a stage starts: what to do, in one line
         static readonly (string title, string line)[] Missions =
         {
-            ("REACH THE STATION", "Cross the shattered orbit and step into the beacon at the station airlock."),
-            ("FIND THE ENGINE VAULT", "Make it through the upside-down station — the vault waits at the far end."),
-            ("GET BACK TO THE SHIP", "The station is falling apart. Carry the engine home before it's gone."),
-            ("CROSS THE EVENT HORIZON", "The eclipse is bending gravity. Cross the wreckage before the light goes out."),
-            ("REPAIR THE SHIP", "Bend gravity and freeze machinery to finish the repair."),   // Stage 5
+            ("REACH THE STATION", "Cross the wreckage and step into the beacon at the station airlock."),
+            ("FIND THE ENGINE VAULT", "Get through the broken station. The vault is at the far end."),
+            ("GET BACK TO THE SHIP", "The station is collapsing. Carry the engine back before it's gone."),
+            ("CROSS THE EVENT HORIZON", "Cross the dead star's shadow and reach the ship's dock."),
+            ("REPAIR THE SHIP", "Reach the repair bay, then stay inside the circle until the repair is done."),   // Stage 5
             ("CROSS THE SHIP GRAVEYARD", "Ride the wreck cranes to the far dock. Something in here is awake."),
             ("DESTROY THE WARDEN", "Freeze the Warden and flip gravity while it's frozen. Three hits, then run for the ship."),
         };

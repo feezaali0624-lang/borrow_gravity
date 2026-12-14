@@ -37,7 +37,8 @@ namespace BorrowGravity.EditorTools
             var s3 = Root(scene, "Level_Stage3");
             if (s3 != null) HideZoneBoxes(s3, log);
             var s5 = Root(scene, "Level_Stage5");
-            if (s5 != null) { Level005(s5, log); HideZoneBoxes(s5, log); }
+            if (s5 != null) { Level005(s5, log); Hurdles005(s5, log); HideZoneBoxes(s5, log); }
+            TextPass(scene, log);
             var sm3 = s3 != null ? s3.GetComponentInChildren<StageManager>(true) : null;
             if (sm3 != null && sm3.completeTitle != "FIX YOUR ENGINE")
             {
@@ -600,6 +601,214 @@ namespace BorrowGravity.EditorTools
             var boards = play.Find("Boards");
             if (boards != null && boards.gameObject.activeSelf) { boards.gameObject.SetActive(false); EditorUtility.SetDirty(boards.gameObject); }
             log.AppendLine("L5 opening is a plain jump run");
+        }
+
+        /// <summary>Level 5 hurdles, rebuilt to bite: blinking stepping stones, a faster phase run, a four-blade orbit deck,
+        /// a cross-shaped sweeper, deeper lifts, a slamming gate, a faster ring and a harder last stand with a clear prompt.</summary>
+        static void Hurdles005(Transform s, System.Text.StringBuilder log)
+        {
+            var play = s.Find("Gameplay");
+
+            // 1. the opening stepping stones (and the 147 m one) blink out in a wave
+            int k = 0;
+            foreach (var slab in play.GetComponentsInChildren<Transform>(true))
+            {
+                if (slab.name != "LooseSlab") continue;
+                var ph = slab.GetComponent<PhasePlatform>(); if (ph == null) ph = slab.gameObject.AddComponent<PhasePlatform>();
+                ph.solidTime = 2.4f; ph.warnTime = 0.8f; ph.goneTime = 1.3f; ph.offset = (slab.position.x * 0.13f) % 4.5f;
+                EditorUtility.SetDirty(ph); k++;
+            }
+
+            // 2. the phase run: shorter solid time, longer gaps, a quicker wave
+            var eh = play.Find("7.9 Event Horizon Run");
+            if (eh != null)
+            {
+                foreach (var ph in eh.GetComponentsInChildren<PhasePlatform>(true))
+                {
+                    ph.solidTime = 2.2f; ph.warnTime = 0.7f; ph.goneTime = 1.4f;
+                    ph.offset = -0.65f * Mathf.Round((ph.transform.position.x - 49.9f) / 4.3f);
+                    EditorUtility.SetDirty(ph);
+                }
+
+                // 3. orbit deck: faster arms, four blades instead of two
+                var arms = eh.Find("EH_OrbitArms");
+                if (arms != null)
+                {
+                    var rot = arms.GetComponent<Rotator>(); if (rot != null) { rot.degreesPerSecond = 62f; EditorUtility.SetDirty(rot); }
+                    var s0 = arms.Find("EH_Shard0"); var s1 = arms.Find("EH_Shard1");
+                    if (s0 != null && arms.Find("EH_Shard2") == null)
+                        foreach (var src in new[] { s0, s1 })
+                        {
+                            if (src == null) continue;
+                            var copy = Object.Instantiate(src.gameObject, arms).transform;
+                            copy.name = src == s0 ? "EH_Shard2" : "EH_Shard3";
+                            copy.localPosition = Quaternion.Euler(0f, 90f, 0f) * src.localPosition;
+                            copy.localRotation = Quaternion.Euler(0f, 90f, 0f) * src.localRotation;
+                        }
+                }
+
+                // 4. walkway sweeper: faster, and a second beam across it (jump it twice per turn)
+                var piv = eh.Find("EH_SweeperPivot");
+                if (piv != null)
+                {
+                    var rot = piv.GetComponent<Rotator>(); if (rot != null) { rot.degreesPerSecond = 78f; EditorUtility.SetDirty(rot); }
+                    var beam = piv.Find("EH_SweeperBeam");
+                    if (beam != null && piv.Find("EH_SweeperBeam2") == null)
+                    {
+                        var b2 = Object.Instantiate(beam.gameObject, piv).transform;
+                        b2.name = "EH_SweeperBeam2";
+                        b2.localPosition = beam.localPosition;
+                        b2.localRotation = Quaternion.Euler(0f, 90f, 0f) * beam.localRotation;
+                    }
+                }
+
+                // 5. lifts: bigger swings, out of step
+                foreach (var bp in eh.GetComponentsInChildren<BobbingPlatform>(true))
+                {
+                    bp.amplitude = new Vector3(0f, 2.0f, 0f);
+                    bp.period = bp.name.EndsWith("0") ? 3.2f : 4.1f;
+                    EditorUtility.SetDirty(bp);
+                }
+            }
+
+            // 6. the gravity-gap door slams up and down instead of opening for a pressure plate
+            var gap = play.Find("5.2 Gravity Gap");
+            var door = gap != null ? gap.Find("door") : null;
+            if (door != null)
+            {
+                var pd = gap.GetComponentInChildren<PressureDoor>(true);
+                if (pd != null) { pd.enabled = false; EditorUtility.SetDirty(pd); }
+                var gate = door.GetComponent<CyclingGate>(); if (gate == null) gate = door.gameObject.AddComponent<CyclingGate>();
+                gate.parts = new[] { door };
+                gate.lift = 4.6f; gate.openTime = 1.7f; gate.closedTime = 1.5f; gate.riseSpeed = 5f; gate.dropSpeed = 11f; gate.warnTime = 0.6f;
+                var cr = door.Find("Crusher");
+                if (cr == null) { cr = new GameObject("Crusher").transform; cr.SetParent(door, false); }
+                Bounds db = new Bounds(door.position, Vector3.zero); bool first = true;
+                foreach (var col in door.GetComponentsInChildren<Collider>(true)) { if (col.isTrigger) continue; if (first) { db = col.bounds; first = false; } else db.Encapsulate(col.bounds); }
+                cr.position = new Vector3(db.center.x, db.min.y + 0.35f, 0f);
+                cr.rotation = Quaternion.identity;
+                var ls = door.lossyScale;
+                cr.localScale = new Vector3(1.6f / ls.x, 0.7f / ls.y, 7f / ls.z);
+                var box = cr.GetComponent<BoxCollider>(); if (box == null) box = cr.gameObject.AddComponent<BoxCollider>();
+                box.isTrigger = true; box.size = Vector3.one; box.center = Vector3.zero;
+                var hz = cr.GetComponent<Hazard>(); if (hz == null) hz = cr.gameObject.AddComponent<Hazard>();
+                hz.effect = HazardEffect.Knockback; hz.knockSpeed = 9f; hz.knockUp = 3f; hz.knockDirection = Vector3.zero; hz.armed = false;
+                gate.crusher = hz;
+                EditorUtility.SetDirty(gate);
+            }
+
+            // 7. the ring turns faster
+            var ring = play.Find("7.4 Ring/RingWalkway")?.GetComponent<Rotator>();
+            if (ring != null) { ring.degreesPerSecond = 22f; EditorUtility.SetDirty(ring); }
+
+            // 8. last stand: longer, more strikes, and a clear "stay in the circle" prompt
+            var hold = play.Find("Adventure/RepairRing")?.GetComponent<RepairHold>();
+            if (hold != null)
+            {
+                hold.seconds = 20f; hold.strikeEvery = 1.4f; hold.telegraph = 1.1f;
+                hold.label = "STAY IN THE CIRCLE";
+                hold.startMessage = "Repair started! Stay inside the circle and dodge the strikes";
+                hold.doneMessage = "Repair complete! The ship is ready";
+                hold.approachMessage = "Step into the circle and stay inside it to repair the ship";
+                hold.outsideMessage = "Get back in the circle! The repair is slipping";
+                EditorUtility.SetDirty(hold);
+
+                var sign = hold.transform.Find("CirclePrompt");
+                if (sign == null)
+                {
+                    sign = new GameObject("CirclePrompt").transform;
+                    sign.SetParent(hold.transform, false);
+                }
+                sign.position = hold.transform.position + new Vector3(0f, 2.4f, 6.4f); // just behind the ring, below the HUD countdown
+                sign.rotation = Quaternion.identity;
+                var tm = sign.GetComponent<TextMesh>(); if (tm == null) tm = sign.gameObject.AddComponent<TextMesh>();
+                TextMesh styleFrom = null;
+                foreach (var t in Object.FindObjectsByType<TextMesh>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    if (t != tm && t.font != null) { styleFrom = t; break; }
+                if (styleFrom != null)
+                {
+                    tm.font = styleFrom.font;
+                    sign.GetComponent<MeshRenderer>().sharedMaterial = styleFrom.GetComponent<MeshRenderer>().sharedMaterial;
+                }
+                tm.text = "STAY IN THE CIRCLE\nTO REPAIR THE SHIP";
+                tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center;
+                tm.fontSize = 64; tm.characterSize = 0.065f; tm.color = new Color(0.45f, 0.95f, 1f);
+                EditorUtility.SetDirty(tm);
+            }
+            var goal = play.Find("FinishGoal")?.GetComponent<GoalTrigger>();
+            if (goal != null) { goal.waitingForCondition = "Stay inside the repair circle until the repair is done!"; EditorUtility.SetDirty(goal); }
+            // 9. checkpoints: the old ones sat past the end of the level; one before every hurdle now
+            var moves = new (string name, float x, float y, string label)[]
+            {
+                ("CheckpointTrigger_Cable_Trap", 45.3f, 0f, "Phase Run"),
+                ("CheckpointTrigger_Zero-G_Gap", 75.5f, 0f, "Orbit Deck"),
+                ("CheckpointTrigger_Event_Horizon", 90.7f, 0f, "Sweeper"),
+                ("CheckpointTrigger_Orbit_Gate", 110.9f, 0f, "Lifts"),
+                ("CheckpointTrigger_Sweeper", 126.5f, 0.5f, "Slam Gate"),
+                ("CheckpointTrigger_Lifts", 140.7f, 0.3f, "The Ring"),
+                ("CheckpointTrigger_Ship", 170.5f, -0.9f, "Ring Crossed"),
+            };
+            foreach (var cp in play.GetComponentsInChildren<Checkpoint>(true))
+                foreach (var m in moves)
+                    if (cp.name == m.name)
+                    {
+                        cp.transform.position = new Vector3(m.x, m.y, 0f);
+                        cp.label = m.label;
+                        EditorUtility.SetDirty(cp); EditorUtility.SetDirty(cp.transform);
+                    }
+            log.AppendLine("L5 hurdles rebuilt (" + k + " blinking slabs)");
+        }
+
+        /// <summary>Every story/instruction text up to Level 5, rewritten for the game as it plays now: one astronaut with both
+        /// powers, controls taught only in the Level 1 opening, no world boards with old A/B instructions.</summary>
+        static void TextPass(UnityEngine.SceneManagement.Scene scene, System.Text.StringBuilder log)
+        {
+            var intro = new[]
+            {
+                "Your ship's engine burned out near a ruined orbital station. The only replacement is inside it, on the far side of a field of floating wreckage.\n\nGrab your half of the broken engine and get to the station airlock.",
+                "The station's gravity generators are broken. Floors float, doors slam and whole rooms drift.\n\nGet through the station and find the engine vault at the far end.",
+                "You have the engine, and the station is tearing itself apart.\n\nCarry the engine back to the ship: across a collapsing bridge, past swinging cables and over the turning ring. Don't stop.",
+                "The engine is fitted, but the ship is parked in a dead star's shadow. Its pull is bending the debris field and pulling the bridges apart.\n\nCross the shadow and reach the ship's dock before the light goes out.",
+                "The engine is in, but the ship is still broken.\n\nFight through the last stretch to the repair bay. Then step into the repair circle and stay inside it until the repair is done.",
+            };
+            var objective = new[] { "Reach the Station", "Find the Engine", "Return to the Ship", "Cross the Event Horizon", "Repair the Ship" };
+            var doneTitle = new[] { "STATION REACHED", "ENGINE FOUND", "FIX YOUR ENGINE", "ENGINE ONLINE", "SHIP REPAIRED" };
+            var doneText = new[]
+            {
+                "The airlock seals behind you. Somewhere inside this broken station is the engine vault...",
+                "The replacement engine is free, and the whole station shudders. Alarms everywhere: it's coming apart.\nGet the engine back to the ship before it falls to pieces!",
+                "You made it back to the ship with both engine halves. Now fit them together and get the engine running.",
+                "You're out of the shadow and the engine is running. One last job: the ship still needs repairs.",
+                "The engine roars to life and the ship lifts off.\n\nThe way home is open... for now.",
+            };
+            for (int i = 0; i < 5; i++)
+            {
+                var root = Root(scene, "Level_Stage" + (i + 1));
+                if (root == null) continue;
+                foreach (var sm in root.GetComponentsInChildren<StageManager>(true))
+                {
+                    sm.introText = intro[i]; sm.objectiveText = objective[i]; sm.completeTitle = doneTitle[i]; sm.completeText = doneText[i];
+                    EditorUtility.SetDirty(sm);
+                }
+                // world boards carried the old two-player instructions: off everywhere up to Level 5
+                foreach (var b in root.GetComponentsInChildren<InfoBoard>(true))
+                    if (b.gameObject.activeSelf) { b.gameObject.SetActive(false); EditorUtility.SetDirty(b.gameObject); }
+            }
+
+            // the opening cutscene: lines that only made sense for two players with one power each
+            foreach (var cs in Resources.FindObjectsOfTypeAll<Cutscene>())
+            {
+                if (!cs.gameObject.scene.IsValid() || cs.transform.root.name != "Level_Intro") continue;
+                foreach (var line in cs.lines)
+                {
+                    if (line.text.StartsWith("The core is fried")) line.text = "The core is fried. Pull it out before it blows!";
+                    else if (line.text.StartsWith("It split in two")) line.text = "It cracked in two! Grab it, we're not leaving it behind.";
+                    else if (line.text.StartsWith("You bend the gravity")) line.text = "Your suit can bend gravity and freeze anything loose. You'll need both.";
+                    else if (line.text.StartsWith("Hold on to your half")) line.text = "Hold on to that engine. Let's go.";
+                }
+                EditorUtility.SetDirty(cs);
+            }
+            log.AppendLine("text pass done");
         }
 
         static Transform Root(UnityEngine.SceneManagement.Scene scene, string name)
