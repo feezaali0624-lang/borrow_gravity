@@ -17,6 +17,20 @@ namespace BorrowGravity
         public const string IntroScene = "Intro";
         public const string OutroScene = "Outro";
         public static readonly string[] StageScenes = { "Stage1", "Stage2", "Stage3", "Stage4", "Stage5", "Stage6", "Stage7" };
+        internal static readonly string[] StationRooms = { "Docking Bay", "Kitchen and Canteen", "Garden Dome", "Laboratory", "Engine Core", "Control Room" };
+        const string RoomKey = "bg_ch2_unlocked_room";
+        public static int UnlockedRoom => Mathf.Clamp(PlayerPrefs.GetInt(RoomKey, 1), 1, StationRooms.Length);
+        public static int PendingRoom { get; private set; } = 1;
+
+        // Replaying an earlier room changes the restart point without reducing saved progress.
+        internal static void EnterRoom(int room)
+        {
+            PendingRoom = Mathf.Clamp(room, 1, StationRooms.Length);
+            if (PendingRoom <= UnlockedRoom) return;
+            PlayerPrefs.SetInt(RoomKey, PendingRoom);
+            PlayerPrefs.Save();
+        }
+
         const string UnlockKey = "bg_unlocked_stage";
 
         /// <summary>True when a stage was entered from the menu or a previous stage (shows the story intro).</summary>
@@ -43,6 +57,7 @@ namespace BorrowGravity
         {
             ShowIntro = true;
             PendingStage = 1;
+            PendingRoom = 1;
             PlayerCount = 1;
         }
 
@@ -71,9 +86,10 @@ namespace BorrowGravity
             GoTo(Mathf.Clamp(stage, 1, StageScenes.Length));
         }
 
-        public static void StartChapterTwo()
+        public static void StartChapterTwo(int room = 1)
         {
-            if (!HasChapterTwo) return;
+            if (!HasChapterTwo || room < 1 || room > UnlockedRoom) return;
+            PendingRoom = room;
             Prepare();
             Checkpoint.ClearActive();
             PlayerCount = 1;

@@ -25,6 +25,12 @@ namespace BorrowGravity.Chapter2
         float recoilPitch;
 
         public float Yaw => yaw;
+
+        internal void FaceCorridor()
+        {
+            yaw = 90f; // station rooms run along world +X
+            pitch = 0f;
+        }
         public float Pitch => pitch;
 
         Camera cam;

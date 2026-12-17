@@ -925,14 +925,15 @@ namespace BorrowGravity
             var card = new Rect((w - width) * 0.5f, (h - height) * 0.5f, width, height);
             MenuStyle.Panel(card, pause: true);
             MenuStyle.DialogTitle(new Rect(card.x, card.y + 22f, width, 52f), "PAUSED", 40);
-            string location = Chapter2.Ch2Station.Instance != null ? "CHAPTER 2  ·  THE STATION" : StageShortTitle(sm.stageTitle).ToUpperInvariant();
+            var station = Chapter2.Ch2Station.Instance;
+            string location = station != null ? $"CHAPTER 2  ·  ROOM {station.RoomNumber}" : StageShortTitle(sm.stageTitle).ToUpperInvariant();
             MenuStyle.Text(new Rect(card.x + 24f, card.y + 74f, width - 48f, 18f), location, UIKit.Face.Heavy, 13, MenuStyle.Kicker, 0.08f);
             float x = card.x + 35f, bw = width - 70f, y = card.y + 114f;
             if (PauseAction(sm, 0, new Rect(x, y, bw, 52f), "Resume", 0, 21)) return;
             y += 52f + 9f;
             if (PauseAction(sm, 1, new Rect(x, y, bw, 47f), "Restart from Checkpoint", 1, 16)) return;
             y += 47f + 9f;
-            if (PauseAction(sm, 2, new Rect(x, y, bw, 47f), "Restart Stage", 2, 16)) return;
+            if (PauseAction(sm, 2, new Rect(x, y, bw, 47f), station != null ? "Restart Room" : "Restart Stage", 2, 16)) return;
             y += 47f + 9f;
             if (PauseAction(sm, 3, new Rect(x, y, bw, 47f), "Settings", 3, 16)) return;
             y += 47f + 9f;
