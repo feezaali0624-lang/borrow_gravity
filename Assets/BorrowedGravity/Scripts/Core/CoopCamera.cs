@@ -30,15 +30,9 @@ namespace BorrowGravity
 
         const float MaxLookAhead = 1.6f;
 
-        [Header("Lens")]
-        [Tooltip("On = real camera focal length (mm). Off = use Field of View below.")]
-        public bool usePhysicalLens = true;
-        [Tooltip("Focal length in mm. 35 = wide, 50 = natural (recommended), 85 = compressed/tele.")]
-        [Range(14f, 200f)]
-        public float focalLength = 50f;
-        [Tooltip("Used only when usePhysicalLens is off.")]
-        [Range(10f, 90f)]
-        public float fieldOfView = 40f;
+        [Header("Orthographic framing")]
+        [Min(1f)] public float verticalHalfSize = 5.8f;
+        [Min(1f)] public float minimumHalfWidth = 8.5f;
 
         Camera cam;
         Vector3 focus, focusVelocity;
@@ -84,17 +78,16 @@ namespace BorrowGravity
         void ApplyLens()
         {
             if (cam == null) return;
-            if (usePhysicalLens)
-            {
-                cam.usePhysicalProperties = true;
-                cam.sensorSize = new Vector2(36f, 24f); // full frame sensor
-                cam.focalLength = focalLength;
-            }
-            else
-            {
-                cam.usePhysicalProperties = false;
-                cam.fieldOfView = fieldOfView;
-            }
+            cam.usePhysicalProperties = false;
+            cam.orthographic = true;
+            cam.orthographicSize = FrameSize(offset.magnitude);
+        }
+
+        float FrameSize(float followDistance)
+        {
+            // Match the old side camera's vertical coverage and keep landing space on narrower screens.
+            float baseSize = Mathf.Max(verticalHalfSize, minimumHalfWidth / Mathf.Max(0.1f, cam.aspect));
+            return baseSize * followDistance / Mathf.Max(0.1f, offset.magnitude);
         }
 
         public static void Shake(float amount, float duration)
@@ -145,6 +138,7 @@ namespace BorrowGravity
                 distance = Mathf.SmoothDamp(distance, desiredDistance, ref distanceVelocity, smoothTime, Mathf.Infinity, dt);
             }
 
+            cam.orthographicSize = FrameSize(distance);
             Vector3 direction = offset.sqrMagnitude > 0.001f ? offset.normalized : -Vector3.forward;
             Vector3 displacement = direction * Mathf.Max(0.1f, distance);
             Vector3 position = focus + displacement;

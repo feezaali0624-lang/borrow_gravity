@@ -48,6 +48,7 @@ namespace BorrowGravity
         void Awake()
         {
             Instance = this;
+            gameObject.AddComponent<OrbitStyle>();
             Time.timeScale = 1f;
         }
 

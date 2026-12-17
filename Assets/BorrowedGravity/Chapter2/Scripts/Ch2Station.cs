@@ -11,9 +11,8 @@ namespace BorrowGravity.Chapter2
     {
         static readonly string[] ZoneNames = { "Docking Bay", "Kitchen and Canteen", "Garden Dome", "Laboratory", "Engine Core", "Control Room" };
         static readonly int[] CodeLengths = { 3, 3, 4, 4, 5, 6 };
-        /// <summary>The Laboratory hall (zone index 3) is cut: no robots, lasers or terminal, you just walk through it.</summary>
-        const int SkippedZone = 3;
-        int StageNumber => level + 1 - (level > SkippedZone ? 1 : 0);
+        int StageNumber => level + 1;
+        Ch2Enemy hallwayRobot;
         const float MaxHealth = 125f;
         const float InteractionRange = 3.5f;
 
@@ -40,7 +39,7 @@ namespace BorrowGravity.Chapter2
         public bool CinematicActive => phase == Phase.Story || phase == Phase.Docking || phase == Phase.LockerReveal || phase == Phase.Departure || phase == Phase.Complete;
         public bool OwnsInput => phase == Phase.Keypad || CinematicActive;
         public GameObject cinematicRocketPrefab;
-        public bool FirstPersonActive => Playing && !OwnsInput;
+        public bool FirstPersonActive => Playing && !OwnsInput && !showControls;
 
         readonly Zone[] zones = Enumerable.Range(0, 6).Select(_ => new Zone()).ToArray();
         readonly List<DoorLeaf> doors = new List<DoorLeaf>();
@@ -82,7 +81,7 @@ namespace BorrowGravity.Chapter2
         void Start()
         {
             player = Players.Get(0);
-            gun = FindFirstObjectByType<Ch2LaserGun>();
+            gun = FindFirstObjectByType<Ch2LaserGun>(FindObjectsInactive.Include);
             stage = GetComponent<StageManager>();
             if (player == null || gun == null || stage == null)
             {
@@ -130,6 +129,8 @@ namespace BorrowGravity.Chapter2
             shield = gameObject.AddComponent<Ch2Shield>();
             BuildGates();
             BuildCover(markers);
+            SpawnHallwayRobot();
+            Ch2Destruction.Prepare();
             // first-person station movement: never push into walls, walk up small steps, stay on stairs
             player.sweepWalls = true;
             player.stepHeight = 0.38f;
@@ -292,16 +293,11 @@ namespace BorrowGravity.Chapter2
             float lineAge = age - current * StoryLineTime;
             bool done = age >= StoryLines.Length * StoryLineTime - 0.8f;
             int size2 = Mathf.RoundToInt(Mathf.Clamp(w / 38f, 18f, 26f));
-            float boxW = Mathf.Min(w * 0.62f, 760f), lineH = size2 * 3.4f;
-            float x0 = Mathf.Max(28f, w * 0.06f), y0 = h * 0.16f;
-            // the line before stays for a moment, dimmed, above the new one, then fades away
-            if (current > 0)
-            {
-                float fade = Mathf.Clamp01(1f - (lineAge - 1.6f) / 1.2f);
-                StoryText(new Rect(x0, y0, boxW, lineH), StoryLines[current - 1], size2, 0.3f * fade);
-            }
-            float a = Mathf.Clamp01(lineAge / 0.8f);
-            StoryText(new Rect(x0, y0 + (current > 0 ? lineH : 0f), boxW, lineH), StoryLines[current], size2, a);
+            float boxW = Mathf.Min(w - 48f, 760f);
+            var storyBox = new Rect((w - boxW) * 0.5f, h * 0.25f, boxW, h * 0.5f);
+            float fadeIn = Mathf.Clamp01(lineAge / 0.6f);
+            float fadeOut = current == StoryLines.Length - 1 ? 1f : Mathf.Clamp01((StoryLineTime - lineAge) / 0.4f);
+            StoryText(storyBox, StoryLines[current], size2, fadeIn * fadeOut);
 
             bool touch = ControlWords.Touch;
             var button = new Rect(w - 210f, h - 78f, 180f, 48f);
@@ -322,7 +318,7 @@ namespace BorrowGravity.Chapter2
             if (alpha <= 0.01f) return;
             string hex = ColorUtility.ToHtmlStringRGBA(new Color(1f, 0.62f, 0.24f, alpha));
             string text = line.Replace("{", "<color=#" + hex + ">").Replace("}", "</color>");
-            var style = UIKit.Style(UIKit.Face.Body, size, new Color(0.93f, 0.95f, 1f, alpha), TextAnchor.UpperLeft, true);
+            var style = UIKit.Style(UIKit.Face.Body, size, new Color(0.93f, 0.95f, 1f, alpha), TextAnchor.MiddleCenter, true);
             UIKit.Text(r, text, style);
         }
 
@@ -364,15 +360,9 @@ namespace BorrowGravity.Chapter2
                 int number = i + 1;
                 var zone = zones[i];
                 var local = markers.Where(marker => marker.Level == number).ToArray();
-                if (i == SkippedZone)
-                {
-                    foreach (var marker in local)
-                        if (marker.Type == "contestant" || marker.Type == "drone" || marker.Type == "boss_model") marker.gameObject.SetActive(false);
-                    continue;
-                }
                 zone.keypad = local.FirstOrDefault(marker => marker.Type == "keypad");
                 zone.locker = local.FirstOrDefault(marker => marker.Type == "missile_locker");
-                var spawns = local.Where(marker => marker.Type == "contestant_spawn").OrderBy(_ => random.Next()).ToArray();
+                var spawns = local.Where(marker => marker.Type == "contestant_spawn" && (number != 4 || marker.transform.position.z > -12f)).OrderBy(_ => random.Next()).ToArray();
                 var contestants = local.Where(marker => marker.Type == "contestant")
                     .Select(marker => GetEnemy(marker, 75f + Mathf.Max(0, number - 2) * 10f)).ToArray();
                 for (int index = 0; index < Mathf.Min(contestants.Length, spawns.Length); index++)
@@ -445,19 +435,35 @@ namespace BorrowGravity.Chapter2
             enemy.codeDigit = random.Next(10);
         }
 
+        void SpawnHallwayRobot()
+        {
+            if (trackSentry == null) return;
+            var guard = new GameObject("Airlock sentry");
+            guard.transform.SetPositionAndRotation(new Vector3(-32f, 0.02f, 0.9f), Quaternion.LookRotation(Vector3.left));
+            hallwayRobot = guard.AddComponent<Ch2Enemy>();
+            hallwayRobot.ResetHealth(65f);
+            hallwayRobot.ReplaceVisual(trackSentry, RobotMaterial);
+            hallwayRobot.Configure(this, player, 1, "contestant", false);
+            hallwayRobot.Died += OnEnemyDied;
+            zones[0].enemies.Add(hallwayRobot);
+        }
+
         void ConfigureDoors(IEnumerable<Ch2Marker> markers)
         {
             var parts = markers.Where(marker => marker.name.StartsWith("Door_", StringComparison.Ordinal) && marker.Get("slide_axis") != "").ToArray();
+            var initialPositions = parts.ToDictionary(part => part, part => part.transform.position);
             foreach (var marker in parts)
             {
                 if (!int.TryParse(marker.name.Split('_')[1], out int id)) continue;
                 var sibling = parts.FirstOrDefault(other => other != marker && other.name.StartsWith($"Door_{id:00}_", StringComparison.Ordinal));
                 if (sibling == null) continue;
                 var position = marker.transform.position;
-                var away = Vector3.ProjectOnPlane(position - sibling.transform.position, Vector3.up).normalized;
+                // The imported pivot sits at the inner edge of each retracted panel.
+                var closed = (position + initialPositions[sibling]) * 0.5f;
+                marker.transform.position = closed;
                 doors.Add(new DoorLeaf
                 {
-                    id = id, transform = marker.transform, closed = position, open = position + away * 3.8f,
+                    id = id, transform = marker.transform, closed = closed, open = position,
                     colliders = marker.GetComponentsInChildren<Collider>()
                 });
             }
@@ -528,7 +534,7 @@ namespace BorrowGravity.Chapter2
             gun.EnsureAmmo(60);
         }
 
-        public bool CanFight(int number) => CombatActive && number >= 1 && number <= zones.Length;
+        public bool CanFight(int number) => CombatActive && PowerOn && number >= 1 && number <= zones.Length;
         public bool CaptainUnlocked => zones[^1].enemies.All(enemy => enemy.IsCaptain || enemy.Dead);
 
         void OnEnemyDied(Ch2Enemy enemy)
@@ -547,7 +553,7 @@ namespace BorrowGravity.Chapter2
             {
                 // taught once, at the first kill: where more ammo and health come from
                 suppliesHinted = true;
-                Notify("Collect ammo and health as you fight: walk over the ammo cells robots drop and the health packs.");
+                Notify("Walk over ammo cells and health packs to collect them.");
                 noticeUntil = Time.unscaledTime + 6.5f;
             }
             if (defeatedZone == level && Remaining == 0)
@@ -568,7 +574,34 @@ namespace BorrowGravity.Chapter2
         }
 
         readonly List<(Vector3 from, float time)> hitMarks = new List<(Vector3, float)>();
-        static Texture2D hitArc;
+        static Texture2D hitArc, damageEdge;
+        float damageFlashUntil;
+        bool absorbedHit;
+
+        void DrawDamageEdge(float w, float h)
+        {
+            float fade = Mathf.Clamp01((damageFlashUntil - Time.time) / 0.46f);
+            if (fade <= 0f) return;
+            if (damageEdge == null)
+            {
+                const int n = 96;
+                damageEdge = new Texture2D(n, n, TextureFormat.RGBA32, false)
+                    { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+                for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float u = (x + 0.5f) * 2 / n - 1, v = (y + 0.5f) * 2 / n - 1;
+                    float edge = Mathf.Clamp01(u*u*u*u + v*v*v*v);
+                    damageEdge.SetPixel(x, y, new Color(1, 1, 1, edge * edge));
+                }
+                damageEdge.Apply(false, true);
+            }
+            var saved = GUI.color;
+            GUI.color = absorbedHit ? new Color(0.18f, 0.86f, 1f, 0.48f * fade)
+                : new Color(1f, 0.09f, 0.03f, 0.68f * fade);
+            GUI.DrawTexture(new Rect(0, 0, w, h), damageEdge);
+            GUI.color = saved;
+        }
         const float HitMarkLife = 1.3f;
 
         public void Hurt(float amount, Vector3? from = null)
@@ -583,9 +616,12 @@ namespace BorrowGravity.Chapter2
             }
             if (Time.time < damageUntil) return;
             damageUntil = Time.time + 0.27f;
+            damageFlashUntil = Time.time + 0.46f;
+            absorbedHit = false;
             if (shield != null && shield.Up)
             {
                 amount = shield.Absorb(amount);
+                absorbedHit = amount <= 0f;
                 if (amount <= 0f) return;
             }
             var view = Camera.main != null ? Camera.main.GetComponent<Ch2FirstPersonCamera>() : null;
@@ -599,6 +635,8 @@ namespace BorrowGravity.Chapter2
         void OnRespawned(PlayerController who)
         {
             health = MaxHealth;
+            hitMarks.Clear();
+            damageUntil = damageFlashUntil = 0f;
             gun.EnsureAmmo(65);
             Notify("Checkpoint restored. Defeated enemies and digits are saved.");
         }
@@ -682,7 +720,7 @@ namespace BorrowGravity.Chapter2
             for (int i = 0; i < zones.Length; i++)
             {
                 zones[i].codePoint = zones[i].keypad != null ? zones[i].keypad.transform : null;
-                if (i >= ExitDoorX.Length || i == SkippedZone) continue;
+                if (i >= ExitDoorX.Length) continue;
                 float x = ExitDoorX[i];
                 // inside the 12 m connecting corridor: terminal against its side wall, lasers just past it
                 var gate = Ch2LaserGate.Build(new Vector3(x + 3.4f, 0f, 0f), Vector3.forward, 6f, 2.85f,
@@ -705,6 +743,7 @@ namespace BorrowGravity.Chapter2
             }
             foreach (var z in zones) if (z.codePoint != null) avoid.Add(z.codePoint.position);
             if (generator != null) avoid.Add(generator.transform.position);
+            avoid.Add(new Vector3(-32f, 0f, 0.9f));
             avoid.Add(new Vector3(0f, 0f, 0f));
             float controlEnd = 212f + (Physics.Raycast(new Vector3(213f, 1.2f, 0f), Vector3.right, out var hit, 80f, ~(1 << 2)) ? hit.distance : 40f);
             var halls = new[]
@@ -719,6 +758,11 @@ namespace BorrowGravity.Chapter2
         bool NearCode(float range) => Current.codePoint != null && (player.transform.position - Current.codePoint.position).sqrMagnitude <= range * range;
 
         /// <summary>Something E would use right now (so E does not toggle the shield).</summary>
+        public void ToggleShield()
+        {
+            if (CombatActive && shield != null) shield.Toggle();
+        }
+
         bool InteractAvailable =>
             (generator != null && generator.PlayerNear && !generator.Restored)
             || (NearCode(InteractionRange) && (CanEnterCode || phase == Phase.Locker))
@@ -758,7 +802,8 @@ namespace BorrowGravity.Chapter2
         {
             if (mood != null) mood.RestorePower(at);
             ShowTitle("DOOR UNLOCKED", "GENERATOR ON · THE AIRLOCK IS OPEN");
-            Notify("Generator on. The door is unlocked: go in and destroy the robots.");
+            tutorial = null;
+            Notify("Shoot during the orange charge to interrupt a robot.");
         }
 
         void DrawTitleCard(float w, float h)
@@ -971,7 +1016,6 @@ namespace BorrowGravity.Chapter2
                 return;
             }
             level++;
-            if (level == SkippedZone) level++;
             entry = "";
             attempts = 0;
             retryAt = 0;
@@ -1031,10 +1075,10 @@ namespace BorrowGravity.Chapter2
             MenuStyle.Backdrop(new Rect(0f, 0f, w, h));
             bool touch = ControlWords.Touch;
             var rows = touch
-                ? new[] { ("STICK", "Move"), ("DRAG", "Look around"), ("FIRE", "Shoot (hold)"), ("R", "Reload"), ("JUMP", "Jump") }
-                : new[] { ("W A S D", "Move"), ("MOUSE", "Look around"), ("LEFT CLICK / F", "Shoot (hold)"), ("R", "Reload"),
+                ? new[] { ("STICK", "Move"), ("DRAG", "Look around"), ("FIRE", "Shoot (hold)"), ("AIM", "Aim through the sight"), ("R", "Reload"), ("JUMP", "Jump"), ("SHIELD", "Toggle shield"), ("LIGHT", "Toggle torch") }
+                : new[] { ("W A S D", "Move"), ("MOUSE", "Look around"), ("LEFT CLICK / F", "Shoot (hold)"), ("RIGHT CLICK", "Aim through the sight"), ("R", "Reload"),
                           ("SPACE", "Jump"), ("E", "Shield on / off · use consoles and keypads"), ("Q", "Gun torch on / off") };
-            float pw = Mathf.Min(w - 40f, 560f), ph = 150f + rows.Length * 34f;
+            float pw = Mathf.Min(w - 40f, 560f), ph = 182f + rows.Length * 34f;
             var panel = new Rect((w - pw) * 0.5f, (h - ph) * 0.5f, pw, ph);
             MenuStyle.Panel(panel);
             MenuStyle.Text(new Rect(panel.x, panel.y + 22f, pw, 16f), "CHAPTER 2 · THE STATION", UIKit.Face.Heavy, 12, MenuStyle.Kicker, 0.14f);
@@ -1053,6 +1097,7 @@ namespace BorrowGravity.Chapter2
                 MenuStyle.Text(new Rect(descX, y - 10f, pw - (descX - panel.x) - 30f, 20f), what, UIKit.Face.Heavy, 13, MenuStyle.Ink, 0.02f, TextAnchor.MiddleLeft);
                 y += 34f;
             }
+            MenuStyle.Text(new Rect(panel.x, y - 9f, pw, 22f), "Hit charging robots to interrupt their burst. Bosses take extra damage.", UIKit.Face.Heavy, 13, MenuStyle.Focus);
             var go = new Rect(panel.x + (pw - 220f) * 0.5f, panel.yMax - 62f, 220f, 44f);
             if (MenuStyle.Button(go, touch ? "Start" : "Start · Enter", primary: true)) CloseControls();
         }
@@ -1065,7 +1110,13 @@ namespace BorrowGravity.Chapter2
         {
             bool touch = ControlWords.Touch;
             title = "OBJECTIVE";
-            if (tutorial != null && !tutorial.Done) { title = "LEARN THE CONTROLS"; return "Follow the steps in the middle of the screen. Then turn on the generator."; }
+            if (PowerOn && hallwayRobot != null && !hallwayRobot.Dead)
+            {
+                title = "FIRST CONTACT";
+                return touch ? "Tap AIM, centre the sight on the sentry and hold FIRE. Hit it while it charges to stop its attack."
+                    : "Hold right click to aim. Centre the sight on the sentry and hold left click to fire. Shoot during the orange charge to interrupt it.";
+            }
+            if (tutorial != null && !tutorial.Done && (generator == null || !generator.PlayerNear)) { title = "LEARN THE CONTROLS"; return "Follow the steps in the middle of the screen. Then turn on the generator."; }
             if (phase == Phase.Extract) return "You have the missile! Run back through the station to the rocket in the hangar.";
             if (phase == Phase.Locker && level == zones.Length - 1) return "The locker is open. Walk up to it and " + (touch ? "tap the button" : "press E") + " to take the missile.";
             if (!PowerOn)
@@ -1129,15 +1180,11 @@ namespace BorrowGravity.Chapter2
             }
             else if (phase == Phase.Extract) DrawWorldLabel(extraction + Vector3.up, "ROCKET", 320f);
 
-            // player card (top-left), per the HUD design: badge, kicker, zone, health
-            float width = Mathf.Min(w * 0.3f, 300f);
+            float width = Mathf.Min(w - 104f, Mathf.Clamp(w * 0.26f, 236f, 294f));
+            DrawDamageEdge(w, h);
             var top = new Rect(18f, 18f, width, 122f);
             MenuStyle.Glass(top);
-            var badge = new Rect(top.x + 16f, top.y + 16f, 38f, 38f);
-            bool hurt = Time.time < damageUntil + 0.2f;
-            if (hurt) MenuStyle.Tile(badge, 1, primary: true); else MenuStyle.Badge(badge);
-            MenuStyle.Text(badge, "A", UIKit.Face.Display, 20, MenuStyle.Ink, yOffset: -1f);
-            float tx = top.x + 66f, tw = width - 82f;
+            float tx = top.x + 16f, tw = width - 32f;
             MenuStyle.Text(new Rect(tx, top.y + 12f, tw, 14f), $"STAGE {StageNumber} · {Remaining} LEFT", UIKit.Face.Heavy, 12, MenuStyle.Kicker, 0.08f, TextAnchor.MiddleLeft);
             MenuStyle.Text(new Rect(tx, top.y + 27f, tw, 22f), ZoneNames[level].ToUpperInvariant(), UIKit.Face.Display, 17, MenuStyle.Ink, 0f, TextAnchor.MiddleLeft);
             MenuStyle.Text(new Rect(tx, top.y + 52f, tw, 16f), "HEALTH " + Mathf.CeilToInt(health), UIKit.Face.Heavy, 12,
@@ -1146,9 +1193,8 @@ namespace BorrowGravity.Chapter2
             if (shield != null) shield.DrawBar(new Rect(tx, top.y + 86f, tw, 26f));
             if (shield != null) shield.DrawOverlay(w, h);
             DrawHitMarks(w, h);
-            if (hurt) UIKit.Fill(new Rect(0, 0, w, h), new Color(0.8f, 0.08f, 0.05f, 0.12f * Mathf.Clamp01((damageUntil + 0.2f - Time.time) * 3f)));
 
-            bool compact = w < 690f;
+            bool compact = w < 620f;
             var code = new Rect(compact ? 18f : w - width - 92f, compact ? 148f : 18f, width, 80f);
             DrawCode(code);
             if (phase == Phase.Keypad) { DrawKeypad(w, h); return; }
@@ -1160,17 +1206,18 @@ namespace BorrowGravity.Chapter2
                     : NearCode(InteractionRange) || Near(Current.locker, InteractionRange) ? "COLLECT LOCKER CONTENTS" : "LASERS DOWN · MOVE ON",
                 _ => !PowerOn ? (generator != null && generator.PlayerNear ? "HOLD E TO TURN ON THE GENERATOR" : "TURN ON THE GENERATOR")
                     : CanEnterCode ? (Current.gate != null ? "ENTER THE CODE AT THE DOOR TERMINAL" : "FIND THE LOCKER KEYPAD")
+                    : level == 0 && ControlWords.Touch ? "HOLD FIRE TO SHOOT · TAP R TO RELOAD"
                     : level == 0 ? "LEFT CLICK / F TO FIRE · R TO RELOAD" : "DESTROY THE ROBOTS"
             };
-            if (ControlWords.Touch && phase == Phase.Fight && level == 0 && !CanEnterCode) label = "TAP FIRE TO SHOOT · TAP R TO RELOAD";
+            if (ControlWords.Touch && phase == Phase.Fight && !PowerOn && generator != null && generator.PlayerNear) label = "HOLD TO TURN ON THE GENERATOR";
             float promptWidth = Mathf.Min(w - 42f, 450f);
             var prompt = new Rect((w - promptWidth) * 0.5f, h - 72f, promptWidth, 49f);
             DrawGravityWarning(w, prompt.y - 46f);
             if (generator != null) generator.DrawPrompt(w, h);
             DrawTitleCard(w, h);
             if (showControls) { DrawControls(w, h); return; }
-            DrawObjective(w, compact ? code.yMax + 8f : code.yMax + 10f, compact ? 18f : code.x, width + (compact ? 0f : 74f));
-            if (tutorial != null && !tutorial.Done && phase == Phase.Fight)
+            DrawObjective(w, code.yMax + 10f, code.x, compact ? width : width + 74f);
+            if (tutorial != null && !tutorial.Done && phase == Phase.Fight && (generator == null || !generator.PlayerNear))
             {
                 tutorial.Draw(w, h);
                 return;
@@ -1182,7 +1229,9 @@ namespace BorrowGravity.Chapter2
             else
             {
                 MenuStyle.Glass(prompt);
-                MenuStyle.Text(prompt, Time.unscaledTime < noticeUntil ? notice : label, UIKit.Face.Heavy, 14, 1f);
+                var message = Time.unscaledTime < noticeUntil ? notice : label;
+                UIKit.Text(new Rect(prompt.x + 14f, prompt.y, prompt.width - 28f, prompt.height), message,
+                    UIKit.Style(UIKit.Face.Heavy, 14, MenuStyle.Ink, TextAnchor.MiddleCenter, true));
             }
         }
 

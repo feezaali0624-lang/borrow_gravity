@@ -195,14 +195,19 @@ namespace BorrowGravity
             return ControlWords.Board(text);
         }
 
+        public static bool Showing { get; private set; }
+        void OnDisable() => Showing = false;
+
         void OnGUI()
         {
+            Showing = false;
             if (!Active) return;
             var p0 = Players.Get(0);
             if (p0 == null || !Reached(p0)) return;
             bool finished = index >= steps.Count;
             if (finished && (finishedAt < 0f || Time.time - finishedAt > 3.2f)) return;
 
+            Showing = true;
             UIKit.Begin();
             float w = UIKit.Width, h = UIKit.Height;
             float slide = Mathf.Clamp01((Time.time - (finished ? finishedAt : stepShownAt)) / 0.25f);
@@ -211,7 +216,7 @@ namespace BorrowGravity
 
             float width = Mathf.Min(w - 36f, 540f);
             var r = new Rect((w - width) * 0.5f, h * 0.71f + (1f - slide) * 14f, width, 74f);
-            MenuStyle.Glass(r, 10f, 0.55f * alpha);
+            MenuStyle.Glass(r, 10f, 0.94f * alpha);
 
             if (finished)
             {

@@ -21,6 +21,7 @@ namespace BorrowGravity.Chapter2
         {
             if (Broken) return;
             Broken = true;
+            if (TryGetComponent<Ch2Destruction>(out var tank)) tank.Spill(point);
             var mr = GetComponent<MeshRenderer>();
             var mesh = GetComponent<MeshFilter>().sharedMesh;
             foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;
@@ -63,30 +64,38 @@ namespace BorrowGravity.Chapter2
             }
 
             // spider-web pattern: spokes from the hit point, rings at growing distances
-            float[] angles = new float[Spokes];
+            // Adjacent pieces share fracture vertices so no strips overlap or vanish.
+            var web = new Vector2[Rings + 1, Spokes];
             float a0 = Random.value * 360f;
-            for (int i = 0; i < Spokes; i++) angles[i] = (a0 + (i + Random.Range(-0.3f, 0.3f)) * 360f / Spokes) * Mathf.Deg2Rad;
-            float[] radii = { 0f, reach * 0.18f, reach * 0.45f, reach * 1.5f };
+            for (int i = 0; i < Spokes; i++)
+            {
+                float angle = (a0 + (i + Random.Range(-0.3f, 0.3f)) * 360f / Spokes) * Mathf.Deg2Rad;
+                Vector2 ray = Dir(angle) * reach;
+                web[0, i] = hit;
+                web[1, i] = hit + ray * Random.Range(0.14f, 0.21f);
+                web[2, i] = hit + ray * Random.Range(0.38f, 0.55f);
+                web[3, i] = hit + ray * 1.5f;
+            }
             Vector3 hitWorld = origin + u * hit.x + v * hit.y;
             Vector3 away = Vector3.Dot(shotDir, n) >= 0f ? n : -n;
-            int made = 0;
             for (int ring = 0; ring < Rings; ring++)
             for (int s = 0; s < Spokes; s++)
             {
                 if (live >= MaxLive) break;
-                float r0 = radii[ring] * Random.Range(0.9f, 1.1f), r1 = radii[ring + 1] * Random.Range(0.85f, 1.1f);
-                float t0 = angles[s], t1 = angles[(s + 1) % Spokes] + (s == Spokes - 1 ? Mathf.PI * 2f : 0f);
-                var poly = new List<Vector2>
+                int next = (s + 1) % Spokes;
+                var poly = new List<Vector2>(4)
                 {
-                    hit + Dir(t0) * r0, hit + Dir(t0) * r1, hit + Dir((t0 + t1) * 0.5f) * r1 * 1.04f, hit + Dir(t1) * r1, hit + Dir(t1) * r0,
+                    web[ring, s], web[ring + 1, s], web[ring + 1, next]
                 };
+                if (ring > 0) poly.Add(web[ring, next]);
                 poly = Clip(poly, rect);
                 if (poly.Count < 3 || Area(poly) < 0.0004f) continue;
                 Spawn(poly, origin, u, v, n, hitWorld, away, shotDir);
-                made++;
             }
             Ch2Audio.PlayAt(Ch2Sound.Glass, point, 0.9f, 40f);
-            Ch2Fx.Impact(point, -shotDir, new Color(0.75f, 0.95f, 1f), false);
+            var ice = new Color(0.52f, 0.92f, 1f);
+            Ch2Fx.Impact(point, -shotDir, ice, true);
+            Ch2Fx.Burst(point, Mathf.Clamp(mr.bounds.size.magnitude * 0.21f, 0.2f, 0.85f), ice, false);
         }
 
         static Vector2 Dir(float a) => new Vector2(Mathf.Cos(a), Mathf.Sin(a));
@@ -160,8 +169,9 @@ namespace BorrowGravity.Chapter2
             float born, life;
             Vector3 scale;
 
-            void Start()
+            void Awake()
             {
+                // Count immediately, even when several panes break in the same frame.
                 live++;
                 born = Time.time;
                 life = Random.Range(2.2f, 3.4f);

@@ -85,7 +85,9 @@ namespace BorrowGravity.Chapter2
                         for (int k = 0; k < 2; k++)
                         {
                             var off = rot * new Vector3(k == 0 ? 0.75f : -0.2f, 0f, k == 0 ? 0.1f : 0.75f);
-                            Object.Instantiate(prefab, go.transform.position + off, Quaternion.Euler(0f, rng.Next(360), 0f), root).name = kind.prefab;
+                            var extra = Object.Instantiate(prefab, go.transform.position + off, Quaternion.Euler(0f, rng.Next(360), 0f), root);
+                            extra.name = kind.prefab;
+                            Soften(extra);
                         }
                     placed.Add(spot);
                     total++;

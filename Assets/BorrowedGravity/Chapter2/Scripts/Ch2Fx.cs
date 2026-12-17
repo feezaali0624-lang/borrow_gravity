@@ -112,6 +112,17 @@ namespace BorrowGravity.Chapter2
             return m;
         }
 
+        // Reuse the small fixed palette of combat effects. Console screens need their own mutable materials.
+        static readonly System.Collections.Generic.Dictionary<(Texture, Color, float), Material> combatMaterials = new();
+
+        internal static Material CombatGlow(Texture texture, Color color, float intensity)
+        {
+            var key = (texture, color, intensity);
+            if (!combatMaterials.TryGetValue(key, out var material) || material == null)
+                combatMaterials[key] = material = Glow(texture, color, intensity);
+            return material;
+        }
+
         static Material Additive => additive != null ? additive : additive = Glow(Soft, Color.white, 1f);
 
         // ---------------------------------------------------------------- bolts
@@ -182,7 +193,7 @@ namespace BorrowGravity.Chapter2
             r.renderMode = ParticleSystemRenderMode.Stretch;
             r.velocityScale = 0.045f;
             r.lengthScale = 2.5f;
-            r.sharedMaterial = Glow(Soft, Color.white, 3.2f);
+            r.sharedMaterial = CombatGlow(Soft, Color.white, 3.2f);
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
             ps.Play();
@@ -196,6 +207,7 @@ namespace BorrowGravity.Chapter2
             if (!flesh)
             {
                 var scorch = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                scorch.GetComponent<Collider>().enabled = false;
                 Object.Destroy(scorch.GetComponent<Collider>());
                 scorch.name = "Scorch";
                 scorch.transform.SetPositionAndRotation(point + normal * 0.012f, Quaternion.LookRotation(-normal) * Quaternion.Euler(0, 0, Random.Range(0f, 360f)));
@@ -207,9 +219,85 @@ namespace BorrowGravity.Chapter2
             }
         }
 
+        static Texture2D wave;
+        static Material smoke;
+
+        // One expanding, camera-facing rim followed by a slower plume. Alpha blending
+        // lets the dust read against bright walls where additive fire disappears.
+        public static void Burst(Vector3 point, float scale, Color tint, bool dust = true)
+        {
+            if (wave == null)
+            {
+                const int n = 128;
+                wave = new Texture2D(n, n, TextureFormat.RGBA32, true)
+                    { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+                for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float d = new Vector2(x - 63.5f, y - 63.5f).magnitude / 64f;
+                    float a = Mathf.Clamp01(1f - Mathf.Abs(d - 0.89f) / (d < 0.89f ? 0.18f : 0.05f));
+                    wave.SetPixel(x, y, new Color(1, 1, 1, a * a));
+                }
+                wave.Apply(true, true);
+            }
+            Puff(point, scale, tint, true);
+            if (dust) Smoke(point, scale);
+        }
+
+        public static void Smoke(Vector3 point, float scale)
+        {
+            if (smoke == null)
+            {
+                smoke = new Material(ScorchMat) { hideFlags = HideFlags.HideAndDontSave };
+                if (smoke.HasProperty("_BaseColor")) smoke.SetColor("_BaseColor", Color.white);
+                if (smoke.HasProperty("_Color")) smoke.SetColor("_Color", Color.white);
+            }
+            Puff(point, scale, new Color(0.16f, 0.18f, 0.22f, 0.64f), false);
+        }
+
+        static void Puff(Vector3 point, float scale, Color tint, bool ring)
+        {
+            var go = new GameObject(ring ? "Blast rim" : "Damage smoke");
+            go.transform.position = point;
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main;
+            main.loop = false;
+            main.duration = 0.05f;
+            main.stopAction = ParticleSystemStopAction.Destroy;
+            main.startLifetime = ring ? 0.23f : 1.15f;
+            main.startSpeed = ring ? 0f : 0.55f * scale;
+            main.gravityModifier = ring ? 0f : -0.13f;
+            main.startSize = (ring ? 3.6f : 1.9f) * scale;
+            main.startColor = tint;
+            main.maxParticles = ring ? 1 : 7;
+            var emission = ps.emission;
+            emission.rateOverTime = 0;
+            emission.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)main.maxParticles) });
+            var shape = ps.shape;
+            shape.enabled = !ring;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = 0.17f * scale;
+            var growth = ps.sizeOverLifetime;
+            growth.enabled = true;
+            growth.size = new ParticleSystem.MinMaxCurve(1, new AnimationCurve(
+                new Keyframe(0, 0.18f, 0, ring ? 2.3f : 1.1f), new Keyframe(1, 1)));
+            var fade = ps.colorOverLifetime;
+            fade.enabled = true;
+            var gradient = new Gradient();
+            gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
+                new[] { new GradientAlphaKey(ring ? 1 : 0, 0), new GradientAlphaKey(0.8f, 0.2f), new GradientAlphaKey(0, 1) });
+            fade.color = gradient;
+            var renderer = go.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = ring ? CombatGlow(wave, Color.white, 2f) : smoke;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            ps.Play();
+        }
+
         /// <summary>Robot death: white flash, rolling fireball turning to smoke, sparks, flung debris, a big light.</summary>
         public static void Explosion(Vector3 point, float scale, Material debrisMaterial = null)
         {
+            Burst(point, scale, new Color(1f, 0.53f, 0.14f));
             var go = new GameObject("Explosion");
             go.transform.position = point;
 
@@ -246,7 +334,7 @@ namespace BorrowGravity.Chapter2
             rot.enabled = true;
             rot.z = new ParticleSystem.MinMaxCurve(-1.5f, 1.5f);
             var r = go.GetComponent<ParticleSystemRenderer>();
-            r.sharedMaterial = Glow(Soft, Color.white, 3.4f);
+            r.sharedMaterial = CombatGlow(Soft, Color.white, 3.4f);
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
             r.sortMode = ParticleSystemSortMode.Distance;
@@ -308,9 +396,10 @@ namespace BorrowGravity.Chapter2
         }
 
         /// <summary>Camera-facing quad with a soft glow texture.</summary>
-        public static MeshRenderer GlowQuad(Transform parent, Color color, float intensity, float size, Texture tex = null)
+        public static MeshRenderer GlowQuad(Transform parent, Color color, float intensity, float size, Texture tex = null, bool shared = false)
         {
             var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            q.GetComponent<Collider>().enabled = false;
             Object.Destroy(q.GetComponent<Collider>());
             q.name = "Glow";
             q.layer = parent.gameObject.layer;
@@ -319,7 +408,8 @@ namespace BorrowGravity.Chapter2
             var r = q.GetComponent<MeshRenderer>();
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
-            r.sharedMaterial = Glow(tex != null ? tex : Soft, color, intensity);
+            tex = tex != null ? tex : Soft;
+            r.sharedMaterial = shared ? CombatGlow(tex, color, intensity) : Glow(tex, color, intensity);
             return r;
         }
     }
@@ -344,8 +434,8 @@ namespace BorrowGravity.Chapter2
             dir = (to - from).normalized;
             total = Vector3.Distance(from, to);
             // crisp: a hard-edged white-hot core and a thin, faint halo (a wide soft one read as blurry)
-            core = Line("Core", Ch2Fx.Glow(Ch2Fx.Sharp, Color.Lerp(color, Color.white, 0.7f), 5f), width);
-            halo = Line("Halo", Ch2Fx.Glow(Ch2Fx.Streak, color, 1.1f), width * 2.4f);
+            core = Line("Core", Ch2Fx.CombatGlow(Ch2Fx.Sharp, Color.Lerp(color, Color.white, 0.7f), 5f), width);
+            halo = Line("Halo", Ch2Fx.CombatGlow(Ch2Fx.Streak, color, 1.1f), width * 2.4f);
             glow = gameObject.AddComponent<Light>();
             glow.type = LightType.Point;
             glow.color = color;
@@ -443,13 +533,13 @@ namespace BorrowGravity.Chapter2
             this.life = life;
             this.size = size;
             transform.rotation = Quaternion.LookRotation(forward) * Quaternion.Euler(0, 0, Random.Range(0f, 360f));
-            var g = Ch2Fx.GlowQuad(transform, color, 3f, size * 2.2f);
+            var g = Ch2Fx.GlowQuad(transform, color, 3f, size * 2.2f, shared: true);
             glow = g.transform;
-            var s = Ch2Fx.GlowQuad(transform, Color.Lerp(color, Color.white, 0.5f), 5f, size, Ch2Fx.Streak);
+            var s = Ch2Fx.GlowQuad(transform, Color.Lerp(color, Color.white, 0.5f), 5f, size, Ch2Fx.Streak, shared: true);
             star = s.transform;
             star.localScale = new Vector3(size * 2.4f, size * 0.55f, 1f);
             // second spike, crossed
-            var s2 = Ch2Fx.GlowQuad(star, Color.Lerp(color, Color.white, 0.5f), 4f, 1f, Ch2Fx.Streak);
+            var s2 = Ch2Fx.GlowQuad(star, Color.Lerp(color, Color.white, 0.5f), 4f, 1f, Ch2Fx.Streak, shared: true);
             s2.transform.localRotation = Quaternion.Euler(0, 0, 90f);
             s2.transform.localScale = new Vector3(0.6f, 1f, 1f);
             starScale = star.localScale;
