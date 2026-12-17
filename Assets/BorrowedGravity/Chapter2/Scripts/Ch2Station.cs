@@ -9,9 +9,9 @@ namespace BorrowGravity.Chapter2
     /// <summary>Runs the six encounters against the authored markers in the station scene.</summary>
     public sealed class Ch2Station : MonoBehaviour
     {
-        static readonly string[] ZoneNames = { "Docking Bay", "Kitchen and Canteen", "Garden Dome", "Laboratory", "Engine Core", "Control Room" };
+        static string[] ZoneNames => GameFlow.StationRooms;
         static readonly int[] CodeLengths = { 3, 3, 4, 4, 5, 6 };
-        int StageNumber => level + 1;
+        public int RoomNumber => level + 1;
         Ch2Enemy hallwayRobot;
         const float MaxHealth = 125f;
         const float InteractionRange = 3.5f;
@@ -41,7 +41,7 @@ namespace BorrowGravity.Chapter2
         public GameObject cinematicRocketPrefab;
         public bool FirstPersonActive => Playing && !OwnsInput && !showControls;
 
-        readonly Zone[] zones = Enumerable.Range(0, 6).Select(_ => new Zone()).ToArray();
+        readonly Zone[] zones = Enumerable.Range(0, ZoneNames.Length).Select(_ => new Zone()).ToArray();
         readonly List<DoorLeaf> doors = new List<DoorLeaf>();
         readonly List<Ch2Marker> hazards = new List<Ch2Marker>();
         readonly List<Ch2Marker> pickups = new List<Ch2Marker>();
@@ -127,9 +127,15 @@ namespace BorrowGravity.Chapter2
             if (Physics.Raycast(genAt + Vector3.up * 4f, Vector3.down, out var genFloor, 10f, ~0, QueryTriggerInteraction.Ignore)) genAt = genFloor.point;
             generator = Ch2Generator.Spawn(this, player.transform, genAt, -30f);
             shield = gameObject.AddComponent<Ch2Shield>();
+            var entrance = checkpoints.FirstOrDefault(point =>
+            {
+                var marker = point.GetComponent<Ch2Marker>();
+                return marker.Level == GameFlow.PendingRoom && marker.Kind == "level_start";
+            });
+            if (GameFlow.PendingRoom > 1 && entrance != null) level = GameFlow.PendingRoom - 1;
             BuildGates();
             BuildCover(markers);
-            SpawnHallwayRobot();
+            if (level == 0) SpawnHallwayRobot();
             Ch2Destruction.Prepare();
             // first-person station movement: never push into walls, walk up small steps, stay on stairs
             player.sweepWalls = true;
@@ -137,8 +143,31 @@ namespace BorrowGravity.Chapter2
             player.snapToGround = true;
             landingShip = GameObject.Find("Rocket_Crew");
             if (landingShip != null) { shipRestPos = landingShip.transform.position; shipRestRot = landingShip.transform.rotation; }
-            BeginTransition(Phase.Story, float.PositiveInfinity);
+            if (level == 0) BeginTransition(Phase.Story, float.PositiveInfinity);
+            else StartAtRoom(entrance);
             ready = true;
+        }
+
+        void StartAtRoom(Checkpoint entrance)
+        {
+            // Leave a clear route back to the rocket after the final locker.
+            for (int i = 0; i < level; i++)
+            {
+                foreach (var enemy in zones[i].enemies) enemy.gameObject.SetActive(false);
+                UpdateLockerMesh(zones[i].locker, true);
+                UpdateLockerMesh(zones[i].locker, false);
+            }
+            generator.SetPowered();
+            mood.RestorePower(generator.transform.position);
+            phase = Phase.Fight;
+            UpdateDoors(immediate: true);
+            entrance.SetAsStart(player.playerIndex);
+            UpdateCheckpoint();
+            player.TeleportTo(entrance.GetSpawn(player.playerIndex));
+            if (gun.view != null && gun.view.TryGetComponent(out Ch2FirstPersonCamera cameraRig))
+                cameraRig.FaceCorridor();
+            player.InputEnabled = true;
+            ShowTitle(ZoneNames[level].ToUpperInvariant(), $"ROOM {RoomNumber} · {Remaining} ROBOTS");
         }
 
         static Transform MarkerTransform(IEnumerable<Ch2Marker> markers, string name)
@@ -687,7 +716,7 @@ namespace BorrowGravity.Chapter2
             if (announceAfter != null && player.transform.position.x > announceAfter.transform.position.x + 1f)
             {
                 announceAfter = null;
-                ShowTitle(ZoneNames[level].ToUpperInvariant(), $"STAGE {StageNumber} · {Current.enemies.Count} ROBOTS");
+                ShowTitle(ZoneNames[level].ToUpperInvariant(), $"ROOM {RoomNumber} · {Current.enemies.Count} ROBOTS");
             }
             if (PlayerKeys.Pressed(Key.E) && !InteractAvailable) shield.Toggle();
             if (Time.time >= nextHazardTick)
@@ -720,7 +749,7 @@ namespace BorrowGravity.Chapter2
             for (int i = 0; i < zones.Length; i++)
             {
                 zones[i].codePoint = zones[i].keypad != null ? zones[i].keypad.transform : null;
-                if (i >= ExitDoorX.Length) continue;
+                if (i < level || i >= ExitDoorX.Length) continue;
                 float x = ExitDoorX[i];
                 // inside the 12 m connecting corridor: terminal against its side wall, lasers just past it
                 var gate = Ch2LaserGate.Build(new Vector3(x + 3.4f, 0f, 0f), Vector3.forward, 6f, 2.85f,
@@ -823,12 +852,13 @@ namespace BorrowGravity.Chapter2
         }
         bool Near(Ch2Marker marker, float range) => marker != null && (player.transform.position - marker.transform.position).sqrMagnitude <= range * range;
 
-        void UpdateDoors()
+        void UpdateDoors(bool immediate = false)
         {
             foreach (var door in doors)
             {
                 bool open = door.id <= level * 2 + (level < ExitDoorX.Length ? 1 : 0) && (door.id != 0 || PowerOn);
-                door.transform.position = Vector3.MoveTowards(door.transform.position, open ? door.open : door.closed, Time.deltaTime * 5f);
+                var target = open ? door.open : door.closed;
+                door.transform.position = immediate ? target : Vector3.MoveTowards(door.transform.position, target, Time.deltaTime * 5f);
                 foreach (var collider in door.colliders) collider.enabled = !open || (door.transform.position - door.open).sqrMagnitude > 0.05f;
             }
         }
@@ -1016,13 +1046,14 @@ namespace BorrowGravity.Chapter2
                 return;
             }
             level++;
+            GameFlow.EnterRoom(RoomNumber);
             entry = "";
             attempts = 0;
             retryAt = 0;
             keypadDismissed = false;
             phase = Phase.Fight;
             Notify(ZoneNames[level] + " is open.");
-            ShowTitle(ZoneNames[level].ToUpperInvariant(), $"STAGE {StageNumber} · {Current.enemies.Count} ROBOTS");
+            ShowTitle(ZoneNames[level].ToUpperInvariant(), $"ROOM {RoomNumber} · {Current.enemies.Count} ROBOTS");
         }
 
         void StartDeparture()
@@ -1185,7 +1216,7 @@ namespace BorrowGravity.Chapter2
             var top = new Rect(18f, 18f, width, 122f);
             MenuStyle.Glass(top);
             float tx = top.x + 16f, tw = width - 32f;
-            MenuStyle.Text(new Rect(tx, top.y + 12f, tw, 14f), $"STAGE {StageNumber} · {Remaining} LEFT", UIKit.Face.Heavy, 12, MenuStyle.Kicker, 0.08f, TextAnchor.MiddleLeft);
+            MenuStyle.Text(new Rect(tx, top.y + 12f, tw, 14f), $"ROOM {RoomNumber} · {Remaining} LEFT", UIKit.Face.Heavy, 12, MenuStyle.Kicker, 0.08f, TextAnchor.MiddleLeft);
             MenuStyle.Text(new Rect(tx, top.y + 27f, tw, 22f), ZoneNames[level].ToUpperInvariant(), UIKit.Face.Display, 17, MenuStyle.Ink, 0f, TextAnchor.MiddleLeft);
             MenuStyle.Text(new Rect(tx, top.y + 52f, tw, 16f), "HEALTH " + Mathf.CeilToInt(health), UIKit.Face.Heavy, 12,
                 health < MaxHealth * 0.3f ? new Color(1f, 0.45f, 0.35f) : MenuStyle.Muted, 0.04f, TextAnchor.MiddleLeft);

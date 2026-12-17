@@ -73,7 +73,8 @@ namespace BorrowGravity.Chapter2
             screen = Ch2Fx.GlowQuad(holder.transform, new Color(1f, 0.3f, 0.15f), 1.4f, 1f, null);
             screen.transform.localScale = new Vector3(0.62f, 0.4f, 1f);
             screen.sharedMaterial = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { hideFlags = HideFlags.HideAndDontSave };
-            SetScreen(new Color(1f, 0.25f, 0.12f) * 1.6f);
+            if (Restored) SetScreen(new Color(0.3f, 0.95f, 1f) * 2f);
+            else SetScreen(new Color(1f, 0.25f, 0.12f) * 1.6f);
         }
 
         void SetScreen(Color c)
@@ -109,11 +110,16 @@ namespace BorrowGravity.Chapter2
             SetScreen(Color.Lerp(new Color(1f, 0.25f, 0.12f), new Color(0.3f, 0.9f, 1f), Progress) * (1.2f + blink * 0.6f));
         }
 
-        void Restore()
+        internal void SetPowered()
         {
             Restored = true;
             hold = HoldTime;
             SetScreen(new Color(0.3f, 0.95f, 1f) * 2f);
+        }
+
+        void Restore()
+        {
+            SetPowered();
             Ch2Audio.PlayAt(Ch2Sound.Explosion, transform.position + Vector3.up, 0.45f, 60f);
             Sfx.Play(SfxId.Success, 0.7f, 0.9f);
             station.OnPowerRestored(transform.position);

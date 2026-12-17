@@ -30,7 +30,7 @@ namespace BorrowGravity
         };
         int row, chapter;
         bool quitSelected;
-        int stage;
+        int stage, room;
         bool cutscene = true;
         Overlay overlay;
         float angle, introFade = 1f, launchStart;
@@ -41,6 +41,7 @@ namespace BorrowGravity
         {
             Time.timeScale = 1f;
             GameFlow.PlayerCount = 1;
+            room = GameFlow.UnlockedRoom - 1;
             DevCommandLine();
             Sfx.SetLoop(LoopId.Ambience, true, 0.35f);
             Sfx.SetLoop(LoopId.Music, true, 0.8f);
@@ -205,8 +206,8 @@ namespace BorrowGravity
             if (overlay == Overlay.ChapterMap)
             {
                 if (PlayerKeys.Pressed(Key.Escape)) { CloseOverlay(); return; }
-                if (PlayerKeys.Pressed(Key.Tab)) chapter = 1 - chapter;
-                if (chapter == 0)
+                if (PlayerKeys.Pressed(Key.Tab)) chapter = (chapter + 1) % ChapterTabs.Length;
+                if (ChapterPlayable(chapter))
                 {
                     if (PlayerKeys.Pressed(Key.A) || PlayerKeys.Pressed(Key.LeftArrow)) ChangeStage(-1);
                     if (PlayerKeys.Pressed(Key.D) || PlayerKeys.Pressed(Key.RightArrow)) ChangeStage(1);
@@ -249,11 +250,16 @@ namespace BorrowGravity
 
         void ChangeStage(int delta)
         {
-            stage = (stage + delta + Stages.Length) % Stages.Length;
+            if (chapter == 1)
+            {
+                int count = GameFlow.UnlockedRoom;
+                room = (room + delta + count) % count;
+            }
+            else stage = (stage + delta + Stages.Length) % Stages.Length;
             Sfx.PlayMenu(SfxId.Tick, 0.6f, 1.2f);
         }
 
-        bool CanStart => chapter == 0 ? stage < GameFlow.Unlocked : chapter == 1 && GameFlow.HasChapterTwo;
+        bool CanStart => chapter == 0 ? stage < GameFlow.Unlocked : chapter == 1 && GameFlow.HasChapterTwo && room < GameFlow.UnlockedRoom;
 
         void Activate(Row r)
         {
@@ -498,20 +504,25 @@ namespace BorrowGravity
             MenuStyle.Text(new Rect(x + 2, y + (compact ? 57 : 69), list, 24), ChapterName(chapter),
                 UIKit.Face.Heavy, 14, MenuStyle.Kicker, 0.12f, TextAnchor.MiddleLeft);
 
+            if (chapter == 1)
+            {
+                DrawStationRooms(x, y, rowsTop, list, width, compact);
+                return;
+            }
             float rowH = compact ? 43 : 52;
             int unlocked = GameFlow.Unlocked;
             for (int i = 0; i < (chapter == 0 ? Stages.Length : 1); i++)
             {
-                bool current = chapter == 1 || (chapter == 0 && i == stage);
-                bool locked = chapter == 0 ? i >= unlocked : chapter > 1 || !GameFlow.HasChapterTwo;
+                bool current = chapter == 0 && i == stage;
+                bool locked = chapter != 0 || i >= unlocked;
                 var r = new Rect(x, rowsTop + i * (rowH + (compact ? 6 : 9)), list, rowH);
                 bool hover = r.Contains(Event.current.mousePosition);
                 MenuStyle.Tile(r, primary: current, lit: hover, muted: locked && !current);
                 if (current) MenuStyle.Shape(new Rect(x + 6, r.y + 10, 4, r.height - 20), MenuStyle.Focus, 2);
                 var line = new Rect(r.x + 19, r.y, r.width - 36, r.height);
-                MenuStyle.Text(line, chapter == 0 ? (i + 1).ToString("00") : chapter == 1 ? "01" : "--",
+                MenuStyle.Text(line, chapter == 0 ? (i + 1).ToString("00") : "--",
                     UIKit.Face.Display, 15, current ? MenuStyle.Focus : MenuStyle.Muted, 0.02f, TextAnchor.MiddleLeft);
-                string rowName = chapter == 0 ? StageTitle(i) : chapter == 1 ? "The Station" : "Coming soon";
+                string rowName = chapter == 0 ? StageTitle(i) : "Coming soon";
                 MenuStyle.Text(new Rect(line.x + 36, line.y, line.width - (locked ? 100 : 58), line.height),
                     rowName, UIKit.Face.Heavy, 18, locked ? MenuStyle.Muted : MenuStyle.Ink, 0, TextAnchor.MiddleLeft);
                 if (locked) MenuStyle.Text(line, "LOCKED", UIKit.Face.Heavy, 11, MenuStyle.Muted, 0.02f, TextAnchor.MiddleRight);
@@ -520,16 +531,16 @@ namespace BorrowGravity
                 if (MenuStyle.Click(r) && chapter == 0 && !locked) { stage = i; Sfx.PlayMenu(SfxId.Tick, 0.5f); }
             }
 
-            int number = chapter == 0 ? stage + 1 : 8;
-            if (previewNumber != number)
+            bool picture = chapter == 0 && !compact;
+            int number = stage + 1;
+            if (picture && previewNumber != number)
             {
                 previewNumber = number;
                 stagePreview = Resources.Load<Texture2D>("StageViews/" + number);
             }
-            bool picture = chapter < 2 && (!compact || chapter == 1);
             float rx = compact ? x : x + list + 38, rw = x + width - rx;
             var card = new Rect(rx, compact ? rowsTop + (chapter == 0 ? 356 : 60) : y, rw,
-                compact ? (chapter == 0 ? 204 : chapter == 1 ? 467 : 210) : 528);
+                compact ? (chapter == 0 ? 204 : 210) : 528);
             MenuStyle.Panel(card);
             rx += pad;
             rw -= 2 * pad;
@@ -544,7 +555,7 @@ namespace BorrowGravity
             }
             if (picture)
             {
-                MenuStyle.Text(new Rect(rx, ty, rw, 19), chapter == 0 ? $"STAGE  {stage + 1:00}  /  07" : "CHAPTER 2   ·   6 ZONES",
+                MenuStyle.Text(new Rect(rx, ty, rw, 19), $"STAGE  {stage + 1:00}  /  07",
                     UIKit.Face.Heavy, 14, MenuStyle.Kicker, 0.08f, TextAnchor.MiddleLeft);
                 ty += 24;
             }
@@ -554,22 +565,58 @@ namespace BorrowGravity
                     UIKit.Face.Heavy, 14, MenuStyle.Kicker, 0.08f, TextAnchor.MiddleLeft);
                 ty += 24;
             }
-            string title = chapter == 0 ? StageTitle(stage).ToUpperInvariant() : chapter == 1 ? "THE STATION" : "COMING SOON";
+            string title = chapter == 0 ? StageTitle(stage).ToUpperInvariant() : "COMING SOON";
             MenuStyle.Text(new Rect(rx, ty, rw, 42), title, UIKit.Face.Display, compact ? 26 : 35, MenuStyle.Ink, -0.02f, TextAnchor.MiddleLeft);
             string hint = chapter == 0 ? Stages[stage].hint
-                        : chapter == 1 ? "Fight through six station zones and recover the missile."
                         : "This chapter is not ready yet. Check back in a future update.";
             UIKit.Label(new Rect(rx, ty + 47, rw, 58), hint, UIKit.Style(UIKit.Face.Body, 17, MenuStyle.Muted, TextAnchor.UpperLeft, true));
             float bottom = card.yMax - pad - 59;
             if (!CanStart)
             {
                 string note = chapter == 0 ? $"Complete stage {stage} to unlock."
-                            : chapter == 1 ? "Unavailable in this build."
                             : "Coming soon";
                 MenuStyle.Text(new Rect(rx, bottom - 28, rw, 20), note, UIKit.Face.Heavy, 15, MenuStyle.Amber, 0, TextAnchor.MiddleLeft);
             }
             string label = CanStart ? "Start" : chapter > 1 ? "Coming soon" : "Locked";
             if (MenuStyle.Button(new Rect(rx, bottom, rw, 53), label, primary: true, enabled: CanStart, size: 20)) StartGame();
+        }
+
+        void DrawStationRooms(float x, float y, float top, float list, float width, bool compact)
+        {
+            int unlocked = GameFlow.HasChapterTwo ? GameFlow.UnlockedRoom : 0;
+            var rooms = GameFlow.StationRooms;
+            float height = compact ? 46f : 56f;
+            for (int i = 0; i < rooms.Length; i++)
+            {
+                bool locked = i >= unlocked;
+                bool selected = !locked && room == i;
+                var rowRect = new Rect(x, top + i * (height + 8), list, height);
+                MenuStyle.Tile(rowRect, primary: selected, lit: !locked && rowRect.Contains(Event.current.mousePosition), muted: locked);
+                if (selected) MenuStyle.Shape(new Rect(x + 6, rowRect.y + 10, 4, height - 20), MenuStyle.Focus, 2);
+                var line = new Rect(x + 18, rowRect.y, list - 36, height);
+                MenuStyle.Text(new Rect(line.x, line.y, 64, height), $"Room {i + 1}", UIKit.Face.Display, 16,
+                    selected ? MenuStyle.Focus : MenuStyle.Muted, 0, TextAnchor.MiddleLeft);
+                MenuStyle.Text(new Rect(line.x + 74, line.y, line.width - 139, height), rooms[i], UIKit.Face.Heavy, 16,
+                    locked ? MenuStyle.Muted : MenuStyle.Ink, 0, TextAnchor.MiddleLeft);
+                if (locked) MenuStyle.Text(line, "LOCKED", UIKit.Face.Heavy, 11, MenuStyle.Muted, 0.02f, TextAnchor.MiddleRight);
+                if (!locked && MenuStyle.Click(rowRect)) { room = i; Sfx.PlayMenu(SfxId.Tick, 0.5f); }
+            }
+
+            float right = compact ? x : x + list + 38;
+            var card = new Rect(right, compact ? top + 332 : y + 118, x + width - right, compact ? 202 : 274);
+            MenuStyle.Panel(card);
+            float pad = compact ? 16 : 28;
+            var content = new Rect(right + pad, card.y + pad, card.width - 2 * pad, 20);
+            MenuStyle.Text(content, $"{unlocked} OF {rooms.Length} ROOMS UNLOCKED", UIKit.Face.Heavy, 14, MenuStyle.Kicker, 0.08f, TextAnchor.MiddleLeft);
+            content.y += compact ? 29 : 44;
+            content.height = 42;
+            MenuStyle.Text(content, rooms[room].ToUpperInvariant(), UIKit.Face.Display, compact ? 25 : 32, MenuStyle.Ink, -0.02f, TextAnchor.MiddleLeft);
+            content.y += 46;
+            content.height = 22;
+            MenuStyle.Text(content, CanStart ? "Start at the room entrance." : "Chapter 2 is unavailable in this build.",
+                UIKit.Face.Body, 17, MenuStyle.Muted, 0, TextAnchor.MiddleLeft);
+            var start = new Rect(content.x, card.yMax - pad - 56, content.width, 52);
+            if (MenuStyle.Button(start, CanStart ? $"Start Room {room + 1}" : "Locked", primary: true, enabled: CanStart, size: 19)) StartGame();
         }
 
         void DrawCredits(float w, float h)
@@ -625,7 +672,7 @@ namespace BorrowGravity
         {
             float cy = h * 0.5f - 50f;
             MenuStyle.Text(new Rect(0, cy, w, 12f), "LAUNCHING", UIKit.Face.Heavy, 10, MenuStyle.W50, 0.3f, TextAnchor.UpperCenter);
-            MenuStyle.Text(new Rect(0, cy + 18f, w, 36f), (chapter == 1 ? "THE STATION" : Stages[stage].name.ToUpperInvariant()), UIKit.Face.Display, 28, 1f, 0.12f, TextAnchor.UpperCenter);
+            MenuStyle.Text(new Rect(0, cy + 18f, w, 36f), (chapter == 1 ? $"ROOM {room + 1} · {GameFlow.StationRooms[room].ToUpperInvariant()}" : Stages[stage].name.ToUpperInvariant()), UIKit.Face.Display, 28, 1f, 0.12f, TextAnchor.UpperCenter);
             float bw = Mathf.Min(w * 0.7f, 360f);
             var bar = new Rect((w - bw) * 0.5f, cy + 82f, bw, 3f);
             UIKit.Fill(bar, MenuStyle.White(MenuStyle.W25));
@@ -648,7 +695,7 @@ namespace BorrowGravity
 
         void StartGameNow()
         {
-            if (chapter == 1) GameFlow.StartChapterTwo();
+            if (chapter == 1) GameFlow.StartChapterTwo(room + 1);
             else if (stage == 0 && cutscene) GameFlow.StartNewGame();
             else GameFlow.LoadStage(stage + 1);
         }

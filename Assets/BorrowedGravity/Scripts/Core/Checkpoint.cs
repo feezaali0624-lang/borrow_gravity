@@ -81,6 +81,8 @@ namespace BorrowGravity
             Activate(p.playerIndex, true);
         }
 
+        internal void SetAsStart(int player) => Activate(player, false);
+
         void Activate(int player, bool announce)
         {
             if (player < 0 || player >= active.Length) return;
