@@ -36,9 +36,6 @@ namespace BorrowGravity.Chapter2
             return 0;
         }
 
-        readonly System.Collections.Generic.List<Light> routeLights = new System.Collections.Generic.List<Light>();
-        float nextShadowPick;
-
         void Start()
         {
             foreach (var light in FindObjectsByType<Light>(FindObjectsSortMode.None))
@@ -52,7 +49,6 @@ namespace BorrowGravity.Chapter2
                 light.range = 16f;
                 light.shadows = LightShadows.None;
                 light.shadowStrength = 0.85f;
-                routeLights.Add(light);
                 if (zone == 0) bayLights.Add((light, light.color, light.intensity, 0f));
             }
             RetuneMaterials();
@@ -67,7 +63,7 @@ namespace BorrowGravity.Chapter2
                 if (!profile.TryGet(out Bloom bloom)) bloom = profile.Add<Bloom>(true);
                 bloom.active = true;
                 bloom.threshold.Override(1.0f);
-                bloom.intensity.Override(0.75f);
+                bloom.intensity.Override(0.34f);
                 bloom.scatter.Override(0.68f);
                 if (!profile.TryGet(out Vignette vignette)) vignette = profile.Add<Vignette>(true);
                 vignette.active = true;
@@ -75,7 +71,7 @@ namespace BorrowGravity.Chapter2
                 vignette.smoothness.Override(0.45f);
                 if (!profile.TryGet(out grade)) grade = profile.Add<ColorAdjustments>(true);
                 grade.active = true;
-                grade.postExposure.Override(0.55f);
+                grade.postExposure.Override(0.15f);
                 grade.contrast.Override(12f);
                 grade.saturation.Override(20f);
                 grade.colorFilter.overrideState = true;
@@ -117,7 +113,7 @@ namespace BorrowGravity.Chapter2
                         {
                             var copy = new Material(m) { name = id };
                             Color tint = m.name.Contains("Corridor") ? new Color(0.62f, 0.8f, 1f) : Color.Lerp(Key[zone], Color.white, 0.25f);
-                            copy.SetColor("_EmissionColor", tint * 1.55f);
+                            copy.SetColor("_EmissionColor", tint * 1.1f);
                             copy.SetColor("_BaseColor", tint);
                             copies[copy] = copy;
                             key = copy;
@@ -145,7 +141,6 @@ namespace BorrowGravity.Chapter2
 
         static float Luma(Color c) => c.r * 0.2126f + c.g * 0.7152f + c.b * 0.0722f;
 
-        /// <summary>Only the few lights around the player cast (soft) shadows: depth without the cost.</summary>
         // ---- Docking Bay power: red emergency light until the generator is restarted ----
         static readonly Color Emergency = new Color(1f, 0.12f, 0.07f);
         readonly System.Collections.Generic.List<(Light light, Color color, float intensity, float onAt)> bayLights
@@ -183,31 +178,20 @@ namespace BorrowGravity.Chapter2
                     light.intensity = intensity * (0.45f + 0.12f * Mathf.Sin(t * 2.4f + light.transform.position.x * 0.3f));
                     continue;
                 }
-                // a few flickers, then steady
-                bool flick = since < 0.3f && Mathf.Repeat(since * 23f, 1f) < 0.45f;
-                light.color = color;
-                light.intensity = since < 0.3f ? (flick ? intensity * 1.3f : intensity * 0.1f) : intensity;
-                if (since < 0.3f) allOn = false;
+                float blend = Mathf.SmoothStep(0f, 1f, since / 0.6f);
+                light.color = Color.Lerp(Emergency, color, blend);
+                light.intensity = intensity * Mathf.Lerp(0.45f, 1f, blend);
+                if (blend < 1f) allOn = false;
             }
             if (allOn) powered = true;
         }
 
         float BayPower => powered ? 1f : restoring ? Mathf.Clamp01((Time.time - restoreStart) / 1.5f) : 0f;
 
-        void PickShadowLights()
-        {
-            if (player == null || routeLights.Count == 0) return;
-            routeLights.Sort((a, b) => (a.transform.position - player.position).sqrMagnitude
-                .CompareTo((b.transform.position - player.position).sqrMagnitude));
-            for (int i = 0; i < routeLights.Count; i++)
-                routeLights[i].shadows = i < 4 ? LightShadows.Soft : LightShadows.None;
-        }
-
         void LateUpdate()
         {
             UpdateBayPower();
             Apply(1f - Mathf.Exp(-2.5f * Time.deltaTime));
-            if (Time.time >= nextShadowPick) { nextShadowPick = Time.time + 0.4f; PickShadowLights(); }
         }
 
         void Apply(float blend)

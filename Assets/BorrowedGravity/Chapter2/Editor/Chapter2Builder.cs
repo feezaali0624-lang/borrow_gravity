@@ -225,6 +225,8 @@ namespace BorrowGravity.Chapter2.EditorTools
             if (anim != null) anim.enabled = false; // posed by Ch2AstronautWalk, no clips
             FitModel(model.transform, root.transform, 1.8f);
             model.AddComponent<Ch2AstronautWalk>();
+            foreach (var renderer in model.GetComponentsInChildren<Renderer>(true))
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
             return pc;
         }
 
@@ -317,6 +319,7 @@ namespace BorrowGravity.Chapter2.EditorTools
                 gun.muzzle = muzzle;
             }
             else Debug.LogWarning($"[Chapter2] Gun not found at {GunPath}");
+            vm.SetActive(false);
             return cam;
         }
 

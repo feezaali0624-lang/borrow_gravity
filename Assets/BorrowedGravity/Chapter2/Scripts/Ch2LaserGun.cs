@@ -41,14 +41,15 @@ namespace BorrowGravity.Chapter2
         public int Reserve => reserveAmmo;
         public bool Reloading => reloadEnd > 0f;
 
-        float nextShot, reloadEnd, kick, bobPhase, fireHeldSince;
+        float nextShot, reloadEnd, bobPhase, rechargeEnd;
+        const float EmergencyDelay = 3f;
+        bool firing;
+        Ch2Enemy target, feedbackTarget;
+        string feedback;
+        float feedbackUntil;
         int reloadStep;
         PlayerController player;
         Ch2FirstPersonCamera fpCam;
-        Light flash;
-        Material beamMat;
-        readonly List<(LineRenderer line, float until)> beams = new List<(LineRenderer, float)>();
-        readonly List<(Transform spark, float until)> sparks = new List<(Transform, float)>();
         bool touchFire;
         Light torch;
         Transform torchLens;
@@ -59,19 +60,11 @@ namespace BorrowGravity.Chapter2
             Ammo = magazineSize;
             hitMask &= ~(1 << 2); // flying robot debris never eats shots
             if (GetComponent<Ch2Arms>() == null) gameObject.AddComponent<Ch2Arms>();
+            transform.localPosition = hipPosition;
             BuildRedDot();
             if (view == null) view = GetComponentInParent<Camera>();
             fpCam = GetComponentInParent<Ch2FirstPersonCamera>();
             player = fpCam != null ? fpCam.player : FindAnyObjectByType<PlayerController>();
-            beamMat = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-            beamMat.SetColor("_BaseColor", laserColor * 2.5f);
-            var fl = new GameObject("MuzzleFlash");
-            fl.transform.SetParent(muzzle != null ? muzzle : transform, false);
-            flash = fl.AddComponent<Light>();
-            flash.type = LightType.Point;
-            flash.range = 4f;
-            flash.color = laserColor;
-            flash.intensity = 0f;
             // the gun never casts shadows or collides
             foreach (var r in GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             foreach (var c in GetComponentsInChildren<Collider>()) Destroy(c);
@@ -132,45 +125,54 @@ namespace BorrowGravity.Chapter2
         void Update()
         {
             float t = Time.time;
-            if (Reloading && t >= reloadEnd) FinishReload();
+            if (Playing && Reloading && t >= reloadEnd) FinishReload();
 
             if (Playing)
             {
                 var kb = Keyboard.current; var mouse = Mouse.current;
+                ReadTouch();
                 bool fire = touchFire || (mouse != null && mouse.leftButton.isPressed) || (kb != null && kb.fKey.isPressed);
-                bool reload = kb != null && kb.rKey.wasPressedThisFrame;
-                fireHeldSince = fire ? (fireHeldSince == 0f ? t : fireHeldSince) : 0f;
-                if (reload) StartReload();
+                bool pressed = fire && !firing;
+                firing = fire;
+                if (kb != null && kb.rKey.wasPressedThisFrame) StartReload();
                 if (kb != null && kb.qKey.wasPressedThisFrame) ToggleTorch();
                 if (torchLens != null && torchLens.gameObject.activeSelf && view != null)
                     torchLens.rotation = Quaternion.LookRotation(torchLens.position - view.transform.position);
-                if (fire && !Reloading && t >= nextShot)
+
+                if (Ammo == 0 && reserveAmmo == 0)
                 {
-                    if (Ammo > 0) Shoot();
-                    else if (reserveAmmo > 0) StartReload();
-                    else if (fireHeldSince == 0f) Ch2Audio.Play(Ch2Sound.Empty, 0.5f);
-                    nextShot = t + 1f / shotsPerSecond;
+                    if (pressed) Ch2Audio.Play(Ch2Sound.Empty, 0.5f);
+                    if (rechargeEnd == 0f) rechargeEnd = t + EmergencyDelay;
+                    if (t >= rechargeEnd)
+                    {
+                        Ammo = Mathf.Min(6, magazineSize);
+                        rechargeEnd = 0f;
+                        Ch2Audio.Play(Ch2Sound.Bolt, 0.6f);
+                    }
                 }
+                else rechargeEnd = 0f;
+
+                if (Ammo == 0 && reserveAmmo > 0) StartReload();
+                if (fire && Ammo > 0 && !Reloading && t >= nextShot)
+                {
+                    Shoot();
+                    float interval = 1f / Mathf.Max(1f, shotsPerSecond);
+                    // Preserve cadence across frame boundaries without banking shots during a pause.
+                    float late = pressed ? 0f : Mathf.Min(t - nextShot, Mathf.Min(Time.deltaTime, interval * 0.5f));
+                    nextShot = t + interval - late;
+                }
+                target = Physics.Raycast(view.transform.position, view.transform.forward, out var focus,
+                    range, hitMask, QueryTriggerInteraction.Ignore) ? focus.collider.GetComponentInParent<Ch2Enemy>() : null;
+            }
+            else
+            {
+                firing = touchFire = touchAim = false;
+                target = null;
             }
 
             bool aiming = Playing && !Reloading && ((Mouse.current != null && Mouse.current.rightButton.isPressed) || touchAim);
             Aim = Mathf.MoveTowards(Aim, aiming ? 1f : 0f, Time.deltaTime * 6f);
 
-            // beams and sparks fade
-            for (int i = beams.Count - 1; i >= 0; i--)
-            {
-                var (line, until) = beams[i];
-                float left = (until - t) / beamTime;
-                if (left <= 0f) { Destroy(line.gameObject); beams.RemoveAt(i); continue; }
-                line.widthMultiplier = beamWidth * left;
-            }
-            for (int i = sparks.Count - 1; i >= 0; i--)
-            {
-                var (s, until) = sparks[i];
-                if (t >= until) { Destroy(s.gameObject); sparks.RemoveAt(i); continue; }
-                s.localScale = Vector3.one * Mathf.Max(0.01f, (until - t) * 1.6f);
-            }
-            if (flash != null) flash.intensity = Mathf.MoveTowards(flash.intensity, 0f, Time.deltaTime * 120f);
             UpdateImpacts();
             heat = Mathf.MoveTowards(heat, 0f, Time.deltaTime * (Time.time < nextShot + 0.1f ? 0.4f : 2.2f));
             hitMarker = Mathf.MoveTowards(hitMarker, 0f, Time.deltaTime * 5f);
@@ -192,21 +194,22 @@ namespace BorrowGravity.Chapter2
             {
                 end = hit.point;
                 var enemy = hit.collider.GetComponentInParent<Ch2Enemy>();
+                bool damaged = false;
                 if (enemy != null)
                 {
-                    enemy.TakeDamage(damage, hit.point);
-                    hitMarker = 1f;
-                    hitKill = enemy.Dead;
+                    bool interrupt = enemy.CanInterrupt;
+                    bool charged = enemy.Charging;
+                    damaged = enemy.HitByBlaster(damage, hit.point);
+                    hitMarker = damaged ? 1f : 0f;
+                    hitKill = damaged && enemy.Dead;
+                    feedback = !damaged ? "SHIELDED" : hitKill ? "DESTROYED" : interrupt ? "INTERRUPTED" : charged ? "OVERLOAD" : null;
+                    feedbackTarget = enemy;
+                    feedbackUntil = Time.time + 0.45f;
                 }
-                // glass panes share their surface with the wall mesh around them: look for one right at the hit
-                foreach (var g in Physics.RaycastAll(origin, dir, hit.distance + 0.08f, hitMask, QueryTriggerInteraction.Ignore))
-                {
-                    var glass = g.collider.GetComponentInParent<Ch2Glass>();
-                    if (glass != null && !glass.Broken) { glass.Break(g.point, dir); break; }
-                }
+                bool handled = enemy == null && Ch2Destruction.Hit(hit, dir);
                 // the hit lands when the bolt gets there, so the spark and sound match what you see
                 float delay = Vector3.Distance(from, end) / BoltSpeed;
-                pendingImpacts.Add((Time.time + delay, hit.point, hit.normal, enemy != null));
+                if (!handled) pendingImpacts.Add((Time.time + delay, hit.point, hit.normal, enemy != null, damaged));
             }
             Ch2Fx.Bolt(from, end, laserColor, BoltSpeed, 2.4f, beamWidth);
             if (muzzle != null) Ch2Fx.MuzzleFlash(muzzle, muzzle.forward, laserColor, 0.05f, true);
@@ -215,11 +218,11 @@ namespace BorrowGravity.Chapter2
             recoilVel += new Vector3(Random.Range(-0.6f, 0.6f), 0.35f, -recoilKick * 38f);
             recoilRotVel += new Vector3(-18f * (1f + heat), Random.Range(-7f, 7f), Random.Range(-9f, 9f));
             heat = Mathf.Min(1f, heat + 0.12f);
-            if (fpCam != null) fpCam.AddRecoil(viewRecoil * (1f + heat * 0.6f), Random.Range(-0.25f, 0.25f));
+            if (fpCam != null) fpCam.AddRecoil(viewRecoil * (1f + heat * 0.6f) * (1f - 0.45f * Aim), Random.Range(-0.2f, 0.2f));
         }
 
         const float BoltSpeed = 190f;
-        readonly List<(float at, Vector3 point, Vector3 normal, bool enemy)> pendingImpacts = new List<(float, Vector3, Vector3, bool)>();
+        readonly List<(float at, Vector3 point, Vector3 normal, bool enemy, bool damaged)> pendingImpacts = new();
         float heat, hitMarker;
         bool hitKill;
         Vector3 recoilPos, recoilVel, recoilRot, recoilRotVel, swayRot, lastLook;
@@ -234,7 +237,7 @@ namespace BorrowGravity.Chapter2
                 var p = pendingImpacts[i];
                 if (Time.time < p.at) continue;
                 pendingImpacts.RemoveAt(i);
-                Ch2Fx.Impact(p.point, p.normal, p.enemy ? new Color(1f, 0.55f, 0.2f) : laserColor, p.enemy);
+                Ch2Fx.Impact(p.point, p.normal, p.damaged ? new Color(1f, 0.55f, 0.2f) : laserColor, p.enemy, p.damaged ? 1.25f : 1f);
                 Ch2Audio.PlayAt(p.enemy ? Ch2Sound.ImpactBot : Ch2Sound.ImpactWall, p.point, p.enemy ? 0.7f : 0.45f, 30f);
             }
         }
@@ -272,7 +275,7 @@ namespace BorrowGravity.Chapter2
         {
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
             if (dt <= 0f) return;
-            kick = Mathf.MoveTowards(kick, 0f, dt * 12f);
+
 
             Vector3 planar = Vector3.zero;
             bool grounded = true;
@@ -409,12 +412,12 @@ namespace BorrowGravity.Chapter2
         // ---------- HUD: crosshair, ammo, phone FIRE / RELOAD buttons ----------
         void OnGUI()
         {
-            if (!Playing) { touchFire = false; return; }
+            if (!Playing) return;
             float s = Screen.height / 720f;
             var c = new Vector2(Screen.width / 2f, Screen.height / 2f);
             var old = GUI.color;
             GUI.color = new Color(laserColor.r, laserColor.g, laserColor.b, laserColor.a * (1f - Aim));
-            float g = (4f + heat * 9f + recoilPos.magnitude * 0f) * s, len = 9f * s, th = Mathf.Max(1f, 2f * s);
+            float g = (4f + heat * 9f) * s, len = 9f * s, th = Mathf.Max(1f, 2f * s);
             GUI.DrawTexture(new Rect(c.x - g - len, c.y - th / 2, len, th), Texture2D.whiteTexture);
             GUI.DrawTexture(new Rect(c.x + g, c.y - th / 2, len, th), Texture2D.whiteTexture);
             GUI.DrawTexture(new Rect(c.x - th / 2, c.y - g - len, th, len), Texture2D.whiteTexture);
@@ -436,28 +439,67 @@ namespace BorrowGravity.Chapter2
             DrawAmmoCard();
             GUI.matrix = Matrix4x4.identity;
 
-            // phone: FIRE (hold) and RELOAD buttons on the right, above Chapter 1's jump button
-            if (Application.isMobilePlatform || Touchscreen.current != null && Mouse.current == null)
+            if (TouchControls)
             {
-                float r = 70f * s;
-                var fireRect = new Rect(Screen.width - 2.6f * r - 20 * s, Screen.height - 5.2f * r, r * 1.6f, r * 1.6f);
-                var relRect = new Rect(Screen.width - 1.0f * r - 20 * s, Screen.height - 5.0f * r, r, r);
-                var aimRect = new Rect(Screen.width - 1.0f * r - 20 * s, Screen.height - 6.2f * r, r, r);
-                touchFire = false;
-                var ts = Touchscreen.current;
-                if (ts != null)
-                    foreach (var tch in ts.touches)
-                    {
-                        if (!tch.press.isPressed) continue;
-                        var p = tch.position.ReadValue(); p.y = Screen.height - p.y;
-                        if (fireRect.Contains(p)) touchFire = true;
-                        if (relRect.Contains(p) && tch.press.wasPressedThisFrame) StartReload();
-                        if (aimRect.Contains(p) && tch.press.wasPressedThisFrame) touchAim = !touchAim;
-                    }
-                GUI.Box(fireRect, "FIRE");
-                GUI.Box(relRect, "R");
-                GUI.Box(aimRect, touchAim ? "HIP" : "AIM");
+                UIKit.Begin();
+                DrawTouchButton(FireRect, "FIRE", touchFire);
+                DrawTouchButton(AimRect, touchAim ? "HIP" : "AIM", touchAim);
+                DrawTouchButton(ReloadRect, "R", Reloading);
+                DrawTouchButton(ShieldRect, "SHIELD", false);
+                DrawTouchButton(LightRect, "LIGHT", TorchOn);
             }
+        }
+
+        static bool TouchControls => ControlWords.Touch || Touchscreen.current != null && Mouse.current == null;
+        static float Right => Screen.width * UIKit.ReferenceHeight / Screen.height - 18f;
+        static Rect FireRect => new Rect(Right - 186f, 406f, 106f, 106f);
+        static Rect AimRect => new Rect(Right - 68f, 366f, 68f, 68f);
+        static Rect ReloadRect => new Rect(Right - 68f, 446f, 68f, 68f);
+        static Rect ShieldRect => new Rect(Right - 186f, 526f, 106f, 58f);
+        static Rect LightRect => new Rect(Right - 68f, 526f, 68f, 58f);
+
+        static void DrawTouchButton(Rect rect, string label, bool active)
+        {
+            MenuStyle.Tile(rect, 1, primary: active, lit: active);
+            MenuStyle.Text(rect, label, UIKit.Face.Heavy, 15, MenuStyle.Ink);
+        }
+
+        void ReadTouch()
+        {
+            touchFire = false;
+            if (!TouchControls || Touchscreen.current == null) return;
+            foreach (var finger in Touchscreen.current.touches)
+            {
+                if (!finger.press.isPressed) continue;
+                var p = finger.position.ReadValue();
+                p.y = Screen.height - p.y;
+                p *= UIKit.ReferenceHeight / Screen.height;
+                if (FireRect.Contains(p)) touchFire = true;
+                if (!finger.press.wasPressedThisFrame) continue;
+                if (ReloadRect.Contains(p)) StartReload();
+                else if (AimRect.Contains(p)) touchAim = !touchAim;
+                else if (ShieldRect.Contains(p)) Ch2Station.Instance?.ToggleShield();
+                else if (LightRect.Contains(p)) ToggleTorch();
+            }
+        }
+
+        void DrawTarget(float w, float h)
+        {
+            var label = new Rect(w * 0.5f - 100f, h * 0.5f - 86f, 200f, 22f);
+            bool recent = feedback != null && Time.time < feedbackUntil;
+            if (target == null || target.Dead)
+            {
+                if (recent) MenuStyle.Text(label, feedback, UIKit.Face.Heavy, 14, MenuStyle.Focus);
+                return;
+            }
+            string state = target.Protected ? "SHIELDED" : target.CanInterrupt ? "INTERRUPT" : target.Charging ? "CHARGING" : target.CombatName;
+            var tint = target.Charging ? new Color(1f, 0.63f, 0.26f) : MenuStyle.Focus;
+            MenuStyle.Glass(new Rect(label.center.x - 80f, label.y - 3f, 160f, 34f));
+            MenuStyle.Text(label, recent && target == feedbackTarget ? feedback : state, UIKit.Face.Heavy, 13, tint, 0.06f);
+            var bar = new Rect(label.center.x - 65f, label.yMax, 130f, 4f);
+            UIKit.Fill(bar, UIKit.Void);
+            bar.width *= Mathf.Clamp01(target.Health / target.maxHealth);
+            UIKit.Fill(bar, tint);
         }
 
         /// <summary>Ammo card (bottom-right) and the low / empty warnings, in the HUD's glass-and-tile style.</summary>
@@ -465,10 +507,11 @@ namespace BorrowGravity.Chapter2
         {
             UIKit.Begin();
             float w = UIKit.Width, h = UIKit.Height;
-            var card = new Rect(w - 214f, h - 150f, 190f, 72f);
+            DrawTarget(w, h);
+            var card = new Rect(w - (TouchControls ? 388f : 214f), h - 150f, 190f, 72f);
             MenuStyle.Glass(card);
             bool low = Ammo <= 10;
-            MenuStyle.Text(new Rect(card.x + 16f, card.y + 9f, 160f, 14f), "AUG · MAG", UIKit.Face.Heavy, 11, MenuStyle.Kicker, 0.1f, TextAnchor.MiddleLeft);
+            MenuStyle.Text(new Rect(card.x + 16f, card.y + 9f, 160f, 14f), "GRAVITY BLASTER", UIKit.Face.Heavy, 11, MenuStyle.Kicker, 0.1f, TextAnchor.MiddleLeft);
             var ammoCol = Ammo == 0 ? new Color(1f, 0.42f, 0.32f) : low ? new Color(1f, 0.72f, 0.36f) : MenuStyle.Ink;
             MenuStyle.Text(new Rect(card.x + 16f, card.y + 24f, 90f, 38f), Reloading ? "··" : Ammo.ToString(), UIKit.Face.Display, 34, ammoCol, 0f, TextAnchor.MiddleLeft);
             MenuStyle.Text(new Rect(card.x + 84f, card.y + 32f, 90f, 26f), "/ " + reserveAmmo, UIKit.Face.Heavy, 16, MenuStyle.Muted, 0f, TextAnchor.MiddleLeft);
@@ -481,7 +524,11 @@ namespace BorrowGravity.Chapter2
             string warn = null;
             bool urgent = false;
             if (Reloading) warn = "RELOADING";
-            else if (Ammo == 0 && reserveAmmo == 0) { warn = "OUT OF AMMO · FIND AMMO CELLS"; urgent = true; }
+            else if (Ammo == 0 && reserveAmmo == 0)
+            {
+                float seconds = rechargeEnd > 0f ? Mathf.Max(0f, rechargeEnd - Time.time) : EmergencyDelay;
+                warn = $"BACKUP CHARGE · {seconds:0.0}s";
+            }
             else if (Ammo == 0) { warn = ControlWords.Touch ? "OUT OF AMMO · TAP R" : "OUT OF AMMO · PRESS R TO RELOAD"; urgent = true; }
             else if (low && reserveAmmo > 0) warn = ControlWords.Touch ? "LOW AMMO · TAP R" : "LOW AMMO · PRESS R TO RELOAD";
             else if (low) warn = "LOW AMMO · FIND AMMO CELLS";
@@ -493,10 +540,11 @@ namespace BorrowGravity.Chapter2
             MenuStyle.Text(r, warn, UIKit.Face.Heavy, 13, urgent ? MenuStyle.Ink : new Color(1f, 0.8f, 0.5f), 0.08f);
         }
 
-        void OnDestroy()
+        void OnDisable()
         {
-            foreach (var (line, _) in beams) if (line != null) Destroy(line.gameObject);
-            foreach (var (s, _) in sparks) if (s != null) Destroy(s.gameObject);
+            firing = touchFire = touchAim = false;
+            Aim = 0f;
         }
+
     }
 }

@@ -90,6 +90,7 @@ namespace BorrowGravity
         void Start()
         {
             if (cam == null) cam = Camera.main;
+            gameObject.AddComponent<OrbitStyle>();
             cues.Sort((a, b) => a.time.CompareTo(b.time));
             foreach (var c in cues) if (c.type == CueType.Activate && c.target != null) c.target.SetActive(false);
             foreach (var seat in seats)
@@ -98,6 +99,7 @@ namespace BorrowGravity
             {
                 foreach (var line in lines)
                 {
+                    if (line.speaker == "A") line.speaker = "PILOT";
                     if (line.speaker == "B") line.speaker = "COMMS";
                     line.text = ControlWords.Instruction(line.text);
                 }
@@ -236,31 +238,28 @@ namespace BorrowGravity
             float w = UIKit.Width, h = UIKit.Height;
             UIKit.Letterbox(Mathf.Clamp01(t / 1.2f));
 
-            // dialogue: speaker name in its colour, typewriter text, small next-line marker (Genshin-style)
-            foreach (var l in lines)
+            // Size the subtitle panel from the full line so it stays still during the reveal.
+            foreach (var line in lines)
             {
-                if (t < l.time || t > l.time + l.duration) continue;
-                float local = t - l.time;
-                float alpha = Mathf.Min(Mathf.Clamp01(local / 0.25f), Mathf.Clamp01((l.time + l.duration - t) / 0.3f));
-                int chars = Mathf.Clamp(Mathf.FloorToInt(local * 48f), 0, l.text.Length);
-                float y = h * 0.88f - 96f;
-                float width = Mathf.Min(1040f, w - 36f);
-                var card = new Rect((w - width) * 0.5f, y - 10f, width, 116f);
-                MenuStyle.Glass(card, 12f, alpha);
-                if (!string.IsNullOrEmpty(l.speaker))
+                if (t < line.time || t > line.time + line.duration) continue;
+                float local = t - line.time;
+                float alpha = Mathf.Clamp01(Mathf.Min(local / 0.22f, (line.duration - local) / 0.28f));
+                float width = Mathf.Min(850f, w - 48f);
+                int fontSize = w < 720f ? 18 : 22;
+                var body = UIKit.Style(UIKit.Face.Body, fontSize, MenuStyle.White(alpha), TextAnchor.MiddleCenter, true);
+                float bodyHeight = body.CalcHeight(new GUIContent(line.text), width - 48f) + 8f;
+                bool named = !string.IsNullOrEmpty(line.speaker);
+                float height = bodyHeight + (named ? 58f : 30f);
+                var plate = new Rect((w - width) * 0.5f, h * 0.89f - height, width, height);
+                MenuStyle.Glass(plate, 14f, alpha);
+                if (named)
                 {
-                    var nameStyle = UIKit.Style(UIKit.Face.Display, 20, new Color(l.color.r, l.color.g, l.color.b, alpha), TextAnchor.MiddleCenter);
-                    UIKit.Text(new Rect(0, y, w, 26), UIKit.Caps(l.speaker, 1), nameStyle);
-                    float nw = nameStyle.CalcSize(new GUIContent(UIKit.Caps(l.speaker, 1))).x;
-                    UIKit.Fill(new Rect(w * 0.5f - nw * 0.5f - 34, y + 13, 22, 1), new Color(1, 1, 1, 0.5f * alpha));
-                    UIKit.Fill(new Rect(w * 0.5f + nw * 0.5f + 12, y + 13, 22, 1), new Color(1, 1, 1, 0.5f * alpha));
+                    var label = new Rect(plate.x, plate.y + 12f, width, 20f);
+                    MenuStyle.Text(label, line.speaker.ToUpperInvariant(), UIKit.Face.Heavy, 15,
+                        new Color(1f, 0.79f, 0.49f, alpha), 0.12f);
                 }
-                var body = UIKit.Style(string.IsNullOrEmpty(l.speaker) ? UIKit.Face.Heavy : UIKit.Face.Body, 22,
-                    new Color(1, 1, 1, alpha), TextAnchor.UpperCenter, true);
-                if (string.IsNullOrEmpty(l.speaker)) body = UIKit.Style(UIKit.Face.Heavy, 22, new Color(UIKit.Dim.r, UIKit.Dim.g, UIKit.Dim.b, alpha), TextAnchor.UpperCenter, true);
-                UIKit.Text(new Rect(card.x + 22f, y + 31f, width - 44f, 68f), l.text.Substring(0, chars), body);
-                if (chars >= l.text.Length && Mathf.Repeat(t * 2f, 1f) > 0.4f)
-                    UIKit.Text(new Rect(0, y + 84, w, 16), "▾", UIKit.Style(UIKit.Face.Display, 12, new Color(1, 1, 1, alpha * 0.7f), TextAnchor.MiddleCenter));
+                UIKit.Text(new Rect(plate.x + 24f, plate.yMax - bodyHeight - 15f, width - 48f, bodyHeight), line.text, body);
+                break;
             }
 
             // title card
@@ -268,19 +267,19 @@ namespace BorrowGravity
             {
                 float a = Mathf.Clamp01((t - titleTime) / 1f) * Mathf.Clamp01((length - t) / 0.6f);
                 UIKit.Fill(new Rect(0, 0, w, h), new Color(0, 0, 0, a * 0.55f));
-                UIKit.Text(new Rect(0, h * 0.40f, w, 80), title.Replace("GRAVITY", "<color=#5ce1ff>GRAVITY</color>"), UIKit.Style(UIKit.Face.Display, Mathf.RoundToInt(Mathf.Min(70f, w / 15f)), new Color(1, 1, 1, a), TextAnchor.MiddleCenter));
+                UIKit.Text(new Rect(0, h * 0.40f, w, 80), title.Replace("BORROWED GRAVITY", "BORROW GRAVITY").Replace("GRAVITY", "<color=#5ce1ff>GRAVITY</color>"), UIKit.Style(UIKit.Face.Display, Mathf.RoundToInt(Mathf.Min(70f, w / 15f)), new Color(1, 1, 1, a), TextAnchor.MiddleCenter));
                 UIKit.Divider(w * 0.5f - 260, w * 0.5f + 260, h * 0.40f + 92, 0.5f * a);
                 UIKit.Text(new Rect(0, h * 0.40f + 102, w, 26), UIKit.Caps(subtitle), UIKit.Style(UIKit.Face.Display, 16, new Color(UIKit.Dim.r, UIKit.Dim.g, UIKit.Dim.b, a), TextAnchor.MiddleCenter));
             }
 
             // Skip is a hold action on keyboard or touch, with a matching progress indicator.
-            var sr = new Rect(w - 330, 26, 300, 43);
-            MenuStyle.Tile(sr, 1);
+            var sr = new Rect(w - 236f, 24f, 212f, 44f);
+            MenuStyle.Glass(sr);
             float fill = Mathf.Clamp01(skip / skipHold);
             var ring = new Vector2(sr.x + 18, sr.center.y);
             MenuStyle.Box(new Rect(ring.x - 12f, ring.y - 12f, 24f, 24f), MenuStyle.W50, 1f, 12f);
             if (fill > 0f) MenuStyle.Arc(ring, 15f, fill, 1f, 32, 2.6f);
-            MenuStyle.Text(new Rect(sr.x + 40, sr.y, sr.width - 40, sr.height), "HOLD SPACE OR SCREEN  ·  SKIP", UIKit.Face.Heavy, 11, fill > 0f ? 1f : MenuStyle.W80, 0.2f, TextAnchor.MiddleLeft);
+            MenuStyle.Text(new Rect(sr.x + 40, sr.y, sr.width - 40, sr.height), ControlWords.Touch ? "HOLD TO SKIP" : "HOLD SPACE TO SKIP", UIKit.Face.Heavy, 12, fill > 0f ? 1f : MenuStyle.W80, 0.06f, TextAnchor.MiddleLeft);
 
             float fade = FadeAt(t);
             if (t < flashUntil) fade = Mathf.Max(fade, 0f);

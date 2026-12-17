@@ -19,7 +19,7 @@ namespace BorrowGravity.Chapter2
 
         Material suit, glove, plate, cuff;
 
-        void Start()
+        void Awake()
         {
             var gun = GetComponent<Ch2LaserGun>();
             if (gun != null) gun.hipPosition = holdPosition;
@@ -28,8 +28,8 @@ namespace BorrowGravity.Chapter2
             if (transform.parent != null)
             {
                 var fill = new GameObject("Viewmodel fill").AddComponent<Light>();
-                fill.transform.SetParent(transform.parent, false);
-                fill.transform.localPosition = new Vector3(-0.05f, 0.15f, 0.05f);
+                fill.transform.SetParent(transform, false);
+                fill.transform.localPosition = new Vector3(-0.05f, 0.15f, 0.05f) - holdPosition;
                 fill.type = LightType.Point;
                 fill.range = 1.2f;
                 fill.intensity = 0.6f;

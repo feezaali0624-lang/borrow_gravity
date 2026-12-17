@@ -197,7 +197,7 @@ namespace BorrowGravity
             DrawAutoZoneWarning(w);
             DrawCheckpoint(w);
             DrawCountdown(w);
-            DrawSideHint(w, sm);
+            if (!TutorialPrompts.Showing) DrawSideHint(w, sm);
             DrawHelp(w, h, sm);
         }
 
@@ -215,9 +215,10 @@ namespace BorrowGravity
             float a = Mathf.Clamp01((Time.time - sideSince) / 0.3f);
             float width = leftPanel.width > 0f ? leftPanel.width : (w < 1150f ? 260f : 300f);
             var pause = PauseButtonRect(w);
+            bool below = w < width * 2f + 56f;
             var body = UIKit.Style(UIKit.Face.Body, width > 280f ? 14 : 12, MenuStyle.White(a), TextAnchor.UpperLeft, true);
             float textH = body.CalcHeight(new GUIContent(sideText), width - 28f);
-            var r = new Rect(w - 18f - width, pause.yMax + 10f, width, textH + 44f);
+            var r = new Rect(below ? 18f : w - 18f - width, below ? slot : pause.yMax + 10f, width, textH + 44f);
             MenuStyle.Glass(r, alpha: a);
             MenuStyle.Text(new Rect(r.x + 14f, r.y + 10f, r.width - 28f, 14f), string.IsNullOrEmpty(sideTitle) ? "HINT" : "HINT  ·  " + sideTitle.ToUpperInvariant(),
                 UIKit.Face.Heavy, 10, MenuStyle.Kicker, 0.08f, TextAnchor.UpperLeft);
@@ -268,8 +269,14 @@ namespace BorrowGravity
             catch (System.Exception e) { Debug.LogWarning("[UI] backdrop capture failed: " + e.Message); }
             if (shot != null)
             {
-                if (WantsBackdrop(StageManager.Instance)) frosted = Blur(shot);
-                Destroy(shot);
+                // Blit leaves its last low-resolution target active for other end-of-frame work.
+                var previous = RenderTexture.active;
+                try { if (WantsBackdrop(StageManager.Instance)) frosted = Blur(shot); }
+                finally
+                {
+                    RenderTexture.active = previous;
+                    Destroy(shot);
+                }
             }
             capturing = false;
         }
@@ -419,22 +426,15 @@ namespace BorrowGravity
         {
             var player = Players.Get(0);
             if (player == null) return;
-            float width = Mathf.Min(w - 80f, w < 1150f ? 274f : 320f);
-            var card = new Rect(18f, 18f, width, 104f);
+            float width = Mathf.Min(w - 100f, w < 1150f ? 268f : 292f);
+            var card = new Rect(18f, 18f, width, 88f);
             leftPanel = card;
             MenuStyle.Glass(card);
-            var badge = new Rect(card.x + 16f, card.y + 18f, 38f, 38f);
-            MenuStyle.Badge(badge);
-            MenuStyle.Text(badge, "A", UIKit.Face.Display, 20, MenuStyle.Ink, yOffset: -1f);
-            MenuStyle.Text(new Rect(card.x + 66f, card.y + 12f, width - 80f, 14f), "PLAYER A", UIKit.Face.Heavy, 12, MenuStyle.Kicker, 0.08f, TextAnchor.MiddleLeft);
-            MenuStyle.Text(new Rect(card.x + 66f, card.y + 27f, width - 80f, 22f), "GRAVITY + FREEZE", UIKit.Face.Display, 17, MenuStyle.Ink, 0f, TextAnchor.MiddleLeft);
-            card = new Rect(card.x + 50f, card.y, card.width - 50f, card.height);
-
             var gravity = player.GetComponent<GravityPower>();
             if (gravity != null && gravity.enabled)
             {
                 var zone = gravity.Target;
-                DrawPowerStatus(card, 52f, ControlWords.Touch ? "GRAVITY" : "E · GRAVITY",
+                DrawPowerStatus(card, 10f, MenuStyle.Amber, ControlWords.Touch ? "GRAVITY" : "E · GRAVITY",
                     zone != null ? ModeLabel(zone.Mode) : "NO ZONE", 1f - gravity.CooldownFraction);
             }
 
@@ -445,17 +445,17 @@ namespace BorrowGravity
                 string status = active != null ? (freeze.Steering ? "STEERING" : "FROZEN") + $"  {active.Remaining:0.0}s"
                     : freeze.CooldownRemaining > 0f ? $"RECHARGING  {freeze.CooldownRemaining:0.0}s"
                     : freeze.Target != null ? "TARGET IN RANGE" : "NO TARGET";
-                DrawPowerStatus(card, 77f, ControlWords.Touch ? "FREEZE" : "Q · FREEZE",
+                DrawPowerStatus(card, 47f, MenuStyle.Focus, ControlWords.Touch ? "FREEZE" : "Q · FREEZE",
                     status, active != null ? active.RemainingFraction : 1f - freeze.CooldownFraction);
             }
         }
 
-        static void DrawPowerStatus(Rect card, float top, string label, string status, float fraction)
+        static void DrawPowerStatus(Rect card, float top, Color accent, string label, string status, float fraction)
         {
             var row = new Rect(card.x + 16f, card.y + top, card.width - 32f, 18f);
-            MenuStyle.Text(row, label, UIKit.Face.Heavy, 13, MenuStyle.Ink, 0f, TextAnchor.MiddleLeft);
+            MenuStyle.Text(row, label, UIKit.Face.Heavy, 14, accent, 0f, TextAnchor.MiddleLeft);
             MenuStyle.Text(row, status, UIKit.Face.Heavy, 11, MenuStyle.Muted, 0.03f, TextAnchor.MiddleRight);
-            MenuStyle.Progress(new Rect(row.x, row.yMax + 2f, row.width, 4f), fraction);
+            MenuStyle.Progress(new Rect(row.x, row.yMax + 4f, row.width, 5f), fraction, accent);
         }
 
         /// <summary>The player panel at the top left this frame (the mission card sits under it); zero when none.</summary>
@@ -499,17 +499,23 @@ namespace BorrowGravity
             if (string.IsNullOrEmpty(text)) return;
             bool sectionOn = Time.time < sectionUntil && !string.IsNullOrEmpty(sectionTitle);
             float maxWidth = w < 1150f ? 360f : 460f;
-            // the mission card hangs under the player panel on the left, same width; the centre column stays for alerts
-            var r = leftPanel.width > 0f ? new Rect(leftPanel.x, leftPanel.yMax + 8f, leftPanel.width, 64f)
-                                         : Banner(w, maxWidth, 64f, sectionOn ? 24f : 0f);
+            float width = leftPanel.width > 0f ? leftPanel.width : Mathf.Min(maxWidth, w - 36f);
+            var objective = text.ToUpperInvariant();
+            var font = UIKit.Style(UIKit.Face.Display, 16, MenuStyle.Ink, TextAnchor.MiddleLeft, true);
+            float textHeight = Mathf.Max(22f, font.CalcHeight(new GUIContent(objective), width - 32f));
+            float height = textHeight + 42f;
+            var r = leftPanel.width > 0f ? new Rect(leftPanel.x, leftPanel.yMax + 9f, width, height)
+                                         : Banner(w, width, height, sectionOn ? 24f : 0f);
             MenuStyle.Glass(r);
-            MenuStyle.Text(new Rect(r.x, r.y + 11f, r.width, 14f), StageShortTitle(sm.stageTitle).ToUpperInvariant(),
-                UIKit.Face.Heavy, r.width > 300f ? 12 : 10, MenuStyle.Kicker, 0.08f);
-            UIKit.Text(new Rect(r.x + 14f, r.y + 26f, r.width - 28f, 26f), text.ToUpperInvariant(),
-                UIKit.Style(UIKit.Face.Display, r.width > 300f ? 18 : 14, UIKit.Ink, TextAnchor.MiddleCenter, true));
-            if (!string.IsNullOrEmpty(TimeOfDay.CurrentLabel))
-                MenuStyle.Text(new Rect(r.x + 12f, r.yMax - 20f, r.width - 24f, 12f), TimeOfDay.CurrentLabel.ToUpperInvariant(),
-                    UIKit.Face.Heavy, 9, MenuStyle.W80, align: TextAnchor.MiddleRight);
+            string time = TimeOfDay.CurrentLabel;
+            float timeW = string.IsNullOrEmpty(time) ? 0f : 60f;
+            MenuStyle.Text(new Rect(r.x + 16f, r.y + 10f, width - 32f - timeW, 15f),
+                StageShortTitle(sm.stageTitle).ToUpperInvariant(), UIKit.Face.Heavy, 12, MenuStyle.Kicker, 0.04f, TextAnchor.MiddleLeft);
+            if (timeW > 0f)
+                MenuStyle.Text(new Rect(r.xMax - timeW - 16f, r.y + 10f, timeW, 15f), time.ToUpperInvariant(),
+                    UIKit.Face.Heavy, 10, MenuStyle.Muted, align: TextAnchor.MiddleRight);
+            UIKit.Text(new Rect(r.x + 16f, r.y + 29f, width - 32f, textHeight), objective, font);
+            if (StackedHud(w)) slot = Mathf.Max(slot, r.yMax + (sectionOn ? 34f : 10f));
             if (sectionOn)
             {
                 float a = Mathf.Clamp01(sectionUntil - Time.time);
@@ -669,14 +675,15 @@ namespace BorrowGravity
         public static Rect PauseButtonRect(float w)
         {
             const float size = 56f;
-            return new Rect(w - 18f - size, StackedHud(w) || (!NetSession.Online && !GameFlow.Solo) ? 114f : 15f, size, size);
+            return new Rect(w - 18f - size, !NetSession.Online && !GameFlow.Solo ? 114f : 18f, size, size);
         }
 
         void DrawPauseButton(float w, StageManager sm)
         {
             if (sm == null || sm.State != StageState.Playing) return;
             var r = PauseButtonRect(w);
-            MenuStyle.Tile(r, 1, lit: r.Contains(Event.current.mousePosition));
+            MenuStyle.Glass(r, 16f);
+            if (r.Contains(Event.current.mousePosition)) MenuStyle.Box(r, 0.7f, 1.5f, 16f);
             UIKit.Fill(new Rect(r.center.x - 8f, r.y + 17f, 5f, 19f), MenuStyle.Ink);
             UIKit.Fill(new Rect(r.center.x + 3f, r.y + 17f, 5f, 19f), MenuStyle.Ink);
             if (MenuStyle.Click(r)) sm.TogglePause();
@@ -914,11 +921,13 @@ namespace BorrowGravity
             }
 
             float width = Mathf.Min(w - 30f, 434f);
-            const float height = 398f;
+            const float height = 426f;
             var card = new Rect((w - width) * 0.5f, (h - height) * 0.5f, width, height);
             MenuStyle.Panel(card, pause: true);
-            MenuStyle.DialogTitle(new Rect(card.x, card.y + 30f, width, 52f), "PAUSED", 45);
-            float x = card.x + 35f, bw = width - 70f, y = card.y + 98f;
+            MenuStyle.DialogTitle(new Rect(card.x, card.y + 22f, width, 52f), "PAUSED", 40);
+            string location = Chapter2.Ch2Station.Instance != null ? "CHAPTER 2  ·  THE STATION" : StageShortTitle(sm.stageTitle).ToUpperInvariant();
+            MenuStyle.Text(new Rect(card.x + 24f, card.y + 74f, width - 48f, 18f), location, UIKit.Face.Heavy, 13, MenuStyle.Kicker, 0.08f);
+            float x = card.x + 35f, bw = width - 70f, y = card.y + 114f;
             if (PauseAction(sm, 0, new Rect(x, y, bw, 52f), "Resume", 0, 21)) return;
             y += 52f + 9f;
             if (PauseAction(sm, 1, new Rect(x, y, bw, 47f), "Restart from Checkpoint", 1, 16)) return;

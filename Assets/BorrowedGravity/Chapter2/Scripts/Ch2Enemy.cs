@@ -101,10 +101,10 @@ namespace BorrowGravity.Chapter2
             drone = type == "drone";
             boss = type == "boss_model";
             home = transform.position;
-            patrol = transform.right;
+            patrol = home;
             phaseOffset = Random.Range(0f, Mathf.PI * 2f);
             float difficulty = Mathf.InverseLerp(1f, 6f, encounter);
-            reach = captain ? 34f : Mathf.Lerp(26f, 32f, difficulty) + (drone ? 2f : 0f);
+            reach = captain ? 62f : Mathf.Lerp(42f, 56f, difficulty) + (drone ? 3f : 0f);
             attackDamage = captain ? 23f : Mathf.Lerp(6f, 15f, difficulty) + (boss ? 5f : 0f);
             interval = Mathf.Lerp(1.85f, 0.95f, difficulty) + (boss && !captain ? 0.15f : 0f);
             windup = Mathf.Lerp(0.62f, 0.34f, difficulty);
@@ -246,9 +246,33 @@ namespace BorrowGravity.Chapter2
             startScale = transform.localScale;
         }
 
+        public bool Protected => IsCaptain && station != null && !station.CaptainUnlocked;
+        public bool Charging => aiming;
+        public string CombatName => IsCaptain ? "CAPTAIN ZERO" : boss ? "GUARDIAN" : drone ? "DRONE"
+            : hover ? "SKIMMER" : animatedBody != null ? "SENTRY" : "ROBOT";
+        float staggerUntil, lastInterrupt = -100f;
+        public bool CanInterrupt => aiming && !boss && Time.time - lastInterrupt >= 2.5f;
+
+        // A timed hit during the warning breaks a normal robot's burst. Bosses take bonus damage.
+        public bool HitByBlaster(float amount, Vector3 at)
+        {
+            if (Dead || Protected || (station != null && !station.CanFight(Encounter))) return false;
+            bool interrupt = CanInterrupt;
+            TakeDamage(aiming ? amount * 1.6f : amount, at);
+            if (interrupt && !Dead)
+            {
+                CancelAim();
+                lastInterrupt = Time.time;
+                staggerUntil = Time.time + 0.48f;
+                nextAttack = staggerUntil;
+                Ch2Audio.PlayAt(Ch2Sound.MagOut, at, 0.7f, 25f);
+            }
+            return true;
+        }
+
         public void TakeDamage(float amount, Vector3 at)
         {
-            if (Dead || (station != null && (!station.CanFight(Encounter) || (IsCaptain && !station.CaptainUnlocked)))) return;
+            if (Dead || Protected || (station != null && !station.CanFight(Encounter))) return;
             Health -= amount;
             flinch = 1f;
             // getting shot gives away where you are: turn, hunt you down and answer fire quickly
@@ -281,10 +305,60 @@ namespace BorrowGravity.Chapter2
             Died?.Invoke(this);
         }
 
+        float nextSmoke, nextSpark, arcUntil;
+        LineRenderer damageArc;
+
+        // Trace a broken arc between two points on the visible side of the chassis.
+        // Reuse the line for each pulse, independently of the weapon's aim beam.
+        void Arc(Bounds body, float strength)
+        {
+            var cam = Camera.main;
+            if (cam == null) return;
+            if (damageArc == null)
+            {
+                damageArc = MakeBeam("Electrical fault");
+                damageArc.positionCount = 13;
+                damageArc.numCornerVertices = 2;
+                damageArc.startColor = new Color(0.12f, 0.68f, 1f);
+                damageArc.endColor = new Color(0.72f, 0.96f, 1f);
+            }
+            Vector3 right = cam.transform.right;
+            Vector3 up = cam.transform.up;
+            float radius = Mathf.Clamp(body.extents.y, 0.35f, 1.6f);
+            Vector3 front = body.center + (cam.transform.position - body.center).normalized * radius * 0.72f;
+            float start = Time.time * 23f + phaseOffset;
+            int last = damageArc.positionCount - 1;
+            for (int i = 0; i <= last; i++)
+            {
+                float t = (float)i / last;
+                float angle = start + t * 2.8f;
+                float jitter = Mathf.Sin(2.55f * i + start * 12f) * 0.25f
+                             + Mathf.Sin(1.31f * i - start * 5f) * 0.095f;
+                float reach = 0.42f + Mathf.Sin(t * Mathf.PI) * (0.55f + strength * 0.35f + jitter);
+                damageArc.SetPosition(i, front + (right * Mathf.Cos(angle) + up * Mathf.Sin(angle)) * radius * reach);
+            }
+            damageArc.widthMultiplier = radius * (0.035f + 0.045f * strength);
+            damageArc.enabled = true;
+            arcUntil = Time.time + 0.105f;
+        }
+
         void Update()
         {
             if (flashUntil > 0f && Time.time >= flashUntil) { flashUntil = 0f; SetFlash(false); }
-            if (!Dead) { UpdateCombat(); return; }
+            if (Time.deltaTime <= 0f) return;
+            if (damageArc != null && Time.time >= arcUntil) damageArc.enabled = false;
+            if (!Dead)
+            {
+                if (Health <= maxHealth * 0.35f && Time.time >= nextSmoke)
+                {
+                    nextSmoke = Time.time + 0.48f;
+                    var body = BodyBounds;
+                    Ch2Fx.Smoke(body.center + Vector3.up * body.extents.y, drone ? 0.54f : 0.82f);
+                    Arc(body, 0.35f);
+                }
+                UpdateCombat();
+                return;
+            }
             float elapsed = Time.time - deathTime;
             float overload = IsCaptain ? 0.9f : 0.32f;
             if (elapsed < overload)
@@ -292,12 +366,19 @@ namespace BorrowGravity.Chapter2
                 // stagger and shake as the core overloads
                 float k = elapsed / overload;
                 transform.rotation = Quaternion.Slerp(fallFrom, fallTo, k * 0.18f) * Quaternion.Euler(Random.insideUnitSphere * 6f * k);
-                if (Random.value < 0.25f) Ch2Fx.Impact(BodyCenter + Random.insideUnitSphere * 0.3f, Random.onUnitSphere, new Color(1f, 0.7f, 0.3f), true, 0.7f);
+                if (Time.time >= nextSpark)
+                {
+                    nextSpark = Time.time + Mathf.Lerp(0.12f, 0.045f, k);
+                    var body = BodyBounds;
+                    Arc(body, k);
+                    Ch2Fx.Impact(body.center + Random.insideUnitSphere * 0.3f, Random.onUnitSphere, new Color(1f, 0.7f, 0.3f), true, 0.7f + k * 0.5f);
+                }
                 return;
             }
             if (!exploded)
             {
                 exploded = true;
+                if (damageArc != null) damageArc.enabled = false;
                 Vector3 c = BodyCenter;
                 float size = IsCaptain ? 2.2f : boss ? 1.6f : drone ? 0.8f : 1.1f;
                 foreach (var o in outlines) if (o != null) o.enabled = false;
@@ -318,20 +399,27 @@ namespace BorrowGravity.Chapter2
             if (target == null || station == null) return;
             if (shot != null && Time.time >= shotUntil) shot.enabled = false;
             Vector3 to = target.transform.position - transform.position;
-            bool engaged = station.CanFight(Encounter) && (!IsCaptain || station.CaptainUnlocked);
+            bool engaged = station.CanFight(Encounter) && !Protected;
             if (beacon != null)
                 beacon.gameObject.SetActive(engaged && (Encounter == 1 || to.sqrMagnitude < 85f) && Mathf.Sin(Time.time * 7f + phaseOffset) > -0.35f);
-            if (!engaged)
+            if (!engaged || Time.time < staggerUntil)
             {
+                burstLeft = 0;
+                hadSight = false;
                 CancelAim();
+                if (engaged) AnimateBody(Vector3.zero);
                 return;
             }
 
             Vector3 origin = transform.position + Vector3.up * (drone ? 0.2f : boss ? 1.9f : hover ? 0.86f : 1.35f);
             Vector3 playerAim = target.transform.position + target.Up * 0.25f;
+            bool sees = (playerAim - origin).sqrMagnitude <= reach * reach && CanSee(origin, playerAim);
+            if (!sees && to.sqrMagnitude <= reach * reach)
+            {
+                playerAim = target.transform.position + target.Up * 0.75f;
+                sees = CanSee(origin, playerAim);
+            }
             Vector3 desiredAim = (aiming ? lockedAim : playerAim) - origin;
-            bool sees = (playerAim - origin).sqrMagnitude <= reach * reach && (CanSee(origin, playerAim)
-                || CanSee(origin, target.transform.position + target.Up * 0.75f));
 
             // the moment a robot spots you it opens fire (a short reaction, no idle wait)
             if (sees && !hadSight && !aiming && burstLeft == 0) nextAttack = Mathf.Min(nextAttack, Time.time + 0.15f);
@@ -344,7 +432,7 @@ namespace BorrowGravity.Chapter2
             }
 
             Vector3 moved = Vector3.zero;
-            if (!aiming && to.sqrMagnitude < 1600f && !(boss && IsCaptain && !sees))
+            if (!aiming && to.sqrMagnitude < 4900f)
             {
                 Vector3 next;
                 float speed;
@@ -371,20 +459,32 @@ namespace BorrowGravity.Chapter2
                 }
                 else
                 {
-                    next = home + patrol * Mathf.Sin(Time.time * 0.48f + phaseOffset) * (drone ? 1.7f : 1.2f);
-                    speed = 1.2f;
+                    if (Time.time >= patrolUntil || (patrol != home && (patrol - transform.position).sqrMagnitude < 0.25f))
+                        PickPatrol(origin);
+                    next = patrol;
+                    speed = drone ? 2.3f : 1.65f;
                 }
                 next.y = transform.position.y;
                 var step = Vector3.MoveTowards(transform.position, next, Time.deltaTime * speed) - transform.position;
-                if (step.sqrMagnitude > 0.000001f && CanStep(origin, step))
+                if (step.sqrMagnitude > 0.000001f && !CanStep(origin, step))
+                {
+                    hunting = false;
+                    patrolUntil = 0f;
+                    var side = Vector3.Cross(Vector3.up, step);
+                    if (!CanStep(origin, side)) side = -side;
+                    step = CanStep(origin, side) ? side : Vector3.zero;
+                }
+                if (step.sqrMagnitude > 0.000001f)
                 {
                     transform.position += step;
                     origin += step;
                     moved = step;
+                    if (!sees && burstLeft == 0)
+                        transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(step), Time.deltaTime * 210f);
                 }
             }
 
-            if (aiming) UpdateAttack(origin);
+            if (aiming) UpdateAttack(origin, playerAim, sees);
             else if (burstLeft > 0) UpdateBurst(origin);
             else if (sees && Time.time >= nextAttack)
             {
@@ -396,13 +496,30 @@ namespace BorrowGravity.Chapter2
                 {
                     var holder = new GameObject("Charge");
                     holder.transform.SetParent(transform, false);
-                    chargeGlow = Ch2Fx.GlowQuad(holder.transform, BoltColor, 3.5f, 1f);
+                    chargeGlow = Ch2Fx.GlowQuad(holder.transform, BoltColor, 3.5f, 1f, shared: true);
                 }
                 chargeGlow.transform.parent.gameObject.SetActive(true);
                 Ch2Audio.PlayAt(Ch2Sound.Charge, origin, IsCaptain ? 0.9f : 0.55f, 30f);
-                UpdateAttack(origin);
+                UpdateAttack(origin, playerAim, sees);
             }
             AnimateBody(moved);
+        }
+
+        float patrolUntil;
+
+        void PickPatrol(Vector3 origin)
+        {
+            patrolUntil = Time.time + Random.Range(2.5f, 4.5f);
+            for (int attempt = 0; attempt < 8; attempt++)
+            {
+                var travel = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward * Random.Range(2f, 6f);
+                var destination = transform.position + travel;
+                if ((destination - home).sqrMagnitude > 64f || !CanStep(origin, travel)) continue;
+                patrol = destination;
+                return;
+            }
+            patrol = home;
+            patrolUntil = Time.time + 0.5f;
         }
 
         Vector3 lastSeen;
@@ -439,7 +556,8 @@ namespace BorrowGravity.Chapter2
         }
 
         bool exploded, hadSight;
-        public Vector3 BodyCenter
+        public Vector3 BodyCenter => BodyBounds.center;
+        Bounds BodyBounds
         {
             get
             {
@@ -447,26 +565,26 @@ namespace BorrowGravity.Chapter2
                 {
                     var b = rends[0].bounds;
                     foreach (var r in rends) if (r != null && r.enabled) b.Encapsulate(r.bounds);
-                    return b.center;
+                    return b;
                 }
-                return transform.position + Vector3.up;
+                return new Bounds(transform.position + Vector3.up, Vector3.one);
             }
         }
 
         Color BoltColor => IsCaptain ? new Color(1f, 0.18f, 0.32f) : new Color(1f, 0.32f, 0.1f);
         MeshRenderer chargeGlow;
         int burstLeft;
+        bool firstBolt;
         float nextBolt;
 
         /// <summary>
         /// Wind-up: the weapon glows brighter and a thin targeting laser tracks the player, then locks on just before
         /// the shot, so a moving player can sidestep. Then a burst of bolts that travel (and can miss).
         /// </summary>
-        void UpdateAttack(Vector3 origin)
+        void UpdateAttack(Vector3 origin, Vector3 playerAim, bool sees)
         {
             float progress = 1f - Mathf.Clamp01((nextAttack - Time.time) / windup);
-            Vector3 playerAim = target.transform.position + target.Up * 0.25f;
-            if (progress < 0.7f) lockedAim = Vector3.Lerp(lockedAim, playerAim, 1f - Mathf.Exp(-6f * Time.deltaTime));
+            if (sees && progress < 0.7f) lockedAim = Vector3.Lerp(lockedAim, playerAim, 1f - Mathf.Exp(-6f * Time.deltaTime));
             Vector3 direction = lockedAim - origin;
             bool blocked = Trace(origin, direction, reach, out var hit);
             Vector3 end = blocked ? hit.point : origin + direction.normalized * reach;
@@ -491,6 +609,7 @@ namespace BorrowGravity.Chapter2
             bool enraged = IsCaptain && Health <= maxHealth * 0.5f;
             nextAttack = Time.time + (enraged ? interval * 0.65f : interval) + 0.35f;
             burstLeft = IsCaptain ? (enraged ? 6 : 4) : drone ? 2 : 3;
+            firstBolt = true;
             nextBolt = Time.time;
             UpdateBurst(origin);
         }
@@ -502,9 +621,11 @@ namespace BorrowGravity.Chapter2
             nextBolt = Time.time + (IsCaptain ? 0.14f : 0.11f);
             Vector3 direction = (lockedAim - origin).normalized;
             float distance = Vector3.Distance(origin, lockedAim);
-            Vector3 spread = Random.insideUnitSphere * (0.12f + distance * 0.018f);
+            // The first bolt follows the warning exactly. Later bolts fan out.
+            Vector3 spread = firstBolt ? Vector3.zero : Random.insideUnitSphere * (0.12f + distance * 0.018f);
+            firstBolt = false;
             Vector3 aimPoint = origin + direction * reach + spread * (reach / Mathf.Max(distance, 1f));
-            Vector3 muzzlePos = origin + direction * 0.4f;
+            Vector3 muzzlePos = Trace(origin, direction, 0.4f, out _) ? origin : origin + direction * 0.4f;
             recoil = 1f;
             float damagePerBolt = attackDamage * (IsCaptain ? 0.4f : 0.45f);
             var me = transform;
@@ -516,9 +637,10 @@ namespace BorrowGravity.Chapter2
                     if (hit == null) return;
                     var h = hit.Value;
                     bool onPlayer = who != null && h.collider.GetComponentInParent<PlayerController>() == who;
-                    if (onPlayer && owner != null) owner.Hurt(damagePerBolt, me != null ? me.position + Vector3.up : muzzlePos);
+                    if (onPlayer && owner != null) owner.Hurt(damagePerBolt, muzzlePos);
                     else
                     {
+                        if (Ch2Destruction.Hit(h, direction)) return;
                         Ch2Fx.Impact(h.point, h.normal, BoltColor, false, IsCaptain ? 1.4f : 1f);
                         Ch2Audio.PlayAt(Ch2Sound.ImpactWall, h.point, 0.5f, 30f);
                     }
@@ -545,8 +667,9 @@ namespace BorrowGravity.Chapter2
             float travel = Mathf.Clamp(Vector3.Dot(transform.right, moved) / Mathf.Max(Time.deltaTime, 0.001f), -2f, 2f);
             float bob = hover ? Mathf.Sin(Time.time * 5.5f + phaseOffset) * 0.055f : 0f;
             float chargeLean = aiming ? 1f - Mathf.Clamp01((nextAttack - Time.time) / windup) : 0f;
-            Vector3 goal = visualRest + Vector3.up * bob - Vector3.forward * recoil * 0.09f;
-            Quaternion turn = visualRotation * Quaternion.Euler(recoil * -12f + chargeLean * 8f, 0f, -travel * 4f + flinch * 8f);
+            float stagger = Mathf.Clamp01((staggerUntil - Time.time) / 0.48f);
+            Vector3 goal = visualRest + Vector3.up * (bob - stagger * 0.1f) - Vector3.forward * (recoil * 0.09f + stagger * 0.14f);
+            Quaternion turn = visualRotation * Quaternion.Euler(recoil * -12f + chargeLean * 8f - stagger * 18f, 0f, -travel * 4f + flinch * 8f + stagger * 10f);
             float blend = 1f - Mathf.Exp(-20f * Time.deltaTime);
             animatedBody.localPosition = Vector3.Lerp(animatedBody.localPosition, goal, blend);
             animatedBody.localRotation = Quaternion.Slerp(animatedBody.localRotation, turn, blend);
@@ -560,7 +683,7 @@ namespace BorrowGravity.Chapter2
             var beam = new GameObject(name);
             beam.transform.SetParent(transform, false);
             var renderer = beam.AddComponent<LineRenderer>();
-            renderer.sharedMaterial = Ch2Fx.Glow(Ch2Fx.Streak, Color.white, 2.2f);
+            renderer.sharedMaterial = Ch2Fx.CombatGlow(Ch2Fx.Streak, Color.white, 2.2f);
             renderer.alignment = LineAlignment.View;
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.positionCount = 2;
